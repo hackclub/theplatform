@@ -1,30 +1,130 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Hctg" %></title>
+    <title><%= content_for(:title) || "Hack Club: The Game" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Hctg">
+    <meta name="application-name" content="Hack Club: The Game">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app %>
+    <%= stylesheet_link_tag "application" %>
     <%= javascript_importmap_tags %>
-    
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="min-h-screen bg-[#f0f0f0]">
+    <% if signed_in? %>
+      <!-- Mobile top bar (hidden on lg+) -->
+      <div class="lg:hidden fixed top-0 left-0 right-0 z-50 bg-[#1a1a1a] text-white flex items-center px-4 h-14">
+        <button id="hamburger-btn" onclick="toggleSidebar()" class="p-2 rounded-md hover:bg-white/10 transition-colors" aria-label="Open menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <span class="ml-3 font-bold text-sm md:text-lg">Hack Club: The Game</span>
+      </div>
+
+      <!-- Overlay (tap to close sidebar on mobile) -->
+      <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black/50 z-30 lg:hidden" onclick="toggleSidebar()"></div>
+
+      <!-- Logged in view with sidebar -->
+      <div class="flex min-h-screen">
+        <!-- Dark Sidebar -->
+        <aside id="sidebar" class="w-72 bg-[#1a1a1a] text-white flex flex-col fixed h-full z-40 -translate-x-full lg:translate-x-0 transition-transform duration-300">
+          <!-- Navigation -->
+          <nav class="flex-1 max-md:py-16 py-8 px-6">
+            <!-- Navigation Items with connecting line -->
+            <div class="relative">
+              <!-- Vertical connecting line -->
+              <div class="absolute left-[19px] top-8 bottom-8 w-0.5 bg-white/20"></div>
+              
+              <!-- Home -->
+              <%= link_to root_path, class: "nav-item #{current_page?(root_path) ? 'active' : ''}" do %>
+                <div class="nav-icon-wrapper">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <span class="nav-label">Home</span>
+              <% end %>
+              
+              <!-- Gallery -->
+              <%= link_to "/map", class: "nav-item" do %>
+                <div class="nav-icon-wrapper">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <span class="nav-label">Map</span>
+              <% end %>
+              
+              <!-- Admin -->
+              <% if current_user&.admin? %>
+                <%= link_to admin_root_path, class: "nav-item #{request.path.start_with?('/admin') ? 'active' : ''}" do %>
+                  <div class="nav-icon-wrapper">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                  <span class="nav-label">Admin</span>
+                <% end %>
+              <% end %>
+            </div>
+          </nav>
+                    
+          <!-- User Profile Card -->
+          <% if current_user %>
+            <div class="px-6 pb-6">
+              <div class="bg-[#fbbf24] rounded-xl p-4 text-black">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                    <%= current_user.name&.first&.upcase || '?' %>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-bold text-black truncate"><%= current_user.name %></p>
+                    <div class="flex items-center gap-1 text-black/70 text-sm">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/>
+                        <path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"/>
+                      </svg>
+                      <span>0</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <%= button_to logout_path, method: :delete, class: "text-black/70 hover:text-black", data: { turbo: false } do %>
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                      </svg>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 w-full lg:ml-72 p-8 pt-20 lg:p-12">
+          <%= yield %>
+        </main>
+      </div>
+
+      <script>
+        function toggleSidebar() {
+          document.getElementById('sidebar').classList.toggle('-translate-x-full');
+          document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+      </script>
+    <% else %>
+      <!-- Logged out view - full page content -->
+      <%= yield %>
+    <% end %>
   </body>
 </html>

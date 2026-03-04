@@ -1,0 +1,185 @@
+<div class="mb-8">
+  <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+  <p class="text-gray-600 mt-2">Manage users and view their team assignments</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-black mb-2"><%= @users.count %></div>
+    <div class="text-gray-600 font-medium">Total Users</div>
+  </div>
+
+  <div class="neo-card-yellow">
+    <div class="text-4xl font-bold text-black mb-2">
+      <%= @users.count { |u| @airtable_users[u.email]&.team.present? } %>
+    </div>
+    <div class="text-black font-medium">With Teams</div>
+  </div>
+
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-black mb-2">
+      <%= @airtable_users.values.map(&:team).uniq.compact.count %>
+    </div>
+    <div class="text-gray-600 font-medium">Unique Teams</div>
+  </div>
+
+  <div class="neo-card-dark">
+    <div class="text-4xl font-bold text-[#fbbf24] mb-2">
+      <%= @users.count { |u| @airtable_users[u.email]&.role == "admin" } %>
+    </div>
+    <div class="text-white font-medium">Admins</div>
+  </div>
+</div>
+
+<!-- Filters Section -->
+<div class="neo-card mb-8">
+  <h2 class="text-xl font-bold text-black mb-4">Filters</h2>
+  <%= form_with url: admin_path, method: :get, local: true, class: "flex flex-wrap gap-4 items-end" do |f| %>
+    <!-- Search -->
+    <div class="flex-1 min-w-[200px]">
+      <label class="filter-label">Search</label>
+      <%= f.text_field :search, value: params[:search], placeholder: "Name or email...", class: "filter-input" %>
+    </div>
+
+    <!-- Team Filter -->
+    <div class="min-w-[150px]">
+      <label class="filter-label">Team</label>
+      <%= f.select :team, options_for_select([['All Teams', '']] + @teams.map { |t| [t, t] }, params[:team]), {}, class: "filter-input" %>
+    </div>
+
+    <!-- Role Filter -->
+    <div class="min-w-[150px]">
+      <label class="filter-label">Role</label>
+      <%= f.select :role, options_for_select([['All Roles', '']] + @roles.map { |r| [r.capitalize, r] }, params[:role]), {}, class: "filter-input" %>
+    </div>
+
+    <!-- Number Filter -->
+    <div class="min-w-[150px]">
+      <label class="filter-label">Team #</label>
+      <%= f.select :number, options_for_select([['All Numbers', '']] + @numbers.map { |n| ["#{n} (#{number_to_words(n)})", n] }, params[:number]), {}, class: "filter-input" %>
+    </div>
+
+    <%= f.submit "Apply Filters", class: "btn-dark" %>
+    <%= link_to "Clear", admin_path, class: "px-6 py-3 border-2 border-black text-black font-bold rounded-lg hover:bg-gray-100 transition-colors" %>
+  <% end %>
+</div>
+
+<!-- Users Table -->
+<div class="neo-card-flush mb-8">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">All Users</h2>
+    <span class="text-white/60 text-sm"><%= @users.count %> users found</span>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full">
+      <thead class="bg-gray-100 border-b-2 border-gray-200">
+        <tr>
+          <th class="text-left px-6 py-4 font-bold text-gray-700">
+            <%= link_to admin_path(sort: 'name', direction: (params[:sort] == 'name' && params[:direction] == 'asc') ? 'desc' : 'asc', search: params[:search], team: params[:team], role: params[:role], number: params[:number]), class: "sort-link" do %>
+              User
+              <% if params[:sort] == 'name' %><%= params[:direction] == 'asc' ? '↑' : '↓' %><% end %>
+            <% end %>
+          </th>
+          <th class="text-left px-6 py-4 font-bold text-gray-700">
+            <%= link_to admin_path(sort: 'email', direction: (params[:sort] == 'email' && params[:direction] == 'asc') ? 'desc' : 'asc', search: params[:search], team: params[:team], role: params[:role], number: params[:number]), class: "sort-link" do %>
+              Email
+              <% if params[:sort] == 'email' %><%= params[:direction] == 'asc' ? '↑' : '↓' %><% end %>
+            <% end %>
+          </th>
+          <th class="text-left px-6 py-4 font-bold text-gray-700">
+            <%= link_to admin_path(sort: 'team', direction: (params[:sort] == 'team' && params[:direction] == 'asc') ? 'desc' : 'asc', search: params[:search], team: params[:team], role: params[:role], number: params[:number]), class: "sort-link" do %>
+              Team Group
+              <% if params[:sort] == 'team' %><%= params[:direction] == 'asc' ? '↑' : '↓' %><% end %>
+            <% end %>
+          </th>
+          <th class="text-center px-6 py-4 font-bold text-gray-700">
+            <%= link_to admin_path(sort: 'role', direction: (params[:sort] == 'role' && params[:direction] == 'asc') ? 'desc' : 'asc', search: params[:search], team: params[:team], role: params[:role], number: params[:number]), class: "sort-link justify-center" do %>
+              Role
+              <% if params[:sort] == 'role' %><%= params[:direction] == 'asc' ? '↑' : '↓' %><% end %>
+            <% end %>
+          </th>
+          <th class="text-left px-6 py-4 font-bold text-gray-700">
+            <%= link_to admin_path(sort: 'joined', direction: (params[:sort] == 'joined' && params[:direction] == 'asc') ? 'desc' : 'asc', search: params[:search], team: params[:team], role: params[:role], number: params[:number]), class: "sort-link" do %>
+              Joined
+              <% if params[:sort] == 'joined' %><%= params[:direction] == 'asc' ? '↑' : '↓' %><% end %>
+            <% end %>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200">
+        <% @users.each do |user| %>
+          <% airtable = @airtable_users[user.email] %>
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-[#fbbf24] flex items-center justify-center text-black font-bold text-sm">
+                  <%= user.name&.first&.upcase || '?' %>
+                </div>
+                <span class="font-semibold text-black"><%= user.name %></span>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-gray-600 font-mono text-sm">
+              <%= user.email %>
+            </td>
+            <td class="px-6 py-4">
+              <% if airtable&.team.present? %>
+                <span class="badge-team"><%= airtable.team %> <%= number_to_words(airtable&.number) %></span>
+              <% else %>
+                <span class="text-gray-400 text-sm">—</span>
+              <% end %>
+            </td>
+            <td class="px-6 py-4 text-center">
+              <% if airtable&.role == "admin" %>
+                <span class="badge-role badge-role-admin">Admin</span>
+              <% else %>
+                <span class="badge-role badge-role-user"><%= airtable&.role&.capitalize || 'User' %></span>
+              <% end %>
+            </td>
+            <td class="px-6 py-4 text-gray-600 text-sm">
+              <%= user.created_at.strftime("%b %d, %Y") %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="neo-card">
+    <h3 class="text-xl font-bold text-black mb-4">Quick Actions</h3>
+    <div class="space-y-3">
+      <button class="btn-dark w-full rounded-xl">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        Add New User
+      </button>
+      <button class="btn-primary w-full rounded-xl">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+        </svg>
+        Export to CSV
+      </button>
+    </div>
+  </div>
+
+  <div class="neo-card-dark">
+    <h3 class="text-xl font-bold text-[#fbbf24] mb-4">Team Breakdown</h3>
+    <div class="space-y-3 max-h-48 overflow-y-auto">
+      <%
+        team_groups = @airtable_users.values.group_by { |u| [u.team, u.number] }.sort_by { |key, users| -users.count }
+        team_groups.first(10).each do |(team, number), users|
+          next if team.blank?
+      %>
+        <div class="flex items-center justify-between">
+          <span class="font-medium"><%= team %> <%= number_to_words(number) %></span>
+          <span class="badge-team"><%= users.count %> members</span>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

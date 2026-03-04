@@ -1,0 +1,68 @@
+<%= form_with model: [:admin, @challenge], class: "space-y-6" do |f| %>
+  <% if @challenge.errors.any? %>
+    <div class="neo-card border-red-500 bg-red-50">
+      <p class="font-bold text-red-700 mb-2"><%= @challenge.errors.count %> error(s) prevented this challenge from being saved:</p>
+      <ul class="list-disc list-inside text-red-600 text-sm space-y-1">
+        <% @challenge.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="md:col-span-2">
+      <label class="filter-label">Title</label>
+      <%= f.text_field :title, class: "filter-input", placeholder: "Challenge title" %>
+    </div>
+
+    <div class="md:col-span-2">
+      <label class="filter-label">Description</label>
+      <%= f.text_area :description, rows: 4, class: "filter-input", placeholder: "Describe the challenge..." %>
+    </div>
+
+    <div>
+      <label class="filter-label">Zone</label>
+      <%= f.number_field :zone, class: "filter-input", placeholder: "e.g. 1", min: 1 %>
+    </div>
+
+    <div>
+      <label class="filter-label">Status</label>
+      <%= f.select :status, Challenge.statuses.keys.map { |s| [s.capitalize, s] }, {}, class: "filter-input", id: "challenge_status" %>
+    </div>
+
+    <div class="md:col-span-2">
+      <label class="filter-label">Coordinates <span class="text-gray-400 font-normal">(lat, lng)</span></label>
+      <%= f.text_field :coordinates, class: "filter-input", placeholder: "e.g. 40.7549, -73.9840" %>
+    </div>
+
+    <div id="team-field" class="md:col-span-2">
+      <label class="filter-label">Team <span class="text-gray-400 font-normal">(required for pending/claimed)</span></label>
+      <%= f.select :team, options_for_select(
+            [['— Select a team —', '']] + @teams.map { |color, num|
+              ["#{color.capitalize} #{number_to_words(num.to_i)}", "#{color} #{num}"]
+            },
+            @challenge.team
+          ), {}, class: "filter-input" %>
+    </div>
+  </div>
+
+  <div class="flex gap-4">
+    <%= f.submit @challenge.new_record? ? "Create Challenge" : "Update Challenge", class: "btn-dark" %>
+    <%= link_to "Cancel", admin_challenges_path, class: "px-6 py-3 border-2 border-black text-black font-bold rounded-lg hover:bg-gray-100 transition-colors" %>
+  </div>
+<% end %>
+
+<script>
+  (function () {
+    var statusEl = document.getElementById('challenge_status');
+    var teamField = document.getElementById('team-field');
+
+    function toggleTeam() {
+      teamField.style.display = statusEl.value === 'unclaimed' ? 'none' : 'block';
+    }
+
+    statusEl.addEventListener('change', toggleTeam);
+    toggleTeam();
+  })();
+</script>

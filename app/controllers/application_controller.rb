@@ -1,7 +1,7 @@
 class ApplicationController < ActionController::Base
 before_action :require_authentication!
 
-helper_method :current_user, :signed_in?
+helper_method :current_user, :signed_in?, :current_team
 
 private
 
@@ -25,5 +25,4 @@ def user_not_authorized
   flash[:alert] = "You are not authorized to perform this action."
   redirect_back fallback_location: root_path
 end
-
 end

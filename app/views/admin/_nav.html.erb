@@ -1,0 +1,5 @@
+<div class="flex mb-8 border-b-4 border-black">
+  <%= link_to "Users", admin_root_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/users' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
+  <%= link_to "Challenges", admin_challenges_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/challenges' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
+  <%= link_to "Teams", admin_teams_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/teams' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
+</div>

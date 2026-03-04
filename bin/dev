@@ -1,2 +1,14 @@
 #!/usr/bin/env ruby
-exec "./bin/rails", "server", *ARGV
+
+# Install foreman if needed
+if !system("which foreman > /dev/null 2>&1")
+  puts "Installing foreman..."
+  system("gem install foreman")
+end
+
+# Run foreman with Procfile.dev or just rails server
+if File.exist?("Procfile.dev")
+  exec "foreman", "start", "-f", "Procfile.dev", *ARGV
+else
+  exec "./bin/rails", "server", *ARGV
+end

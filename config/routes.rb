@@ -4,6 +4,11 @@ Rails.application.routes.draw do
   root "static_pages#home", as: :root
   post "/auth/hack_club", as: :hack_club_auth
   get "/map", to: "static_pages#map"
+  namespace :admin do
+    root to: "users#index"
+    resources :challenges
+    resources :teams, only: [ :index ]
+  end
   get "/auth/hack_club/callback", to: "sessions#create"
   get "/auth/failure", to: "sessions#failure"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

@@ -10,7 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_04_181607) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_03_220201) do
+  create_table "challenges", force: :cascade do |t|
+    t.string "coordinates"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.integer "status", default: 0, null: false
+    t.string "team"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.integer "zone", null: false
+  end
+
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email"
@@ -20,5 +31,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_04_181607) do
     t.string "name"
     t.datetime "updated_at", null: false
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
+  end
+
+  create_table "versions", force: :cascade do |t|
+    t.datetime "created_at"
+    t.string "event", null: false
+    t.bigint "item_id", null: false
+    t.string "item_type", null: false
+    t.text "object", limit: 1073741823
+    t.string "whodunnit"
+    t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 end

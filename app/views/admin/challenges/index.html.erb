@@ -1,0 +1,104 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+    <p class="text-gray-600 mt-2">Manage scavenger hunt challenges</p>
+  </div>
+  <%= link_to "＋ New Challenge", new_admin_challenge_path, class: "btn-dark" %>
+</div>
+
+<%= render 'admin/nav' %>
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-black mb-2"><%= @challenges.count %></div>
+    <div class="text-gray-600 font-medium">Total</div>
+  </div>
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-black mb-2"><%= @challenges.unclaimed.count %></div>
+    <div class="text-gray-600 font-medium">Unclaimed</div>
+  </div>
+  <div class="neo-card-yellow">
+    <div class="text-4xl font-bold text-black mb-2"><%= @challenges.pending.count %></div>
+    <div class="text-black font-medium">Pending</div>
+  </div>
+  <div class="neo-card-dark">
+    <div class="text-4xl font-bold text-[#fbbf24] mb-2"><%= @challenges.claimed.count %></div>
+    <div class="text-white font-medium">Claimed</div>
+  </div>
+</div>
+
+<!-- Challenges Table -->
+<div class="neo-card-flush">
+  <div class="bg-black text-white px-6 py-4">
+    <h2 class="text-xl font-bold">All Challenges</h2>
+  </div>
+
+  <% if @challenges.empty? %>
+    <div class="px-6 py-12 text-center text-gray-400">
+      No challenges yet. <%= link_to "Create one", new_admin_challenge_path, class: "text-black font-bold underline" %>.
+    </div>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-100 border-b-2 border-gray-200">
+          <tr>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Zone</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Title</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Status</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Team</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Coordinates</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Created by</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Last modified by</th>
+            <th class="text-right px-6 py-4 font-bold text-gray-700">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% @challenges.each do |challenge| %>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-black text-white text-sm font-bold">
+                  <%= challenge.zone %>
+                </span>
+              </td>
+              <td class="px-6 py-4 font-semibold text-black"><%= challenge.title %></td>
+              <td class="px-6 py-4">
+                <% status_classes = {
+                  "unclaimed" => "bg-gray-200 text-gray-600",
+                  "pending"   => "bg-[#fbbf24] text-black",
+                  "claimed"   => "bg-black text-white"
+                } %>
+                <span class="badge-role <%= status_classes[challenge.status] %>">
+                  <%= challenge.status.capitalize %>
+                </span>
+              </td>
+              <td class="px-6 py-4 text-gray-600 text-sm"><%= challenge.team || "—" %></td>
+              <td class="px-6 py-4 text-gray-600 font-mono text-sm"><%= challenge.coordinates || "—" %></td>
+              <td class="px-6 py-4 text-gray-600 text-sm">
+                <div><%= challenge.created_at.strftime("%b %d, %Y") %></div>
+                <div class="text-gray-400 text-xs"><%= challenge.versions.first&.whodunnit || "—" %></div>
+              </td>
+              <td class="px-6 py-4 text-gray-600 text-sm">
+                <% last_update = challenge.versions.where(event: "update").last %>
+                <% if last_update %>
+                  <div><%= last_update.created_at.strftime("%b %d, %Y") %></div>
+                  <div class="text-gray-400 text-xs"><%= last_update.whodunnit %></div>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <%= link_to "Edit", edit_admin_challenge_path(challenge), class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
+                  <%= button_to "Delete", admin_challenge_path(challenge), method: :delete,
+                        class: "px-3 py-1 bg-red-500 text-white text-sm font-bold rounded hover:bg-red-600 transition-colors",
+                        form: { data: { turbo_confirm: "Delete \"#{challenge.title}\"? This cannot be undone." } } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

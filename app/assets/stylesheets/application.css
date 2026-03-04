@@ -8,3 +8,236 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+/* Tailwind CSS Directives */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Hack Club Font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ==========================================
+   HACK CLUB: THE GAME - CUSTOM STYLES
+   ========================================== */
+
+/* Custom Base Styles */
+@layer base {
+  body {
+    @apply antialiased;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  
+  h1 {
+    @apply text-4xl font-bold text-black mb-4 tracking-tight;
+  }
+  
+  h2 {
+    @apply text-3xl font-bold text-black mb-3;
+  }
+  
+  h3 {
+    @apply text-xl font-semibold text-black mb-2;
+  }
+  
+  p {
+    @apply text-gray-800 leading-relaxed;
+  }
+}
+
+/* Custom Component Classes */
+@layer components {
+  /* Navigation Items */
+  .nav-item {
+    @apply flex items-center gap-4 py-3 px-0 relative z-10 transition-all duration-200;
+  }
+  
+  .nav-item:hover {
+    @apply opacity-80;
+  }
+  
+  .nav-item.active {
+    @apply opacity-100;
+  }
+  
+  .nav-item.active .nav-icon-wrapper {
+    @apply bg-[#fbbf24] text-black;
+  }
+  
+  .nav-item.active .nav-label {
+    @apply bg-[#fbbf24] text-black;
+  }
+  
+  .nav-icon-wrapper {
+    @apply w-10 h-10 rounded-full bg-white text-black flex items-center justify-center flex-shrink-0 border-2 border-white;
+  }
+  
+  .nav-label {
+    @apply text-xl font-bold text-white px-6 py-2 rounded-r-full;
+  }
+  
+  /* Progress Bar */
+  .progress-container {
+    @apply relative w-full;
+  }
+  
+  .progress-bar {
+    @apply w-full h-8 bg-black rounded-full overflow-hidden relative;
+  }
+  
+  .progress-fill {
+    @apply h-full bg-[#fbbf24] rounded-full relative;
+  }
+  
+  .progress-start-dot {
+    @apply absolute left-0 top-1/2 -translate-y-1/2 w-20 h-20 bg-[#fbbf24] rounded-full border-4 border-white z-10;
+  }
+  
+  .progress-end-dot {
+    @apply absolute right-0 top-1/2 -translate-y-1/2 w-20 h-20 bg-black rounded-full border-4 border-white z-10;
+  }
+  
+  /* Announcement Cards */
+  .announcement-card {
+    @apply bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm;
+  }
+  
+  .announcement-header {
+    @apply bg-black text-white px-6 py-3 text-sm font-medium;
+  }
+  
+  .announcement-content {
+    @apply p-6;
+  }
+  
+  /* Subway Line Colors */
+  .subway-blue { @apply bg-[#0039A6]; }
+  .subway-orange { @apply bg-[#FF6319]; }
+  .subway-red { @apply bg-[#EE352E]; }
+  .subway-green { @apply bg-[#00933C]; }
+  .subway-yellow { @apply bg-[#FCCC0A]; }
+  
+  /* Landing Page Styles */
+  .landing-container {
+    @apply min-h-screen flex flex-col items-center justify-center relative overflow-hidden;
+  }
+  
+  .subway-lines-container {
+    @apply absolute inset-0 pointer-events-none;
+  }
+  
+  .subway-line {
+    @apply absolute rounded-full;
+  }
+  
+  /* Neo-brutalist Cards */
+  .neo-card {
+    @apply bg-white rounded-2xl p-6 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+  }
+
+  .neo-card-yellow {
+    @apply bg-[#fbbf24] rounded-2xl p-6 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+  }
+
+  .neo-card-dark {
+    @apply bg-black text-white rounded-2xl p-6 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+  }
+
+  /* Like neo-card but no padding, for cards with internal sections (e.g. tables) */
+  .neo-card-flush {
+    @apply bg-white rounded-2xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-hidden;
+  }
+
+  /* Filter Form */
+  .filter-label {
+    @apply block text-sm font-bold text-gray-700 mb-2;
+  }
+
+  .filter-input {
+    @apply w-full px-4 py-3 border-2 border-black rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#fbbf24];
+  }
+
+  /* Badges */
+  .badge-team {
+    @apply inline-flex items-center px-4 py-2 rounded-full bg-black text-white text-sm font-bold;
+  }
+
+  .badge-role {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase;
+  }
+
+  .badge-role-admin {
+    @apply bg-red-500 text-white;
+  }
+
+  .badge-role-user {
+    @apply bg-gray-200 text-gray-600;
+  }
+
+  /* Dark Button */
+  .btn-dark {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-black text-white font-bold rounded-lg hover:bg-gray-800 transition-colors cursor-pointer;
+  }
+
+  /* Table sort link */
+  .sort-link {
+    @apply flex items-center gap-2 hover:text-black;
+  }
+
+  /* Landing Card */
+  .landing-card {
+    @apply bg-white border-4 border-black relative z-10 max-w-3xl w-full mx-4;
+  }
+  
+  .landing-card-header {
+    @apply border-b-4 border-black p-8 flex items-center gap-6;
+  }
+  
+  .landing-logo {
+    @apply w-20 h-20 flex-shrink-0;
+  }
+  
+  .landing-card-content {
+    @apply p-8;
+  }
+  
+  .landing-button {
+    @apply w-full border-t-4 border-black py-6 px-8 flex items-center justify-center gap-3 text-2xl font-bold text-black hover:bg-gray-50 transition-colors;
+  }
+  
+  /* Button Styles */
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-8 py-4 bg-[#fbbf24] text-black font-bold text-lg rounded-lg hover:bg-[#f59e0b] transition-colors;
+  }
+  
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-6 py-3 bg-white text-black font-semibold border-2 border-black rounded-lg hover:bg-gray-100 transition-colors;
+  }
+  
+  /* Utility Classes */
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ==========================================
+   HACK CLUB LOGO ANIMATION
+   ========================================== */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.logo-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Scroll indicator animation */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(10px); }
+}
+
+.scroll-indicator {
+  animation: bounce 2s ease-in-out infinite;
+}

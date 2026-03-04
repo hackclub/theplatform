@@ -1,3 +1,32 @@
-<h1>Home</h1>
-<p>Welcome, <%= current_user.name %>!</p>
-<%= button_to "Logout", logout_path, method: :delete, data: { turbo: false } if signed_in? %>
+<!-- Welcome Header -->
+<div class="mb-12">
+  <div class="flex items-center gap-4 mb-6">
+    <!-- Hack Club Logo -->
+    <svg class="w-12 h-12" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M20 10 L20 90 M20 50 L50 50 M50 10 L50 90" stroke="black" stroke-width="12" stroke-linecap="round"/>
+      <path d="M65 40 L80 20 L95 40" stroke="black" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M65 60 L80 80 L95 60" stroke="black" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1 class="text-4xl md:text-5xl font-bold text-black">Welcome to Hack Club: The Game!</h1>
+  </div>
+  
+  <p class="text-lg text-gray-800 max-w-3xl">
+    In this stage of the game, we'll play a game of claiming territory across Manhattan.
+  </p>
+</div>
+
+<!-- Team Info Section -->
+<% if current_user && (current_user.team.present? || current_user.number.present?) %>
+  <div class="mt-12 neo-card">
+    <h3 class="text-2xl font-bold text-black mb-4">Your Team</h3>
+    <div class="flex items-center gap-4">
+      <div class="w-16 h-16 bg-[#fbbf24] rounded-xl flex items-center justify-center text-2xl font-bold text-black">
+        <%= current_user.number %>
+      </div>
+      <div>
+        <p class="text-xl font-semibold text-black"><%= current_user.team %></p>
+        <p class="text-gray-600">Team Number <%= current_user.number %></p>
+      </div>
+    </div>
+  </div>
+<% end %>

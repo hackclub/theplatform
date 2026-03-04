@@ -1,0 +1,92 @@
+<div class="mb-8">
+  <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+  <p class="text-gray-600 mt-2">Challenge status by team</p>
+</div>
+
+<%= render 'admin/nav' %>
+
+<!-- Stats -->
+<% active_teams = @team_data.count { |t| t[:pending].any? || t[:claimed].any? } %>
+<% total_pending = @team_data.sum { |t| t[:pending].count } %>
+<% total_claimed = @team_data.sum { |t| t[:claimed].count } %>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-black mb-2"><%= @team_data.count %></div>
+    <div class="text-gray-600 font-medium">Total Teams</div>
+  </div>
+  <div class="neo-card-yellow">
+    <div class="text-4xl font-bold text-black mb-2"><%= total_pending %></div>
+    <div class="text-black font-medium">Pending Claims</div>
+  </div>
+  <div class="neo-card-dark">
+    <div class="text-4xl font-bold text-[#fbbf24] mb-2"><%= total_claimed %></div>
+    <div class="text-white font-medium">Claimed Challenges</div>
+  </div>
+</div>
+
+<!-- Teams grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+  <% @team_data.each do |team| %>
+    <% color, num = team[:name].split(" ") %>
+    <div class="neo-card-flush flex flex-col">
+      <!-- Team header -->
+      <div class="bg-black text-white px-5 py-4 flex items-center justify-between">
+        <span class="font-bold text-lg"><%= color&.capitalize %> <%= number_to_words(num.to_i) %></span>
+        <div class="flex items-center gap-2">
+          <% if team[:pending].any? %>
+            <span class="badge-role bg-[#fbbf24] text-black"><%= team[:pending].count %> pending</span>
+          <% end %>
+          <% if team[:claimed].any? %>
+            <span class="badge-role bg-white text-black"><%= team[:claimed].count %> claimed</span>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Members -->
+      <div class="px-5 py-3 bg-gray-50 border-b border-gray-200 flex flex-wrap gap-2">
+        <% team[:members].each do |member| %>
+          <div class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-full pl-1 pr-3 py-1">
+            <div class="w-5 h-5 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+              <%= member[:name]&.first&.upcase || '?' %>
+            </div>
+            <span class="text-xs font-medium text-black"><%= member[:name] %></span>
+            <% if member[:role] == "admin" %>
+              <span class="badge-role badge-role-admin text-[10px] py-0">admin</span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="flex-1 divide-y divide-gray-100">
+        <% if team[:pending].empty? && team[:claimed].empty? %>
+          <p class="px-5 py-4 text-sm text-gray-400">No active challenges.</p>
+        <% end %>
+
+        <% team[:pending].each do |challenge| %>
+          <div class="px-5 py-3 flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#fbbf24] text-black text-xs font-bold flex-shrink-0">
+              <%= challenge.zone %>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-black truncate"><%= challenge.title %></p>
+            </div>
+            <span class="badge-role bg-[#fbbf24] text-black flex-shrink-0">Pending</span>
+          </div>
+        <% end %>
+
+        <% team[:claimed].each do |challenge| %>
+          <div class="px-5 py-3 flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-black text-white text-xs font-bold flex-shrink-0">
+              <%= challenge.zone %>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-black truncate"><%= challenge.title %></p>
+            </div>
+            <span class="badge-role bg-black text-white flex-shrink-0">Claimed</span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

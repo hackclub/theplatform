@@ -66,5 +66,6 @@ gem "pundit"
 gem "airctiverecord"
 gem "faraday-net_http_persistent", "~> 2.0"
 
+gem "paper_trail"
 gem "importmap-rails", "~> 2.2"
 gem "gmaps4rails", "~> 2.0"
