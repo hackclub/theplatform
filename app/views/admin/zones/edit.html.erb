@@ -1,0 +1,58 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black"><%= @zone.name.presence || "Zone #{@zone.external_id || @zone.id}" %></h1>
+    <p class="text-gray-600 mt-2">Edit zone details</p>
+  </div>
+  <%= link_to "← All Zones", admin_zones_path(anchor: "zone-#{@zone.id}"), class: "btn-dark" %>
+</div>
+
+<%= render 'admin/nav' %>
+
+<div class="neo-card max-w-xl">
+  <%= form_with url: admin_zone_path(@zone), method: :patch, scope: :zone, class: "space-y-6" do |f| %>
+    <div>
+      <label class="filter-label">Challenge</label>
+      <%= f.select :challenge_id,
+            options_from_collection_for_select(@challenges, :id, :title, @zone.challenge_id),
+            { include_blank: "— Unmatched —" },
+            class: "filter-input" %>
+      <% if @zone.challenge %>
+        <p class="mt-1 text-xs text-gray-500">
+          <%= link_to "Edit challenge →", edit_admin_challenge_path(@zone.challenge), class: "underline hover:text-black font-medium" %>
+        </p>
+      <% end %>
+    </div>
+
+    <div>
+      <label class="filter-label">Status</label>
+      <%= f.select :status,
+            Zone.statuses.keys.map { |s| [s.capitalize, s] },
+            {},
+            class: "filter-input" %>
+    </div>
+
+    <div>
+      <label class="filter-label">Claimed by</label>
+      <%= f.select :user_id,
+            options_for_select(
+              [["— Nobody —", ""]] + @users.map { |u|
+                team_label = u.team ? " (#{u.team.name})" : ""
+                ["#{u.name}#{team_label}", u.id]
+              },
+              @zone.user_id
+            ),
+            {},
+            class: "filter-input" %>
+      <% if @zone.user %>
+        <p class="mt-1 text-xs text-gray-500"><%= @zone.user.name %> — <%= @zone.user.team&.name || "no team" %></p>
+      <% end %>
+    </div>
+
+    <%= hidden_field_tag :return_to, "edit" %>
+
+    <div class="flex gap-4">
+      <%= f.submit "Save Zone", class: "btn-dark" %>
+      <%= link_to "Cancel", admin_zones_path(anchor: "zone-#{@zone.id}"), class: "px-6 py-3 border-2 border-black text-black font-bold rounded-lg hover:bg-gray-100 transition-colors" %>
+    </div>
+  <% end %>
+</div>

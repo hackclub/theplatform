@@ -7,7 +7,13 @@ Rails.application.routes.draw do
   namespace :admin do
     root to: "users#index"
     resources :challenges
-    resources :teams, only: [ :index ]
+    resources :houses
+    resources :teams
+    resources :zones, only: [ :index, :edit, :update, :destroy ] do
+      collection { post :import }
+    end
+    post "sync",        to: "sync#create", as: :sync
+    get  "sync/status", to: "sync#show",   as: :sync_status
   end
   get "/auth/hack_club/callback", to: "sessions#create"
   get "/auth/failure", to: "sessions#failure"

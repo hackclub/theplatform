@@ -1,5 +1,38 @@
-<div class="flex mb-8 border-b-4 border-black">
+<div class="flex flex-wrap mb-8 border-b-4 border-black">
   <%= link_to "Users", admin_root_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/users' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
   <%= link_to "Challenges", admin_challenges_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/challenges' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
+  <%= link_to "Houses", admin_houses_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/houses' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
   <%= link_to "Teams", admin_teams_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/teams' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
+  <%= link_to "Zones", admin_zones_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/zones' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
+</div>
+<% sync = Rails.cache.read(AirtableSyncService::SYNC_STATUS_KEY) %>
+<div class="mb-6 border-2 border-black bg-white rounded-lg text-sm overflow-hidden">
+  <div class="flex items-center justify-between px-4 py-3">
+    <div class="font-medium text-black">
+      <% if sync.nil? %>
+        Airtable sync: never run
+      <% elsif sync[:state] == :running %>
+        <span class="text-yellow-600 font-bold">Syncing…</span> started <%= time_ago_in_words(sync[:started_at]) %> ago
+      <% elsif sync[:state] == :completed %>
+        Last sync: <strong><%= sync[:finished_at]&.strftime("%b %d %H:%M") %></strong>
+        — <%= sync[:counts][:created] %> created, <%= sync[:counts][:updated] %> updated
+        <% if sync[:errors].any? %>— <span class="text-red-600 font-bold"><%= sync[:errors].count %> error(s)</span><% end %>
+      <% elsif sync[:state] == :failed %>
+        <span class="text-red-600 font-bold">Last sync FAILED</span> at <%= sync[:finished_at]&.strftime("%b %d %H:%M") %>
+        <% if sync[:error].present? %>— <span class="text-red-600"><%= sync[:error] %></span><% end %>
+      <% end %>
+    </div>
+    <%= button_to "Sync Now", admin_sync_path, method: :post, class: "btn-dark text-sm",
+          form: { data: { turbo_confirm: "Trigger a full Airtable sync now?" } } %>
+  </div>
+  <% if sync && sync[:errors]&.any? %>
+    <div class="border-t-2 border-red-200 bg-red-50 px-4 py-3">
+      <p class="font-bold text-red-700 mb-2">Sync errors:</p>
+      <ul class="space-y-1">
+        <% sync[:errors].each do |err| %>
+          <li class="font-mono text-xs text-red-700"><%= err %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
 </div>

@@ -1,0 +1,70 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+    <p class="text-gray-600 mt-2">Manage houses</p>
+  </div>
+  <%= link_to "＋ New House", new_admin_house_path, class: "btn-dark" %>
+</div>
+
+<%= render 'admin/nav' %>
+
+<!-- Stats -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-black mb-2"><%= @houses.count %></div>
+    <div class="text-gray-600 font-medium">Houses</div>
+  </div>
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-black mb-2"><%= @houses.sum { |h| h.teams.count } %></div>
+    <div class="text-gray-600 font-medium">Total Teams</div>
+  </div>
+  <div class="neo-card-dark">
+    <div class="text-4xl font-bold text-[#fbbf24] mb-2"><%= @houses.sum { |h| h.teams.sum { |t| t.users.count } } %></div>
+    <div class="text-white font-medium">Total Members</div>
+  </div>
+</div>
+
+<!-- Houses Table -->
+<div class="neo-card-flush">
+  <div class="bg-black text-white px-6 py-4">
+    <h2 class="text-xl font-bold">All Houses</h2>
+  </div>
+
+  <% if @houses.empty? %>
+    <div class="px-6 py-12 text-center text-gray-400">
+      No houses yet. <%= link_to "Create one", new_admin_house_path, class: "text-black font-bold underline" %>.
+    </div>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-100 border-b-2 border-gray-200">
+          <tr>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Name</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Teams</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Members</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Points</th>
+            <th class="text-right px-6 py-4 font-bold text-gray-700">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% @houses.each do |house| %>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-6 py-4 font-semibold text-black"><%= house.name %></td>
+              <td class="px-6 py-4 text-gray-700"><%= house.teams.count %></td>
+              <td class="px-6 py-4 text-gray-700"><%= house.teams.sum { |t| t.users.count } %></td>
+              <td class="px-6 py-4 text-gray-700 font-mono text-sm"><%= house.points %></td>
+              <td class="px-6 py-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <%= link_to "Edit", edit_admin_house_path(house), class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
+                  <%= button_to "Delete", admin_house_path(house), method: :delete,
+                        class: "px-3 py-1 bg-red-500 text-white text-sm font-bold rounded hover:bg-red-600 transition-colors",
+                        form: { data: { turbo_confirm: "Delete \"#{house.name}\"? This will also delete all its teams. This cannot be undone." } } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

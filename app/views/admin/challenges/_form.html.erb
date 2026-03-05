@@ -22,29 +22,34 @@
     </div>
 
     <div>
-      <label class="filter-label">Zone</label>
-      <%= f.number_field :zone, class: "filter-input", placeholder: "e.g. 1", min: 1 %>
+      <label class="filter-label">Points</label>
+      <%= f.number_field :points, class: "filter-input", placeholder: "100", min: 1 %>
     </div>
+  </div>
 
-    <div>
-      <label class="filter-label">Status</label>
-      <%= f.select :status, Challenge.statuses.keys.map { |s| [s.capitalize, s] }, {}, class: "filter-input", id: "challenge_status" %>
-    </div>
-
-    <div class="md:col-span-2">
-      <label class="filter-label">Coordinates <span class="text-gray-400 font-normal">(lat, lng)</span></label>
-      <%= f.text_field :coordinates, class: "filter-input", placeholder: "e.g. 40.7549, -73.9840" %>
-    </div>
-
-    <div id="team-field" class="md:col-span-2">
-      <label class="filter-label">Team <span class="text-gray-400 font-normal">(required for pending/claimed)</span></label>
-      <%= f.select :team, options_for_select(
-            [['— Select a team —', '']] + @teams.map { |color, num|
-              ["#{color.capitalize} #{number_to_words(num.to_i)}", "#{color} #{num}"]
-            },
-            @challenge.team
-          ), {}, class: "filter-input" %>
-    </div>
+  <!-- Zone assignment -->
+  <div>
+    <label class="filter-label">Zones</label>
+    <% if @zones.any? %>
+      <%= hidden_field_tag "challenge[zone_ids][]", "" %>
+      <div class="border-2 border-black rounded-lg overflow-hidden max-h-64 overflow-y-auto">
+        <% @zones.each do |zone| %>
+          <label class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0">
+            <%= check_box_tag "challenge[zone_ids][]", zone.id,
+                  @challenge.zone_ids.include?(zone.id),
+                  id: "zone_#{zone.id}" %>
+            <span class="text-sm font-semibold text-black"><%= zone.name.presence || "Zone #{zone.external_id || zone.id}" %></span>
+            <% if zone.challenge_id && zone.challenge_id != @challenge.id %>
+              <span class="ml-auto text-xs text-gray-400 italic">
+                assigned to <%= link_to zone.challenge.title, edit_admin_challenge_path(zone.challenge), class: "underline hover:text-black", target: "_blank" %>
+              </span>
+            <% end %>
+          </label>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-400 text-sm">No zones available. <%= link_to "Import zones first", admin_zones_path, class: "underline text-black font-bold" %>.</p>
+    <% end %>
   </div>
 
   <div class="flex gap-4">
@@ -52,17 +57,3 @@
     <%= link_to "Cancel", admin_challenges_path, class: "px-6 py-3 border-2 border-black text-black font-bold rounded-lg hover:bg-gray-100 transition-colors" %>
   </div>
 <% end %>
-
-<script>
-  (function () {
-    var statusEl = document.getElementById('challenge_status');
-    var teamField = document.getElementById('team-field');
-
-    function toggleTeam() {
-      teamField.style.display = statusEl.value === 'unclaimed' ? 'none' : 'block';
-    }
-
-    statusEl.addEventListener('change', toggleTeam);
-    toggleTeam();
-  })();
-</script>

@@ -9,22 +9,18 @@
 <%= render 'admin/nav' %>
 
 <!-- Stats -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+<div class="grid grid-cols-3 gap-6 mb-8">
   <div class="neo-card">
     <div class="text-4xl font-bold text-black mb-2"><%= @challenges.count %></div>
     <div class="text-gray-600 font-medium">Total</div>
   </div>
   <div class="neo-card">
-    <div class="text-4xl font-bold text-black mb-2"><%= @challenges.unclaimed.count %></div>
-    <div class="text-gray-600 font-medium">Unclaimed</div>
+    <div class="text-4xl font-bold text-black mb-2"><%= @challenges.count { |c| c.zones.any? } %></div>
+    <div class="text-gray-600 font-medium">With Zones</div>
   </div>
-  <div class="neo-card-yellow">
-    <div class="text-4xl font-bold text-black mb-2"><%= @challenges.pending.count %></div>
-    <div class="text-black font-medium">Pending</div>
-  </div>
-  <div class="neo-card-dark">
-    <div class="text-4xl font-bold text-[#fbbf24] mb-2"><%= @challenges.claimed.count %></div>
-    <div class="text-white font-medium">Claimed</div>
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-black mb-2"><%= @challenges.count { |c| c.zones.none? } %></div>
+    <div class="text-gray-600 font-medium">No Zones</div>
   </div>
 </div>
 
@@ -43,37 +39,35 @@
       <table class="w-full">
         <thead class="bg-gray-100 border-b-2 border-gray-200">
           <tr>
-            <th class="text-left px-6 py-4 font-bold text-gray-700">Zone</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Title</th>
-            <th class="text-left px-6 py-4 font-bold text-gray-700">Status</th>
-            <th class="text-left px-6 py-4 font-bold text-gray-700">Team</th>
-            <th class="text-left px-6 py-4 font-bold text-gray-700">Coordinates</th>
-            <th class="text-left px-6 py-4 font-bold text-gray-700">Created by</th>
-            <th class="text-left px-6 py-4 font-bold text-gray-700">Last modified by</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Points</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Zones</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Created</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Last modified</th>
             <th class="text-right px-6 py-4 font-bold text-gray-700">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-200">
           <% @challenges.each do |challenge| %>
             <tr class="hover:bg-gray-50 transition-colors">
-              <td class="px-6 py-4">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-black text-white text-sm font-bold">
-                  <%= challenge.zone %>
-                </span>
-              </td>
               <td class="px-6 py-4 font-semibold text-black"><%= challenge.title %></td>
-              <td class="px-6 py-4">
-                <% status_classes = {
-                  "unclaimed" => "bg-gray-200 text-gray-600",
-                  "pending"   => "bg-[#fbbf24] text-black",
-                  "claimed"   => "bg-black text-white"
-                } %>
-                <span class="badge-role <%= status_classes[challenge.status] %>">
-                  <%= challenge.status.capitalize %>
-                </span>
+              <td class="px-6 py-4 text-gray-700 font-mono text-sm"><%= challenge.points %></td>
+              <td class="px-6 py-4 text-sm">
+                <% if challenge.zones.any? %>
+                  <div class="flex flex-wrap gap-1">
+                    <% challenge.zones.each do |zone| %>
+                      <%= link_to admin_zones_path(anchor: "zone-#{zone.id}"),
+                            class: "inline-flex items-center gap-1 px-2 py-0.5 border-2 border-black rounded text-xs font-bold hover:bg-black hover:text-white transition-colors" do %>
+                        <% dot = zone.pending? ? "bg-[#fbbf24]" : zone.claimed? ? "bg-current" : "bg-gray-400" %>
+                        <span class="w-1.5 h-1.5 rounded-full <%= dot %>"></span>
+                        <%= zone.name.presence || "Zone #{zone.external_id || zone.id}" %>
+                      <% end %>
+                    <% end %>
+                  </div>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
               </td>
-              <td class="px-6 py-4 text-gray-600 text-sm"><%= challenge.team || "—" %></td>
-              <td class="px-6 py-4 text-gray-600 font-mono text-sm"><%= challenge.coordinates || "—" %></td>
               <td class="px-6 py-4 text-gray-600 text-sm">
                 <div><%= challenge.created_at.strftime("%b %d, %Y") %></div>
                 <div class="text-gray-400 text-xs"><%= challenge.versions.first&.whodunnit || "—" %></div>

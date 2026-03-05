@@ -1,0 +1,57 @@
+<%= form_with model: [:admin, @team], class: "space-y-6" do |f| %>
+  <% if @team.errors.any? %>
+    <div class="neo-card border-red-500 bg-red-50">
+      <p class="font-bold text-red-700 mb-2"><%= @team.errors.count %> error(s) prevented this team from being saved:</p>
+      <ul class="list-disc list-inside text-red-600 text-sm space-y-1">
+        <% @team.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <label class="filter-label">House</label>
+    <%= f.select :house_id,
+          options_for_select(@houses.map { |h| [h.name, h.id] }, @team.house_id),
+          { include_blank: "— Select a house —" },
+          class: "filter-input" %>
+  </div>
+
+  <div>
+    <label class="filter-label">Team Number</label>
+    <%= f.number_field :number, class: "filter-input", placeholder: "e.g. 1", min: 1 %>
+  </div>
+
+  <div>
+    <label class="filter-label">Members</label>
+    <div class="border-2 border-black rounded-lg overflow-y-auto max-h-64 divide-y divide-gray-100">
+      <% if @users.empty? %>
+        <p class="px-4 py-3 text-sm text-gray-400">No users available.</p>
+      <% else %>
+        <% @users.each do |user| %>
+          <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer">
+            <input type="checkbox" name="user_ids[]" value="<%= user.id %>"
+                   <%= "checked" if user.team_id == @team.id %>
+                   class="w-4 h-4 accent-black">
+            <div class="min-w-0 flex-1">
+              <span class="font-medium text-black text-sm"><%= user.name %></span>
+              <% if user.team && user.team_id != @team.id %>
+                <span class="ml-2 text-xs text-gray-400">(currently on <%= user.team.name %>)</span>
+              <% end %>
+            </div>
+            <% if user.admin? %>
+              <span class="badge-role badge-role-admin text-[10px]">admin</span>
+            <% end %>
+          </label>
+        <% end %>
+      <% end %>
+    </div>
+    <p class="text-xs text-gray-400 mt-1">Users assigned to other teams will be moved to this team.</p>
+  </div>
+
+  <div class="flex gap-4">
+    <%= f.submit @team.new_record? ? "Create Team" : "Update Team", class: "btn-dark" %>
+    <%= link_to "Cancel", admin_teams_path, class: "px-6 py-3 border-2 border-black text-black font-bold rounded-lg hover:bg-gray-100 transition-colors" %>
+  </div>
+<% end %>

@@ -9,19 +9,32 @@ class StaticPagesController < ApplicationController
   end
 
   def map
-    @challenges = Challenge.order(:status, :zone, :title)
+    @challenges = Challenge.includes(:zones).order(:title)
 
-    @service = MapDataService.new
-    @locations = @service.fetch_locations
-    puts @locations
-    puts "all locations given"
-    @markers = Gmaps4rails.build_markers(@locations) do |location, marker|
-      lat = location[:latitude] || location[:lat]
-      lng = location[:longitude] || location[:lng]
-      label = location[:label] + location[:timestamp] || ""
-      marker.lat lat
-      marker.lng lng
-      marker.infowindow label
+    locations = MapDataService.new.fetch_locations
+    @markers = locations.map do |loc|
+      {
+        lat: loc[:latitude] || loc[:lat],
+        lng: loc[:longitude] || loc[:lng],
+        label: [ loc[:label], loc[:timestamp] ].compact.join(" ")
+      }
+    end
+
+    @zones = Zone.includes(:challenge, user: :team).map do |zone|
+      coords = JSON.parse(zone.coordinates || "[]") rescue []
+      challenge = zone.challenge
+      {
+        "id"          => zone.external_id || zone.id.to_s,
+        "name"        => zone.name,
+        "coordinates" => coords,
+        "challenge"   => challenge ? {
+          "title"       => challenge.title,
+          "description" => challenge.description,
+          "points"      => challenge.points,
+          "status"      => zone.status,
+          "team"        => zone.user&.team&.name
+        } : nil
+      }
     end
   end
 end

@@ -1,0 +1,142 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+    <p class="text-gray-600 mt-2">Manage map zones and challenge assignments</p>
+  </div>
+</div>
+
+<%= render 'admin/nav' %>
+
+<!-- Stats -->
+<div class="grid grid-cols-3 gap-6 mb-8">
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-black mb-2"><%= @zones.count %></div>
+    <div class="text-gray-600 font-medium">Total Zones</div>
+  </div>
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-black mb-2"><%= @zones.count(&:challenge_id) %></div>
+    <div class="text-gray-600 font-medium">Matched</div>
+  </div>
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-black mb-2"><%= @zones.count { |z| z.challenge_id.nil? } %></div>
+    <div class="text-gray-600 font-medium">Unmatched</div>
+  </div>
+</div>
+
+<!-- Import -->
+<div class="neo-card-flush mb-8">
+  <div class="bg-black text-white px-6 py-4">
+    <h2 class="text-xl font-bold">Import Zones</h2>
+  </div>
+  <div class="px-6 py-5">
+    <p class="text-gray-600 text-sm mb-4">
+      Provide JSON with format: <code class="font-mono bg-gray-100 px-1 rounded">[{"id": "…", "name": "…", "coordinates": [{"lat": …, "lng": …}]}]</code>.
+      Existing zones with the same <code class="font-mono bg-gray-100 px-1 rounded">id</code> will be updated; challenge assignments are preserved.
+    </p>
+
+    <div class="flex border-b-2 border-black mb-4" role="tablist">
+      <button type="button" id="tab-file" onclick="switchTab('file')"
+        class="px-4 py-2 font-bold text-sm border-b-4 -mb-0.5 border-black text-black transition-colors" role="tab">
+        File Upload
+      </button>
+      <button type="button" id="tab-paste" onclick="switchTab('paste')"
+        class="px-4 py-2 font-bold text-sm border-b-4 -mb-0.5 border-transparent text-gray-500 hover:text-black transition-colors" role="tab">
+        Paste JSON
+      </button>
+    </div>
+
+    <%= form_with url: import_admin_zones_path, method: :post, multipart: true do |f| %>
+      <div id="panel-file">
+        <%= f.file_field :file, accept: ".json", class: "text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-2 file:border-black file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer" %>
+      </div>
+      <div id="panel-paste" class="hidden">
+        <%= f.text_area :raw_json, rows: 8,
+              placeholder: '[{"id": "zone-1", "name": "Midtown", "coordinates": [{"lat": 40.75, "lng": -73.98}]}]',
+              class: "form-input font-mono text-sm w-full" %>
+      </div>
+      <div class="mt-4">
+        <%= f.submit "Import", class: "btn-dark" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+  function switchTab(tab) {
+    document.getElementById('panel-file').classList.toggle('hidden', tab !== 'file');
+    document.getElementById('panel-paste').classList.toggle('hidden', tab !== 'paste');
+    document.getElementById('tab-file').classList.toggle('border-black', tab === 'file');
+    document.getElementById('tab-file').classList.toggle('text-black', tab === 'file');
+    document.getElementById('tab-file').classList.toggle('border-transparent', tab !== 'file');
+    document.getElementById('tab-file').classList.toggle('text-gray-500', tab !== 'file');
+    document.getElementById('tab-paste').classList.toggle('border-black', tab === 'paste');
+    document.getElementById('tab-paste').classList.toggle('text-black', tab === 'paste');
+    document.getElementById('tab-paste').classList.toggle('border-transparent', tab !== 'paste');
+    document.getElementById('tab-paste').classList.toggle('text-gray-500', tab !== 'paste');
+  }
+</script>
+
+<!-- Zones Table -->
+<div class="neo-card-flush">
+  <div class="bg-black text-white px-6 py-4">
+    <h2 class="text-xl font-bold">All Zones</h2>
+  </div>
+
+  <% if @zones.empty? %>
+    <div class="px-6 py-12 text-center text-gray-400">
+      No zones yet. Import a JSON file above.
+    </div>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-100 border-b-2 border-gray-200">
+          <tr>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Zone</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Status</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Claimed by</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Challenge</th>
+            <th class="text-right px-6 py-4 font-bold text-gray-700">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% @zones.each do |zone| %>
+            <% status_classes = { "unclaimed" => "bg-gray-200 text-gray-600", "pending" => "bg-[#fbbf24] text-black", "claimed" => "bg-black text-white" } %>
+            <tr id="zone-<%= zone.id %>" class="hover:bg-gray-50 transition-colors">
+              <td class="px-6 py-4">
+                <div class="font-semibold text-black"><%= zone.name.presence || "—" %></div>
+                <div class="text-xs text-gray-400 font-mono"><%= zone.external_id || zone.id %></div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="badge-role <%= status_classes[zone.status] %>"><%= zone.status.capitalize %></span>
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-600">
+                <% if zone.user %>
+                  <div class="font-medium text-black"><%= zone.user.name %></div>
+                  <div class="text-xs text-gray-400"><%= zone.user.team&.name || "no team" %></div>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 text-sm">
+                <% if zone.challenge %>
+                  <%= link_to zone.challenge.title, edit_admin_challenge_path(zone.challenge),
+                        class: "font-semibold text-black underline hover:text-gray-600 transition-colors" %>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <%= link_to "Edit", edit_admin_zone_path(zone), class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
+                  <%= button_to "Delete", admin_zone_path(zone), method: :delete,
+                        class: "px-3 py-1 bg-red-500 text-white text-sm font-bold rounded hover:bg-red-600 transition-colors",
+                        form: { data: { turbo_confirm: "Delete zone \"#{zone.name || zone.external_id}\"?" } } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

@@ -1,9 +1,9 @@
 class Admin::ChallengesController < Admin::BaseController
   before_action :set_challenge, only: [ :edit, :update, :destroy ]
-  before_action :load_teams, only: [ :new, :edit, :create, :update ]
+  before_action :load_zones, only: [ :new, :edit, :create, :update ]
 
   def index
-    @challenges = Challenge.includes(:versions).order(:zone, :title)
+    @challenges = Challenge.includes(:versions, :zones).order(:title)
   end
 
   def new
@@ -24,7 +24,7 @@ class Admin::ChallengesController < Admin::BaseController
 
   def update
     if @challenge.update(challenge_params)
-      redirect_to admin_challenges_path, notice: "Challenge updated."
+      redirect_to edit_admin_challenge_path(@challenge), notice: "Challenge updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -41,18 +41,13 @@ class Admin::ChallengesController < Admin::BaseController
     @challenge = Challenge.find(params[:id])
   end
 
-  def load_teams
-    @teams = AirtableUser.all
-      .select { |u| u.team.present? && u.number.present? }
-      .map { |u| [ u.team, u.number.to_s ] }
-      .uniq
-      .sort_by { |color, num| [ color, num.to_i ] }
-  rescue => e
-    Rails.logger.error "Failed to load teams from Airtable: #{e.message}"
-    @teams = []
+  def load_zones
+    @zones = Zone.order(Arel.sql("CAST(external_id AS INTEGER), external_id, name"))
   end
 
   def challenge_params
-    params.require(:challenge).permit(:title, :description, :zone, :status, :team, :coordinates)
+    p = params.require(:challenge).permit(:title, :description, :points, zone_ids: [])
+    p[:zone_ids] = Array(p[:zone_ids]).reject(&:blank?).map(&:to_i)
+    p
   end
 end
