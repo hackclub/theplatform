@@ -50,7 +50,7 @@
         <tbody class="divide-y divide-gray-200">
           <% @challenges.each do |challenge| %>
             <tr class="hover:bg-gray-50 transition-colors">
-              <td class="px-6 py-4 font-semibold text-black"><%= challenge.title %></td>
+              <td class="px-6 py-4 font-semibold text-black"><%= challenge.title %><span class = "flex flex-row gap-2 font-light text-sm"><%= challenge.description %></span></td>
               <td class="px-6 py-4 text-gray-700 font-mono text-sm"><%= challenge.points %></td>
               <td class="px-6 py-4 text-sm">
                 <% if challenge.zones.any? %>

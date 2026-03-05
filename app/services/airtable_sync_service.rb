@@ -23,6 +23,7 @@ class AirtableSyncService
         sync_teams(counts, errors)
         sync_users(counts, errors)
         sync_challenges(counts, errors)
+        sync_zones(counts, errors)
 
         Rails.cache.write(SYNC_STATUS_KEY, {
           state: :completed,
@@ -253,26 +254,15 @@ class AirtableSyncService
                        (at_challenge.db_id.present? ? Challenge.find_by(id: at_challenge.db_id) : nil) ||
                        Challenge.find_by(title: at_challenge.title)
 
-        db_status = STATUS_FROM_AT[at_challenge.status] || "unclaimed"
-        at_user_id = Array(at_challenge.completed_by).first
-        completing_user = at_user_id ? user_at_to_db[at_user_id] : nil
-
         if db_challenge.nil?
           attrs = {
             title: at_challenge.title,
             description: at_challenge.description,
             points: at_challenge.points.to_i,
-            status: db_status,
             airtable_id: at_challenge.id,
             last_synced_at: Time.current
           }
-          attrs[:user] = completing_user if completing_user
           db_challenge = Challenge.create!(attrs)
-
-          if at_challenge.zone_coordinates.present?
-            db_challenge.create_zone!(coordinates: at_challenge.zone_coordinates)
-          end
-
           at_challenge.db_id = db_challenge.id.to_s
           airtable_save!(at_challenge)
           counts[:created] += 1
@@ -281,32 +271,17 @@ class AirtableSyncService
             title: at_challenge.title,
             description: at_challenge.description,
             points: at_challenge.points.to_i,
-            status: db_status,
             airtable_id: at_challenge.id,
-            last_synced_at: Time.current,
-            user: completing_user
+            last_synced_at: Time.current
           }
           db_challenge.update!(attrs)
-
-          if at_challenge.zone_coordinates.present?
-            if db_challenge.zone
-              db_challenge.zone.update!(coordinates: at_challenge.zone_coordinates)
-            else
-              db_challenge.create_zone!(coordinates: at_challenge.zone_coordinates)
-            end
-          end
-
           at_challenge.db_id = db_challenge.id.to_s
           airtable_save!(at_challenge)
           counts[:updated] += 1
         else
-          at_user_rec_id = db_challenge.user_id ? user_db_to_at[db_challenge.user_id] : nil
           at_challenge.title = db_challenge.title
           at_challenge.description = db_challenge.description
           at_challenge.points = db_challenge.points
-          at_challenge.status = STATUS_TO_AT[db_challenge.status] || "Unclaimed"
-          at_challenge.completed_by = at_user_rec_id ? [ at_user_rec_id ] : []
-          at_challenge.zone_coordinates = db_challenge.zone&.coordinates
           at_challenge.db_id = db_challenge.id.to_s
           airtable_save!(at_challenge)
           db_challenge.update_column(:last_synced_at, Time.current)
@@ -319,22 +294,101 @@ class AirtableSyncService
 
     Challenge.where(airtable_id: nil).each do |db_challenge|
       begin
-        at_user_rec_id = db_challenge.user_id ? user_db_to_at[db_challenge.user_id] : nil
         at_attrs = {
           title: db_challenge.title,
           description: db_challenge.description,
           points: db_challenge.points,
-          status: STATUS_TO_AT[db_challenge.status] || "Unclaimed",
-          db_id: db_challenge.id.to_s,
-          zone_coordinates: db_challenge.zone&.coordinates
+          db_id: db_challenge.id.to_s
         }
-        at_attrs[:completed_by] = [ at_user_rec_id ] if at_user_rec_id
         at_challenge = AirtableChallenge.new(**at_attrs)
         airtable_save!(at_challenge)
         db_challenge.update!(airtable_id: at_challenge.id, last_synced_at: Time.current)
         counts[:created] += 1
       rescue => e
         errors << "Challenge DB##{db_challenge.id}: #{e.message}"
+      end
+    end
+  end
+
+  def sync_zones(counts, errors)
+    at_zones = AirtableZone.all
+
+    challenge_at_to_db = Challenge.where.not(airtable_id: nil).index_by(&:airtable_id)
+    challenge_db_to_at = Challenge.where.not(airtable_id: nil).each_with_object({}) { |c, m| m[c.id] = c.airtable_id }
+
+    at_zones.each do |at_zone|
+      next if at_zone.id.blank? || at_zone.external_id.blank?
+
+      begin
+        at_challenge_id = Array(at_zone.challenge).first
+        db_challenge = at_challenge_id ? challenge_at_to_db[at_challenge_id] : nil
+
+        db_zone = Zone.find_by(airtable_id: at_zone.id) ||
+                  (at_zone.db_id.present? ? Zone.find_by(id: at_zone.db_id) : nil) ||
+                  Zone.find_by(external_id: at_zone.external_id)
+
+        if db_zone.nil?
+          coords = at_zone.coordinates.presence || "[]"
+          db_zone = Zone.create!(
+            name: at_zone.name,
+            external_id: at_zone.external_id,
+            coordinates: coords,
+            status: STATUS_FROM_AT[at_zone.status] || "unclaimed",
+            challenge: db_challenge,
+            airtable_id: at_zone.id,
+            last_synced_at: Time.current
+          )
+          at_zone.db_id = db_zone.id.to_s
+          airtable_save!(at_zone)
+          counts[:created] += 1
+        elsif airtable_wins?(db_zone, at_zone)
+          coords = at_zone.coordinates.presence || db_zone.coordinates
+          db_zone.update!(
+            name: at_zone.name,
+            external_id: at_zone.external_id,
+            coordinates: coords,
+            status: STATUS_FROM_AT[at_zone.status] || db_zone.status,
+            challenge: db_challenge || db_zone.challenge,
+            airtable_id: at_zone.id,
+            last_synced_at: Time.current
+          )
+          at_zone.db_id = db_zone.id.to_s
+          airtable_save!(at_zone)
+          counts[:updated] += 1
+        else
+          at_zone.name = db_zone.name
+          at_zone.external_id = db_zone.external_id
+          at_zone.coordinates = db_zone.coordinates
+          at_zone.status = STATUS_TO_AT[db_zone.status]
+          at_zone.db_id = db_zone.id.to_s
+          at_challenge_rec_id = challenge_db_to_at[db_zone.challenge_id]
+          at_zone.challenge = at_challenge_rec_id ? [ at_challenge_rec_id ] : []
+          airtable_save!(at_zone)
+          db_zone.update_column(:last_synced_at, Time.current)
+          counts[:updated] += 1
+        end
+      rescue => e
+        errors << "Zone AT##{at_zone.id}: #{e.message}"
+      end
+    end
+
+    Zone.where(airtable_id: nil).each do |db_zone|
+      begin
+        at_challenge_rec_id = challenge_db_to_at[db_zone.challenge_id]
+        at_attrs = {
+          name: db_zone.name,
+          external_id: db_zone.external_id,
+          coordinates: db_zone.coordinates,
+          status: STATUS_TO_AT[db_zone.status],
+          db_id: db_zone.id.to_s
+        }
+        at_attrs[:challenge] = [ at_challenge_rec_id ] if at_challenge_rec_id
+        at_zone = AirtableZone.new(**at_attrs)
+        airtable_save!(at_zone)
+        db_zone.update!(airtable_id: at_zone.id, last_synced_at: Time.current)
+        counts[:created] += 1
+      rescue => e
+        errors << "Zone DB##{db_zone.id}: #{e.message}"
       end
     end
   end

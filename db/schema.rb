@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_04_000008) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_04_000009) do
   create_table "challenges", force: :cascade do |t|
     t.string "airtable_id"
     t.datetime "created_at", null: false
@@ -75,14 +75,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_04_000008) do
   end
 
   create_table "zones", force: :cascade do |t|
+    t.string "airtable_id"
     t.integer "challenge_id"
     t.string "coordinates"
     t.datetime "created_at", null: false
     t.string "external_id"
+    t.datetime "last_synced_at"
     t.string "name"
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id"
+    t.index ["airtable_id"], name: "index_zones_on_airtable_id", unique: true
     t.index ["challenge_id"], name: "index_zones_on_challenge_id"
     t.index ["external_id"], name: "index_zones_on_external_id", unique: true
     t.index ["user_id"], name: "index_zones_on_user_id"
