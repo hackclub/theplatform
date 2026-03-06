@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_04_000009) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_06_000000) do
   create_table "challenges", force: :cascade do |t|
     t.string "airtable_id"
     t.datetime "created_at", null: false
@@ -35,8 +35,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_04_000009) do
     t.index ["name"], name: "index_houses_on_name", unique: true
   end
 
+  create_table "location_pings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.decimal "latitude", precision: 10, scale: 7, null: false
+    t.decimal "longitude", precision: 10, scale: 7, null: false
+    t.datetime "pinged_at", null: false
+    t.integer "team_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["team_id", "pinged_at"], name: "index_location_pings_on_team_id_and_pinged_at", unique: true
+    t.index ["team_id"], name: "index_location_pings_on_team_id"
+  end
+
   create_table "teams", force: :cascade do |t|
     t.string "airtable_id"
+    t.string "airtag_slug"
     t.datetime "created_at", null: false
     t.integer "house_id", null: false
     t.datetime "last_synced_at"
@@ -70,6 +82,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_04_000009) do
     t.bigint "item_id", null: false
     t.string "item_type", null: false
     t.text "object", limit: 1073741823
+    t.text "object_changes", limit: 1073741823
     t.string "whodunnit"
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
@@ -92,6 +105,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_04_000009) do
   end
 
   add_foreign_key "challenges", "users"
+  add_foreign_key "location_pings", "teams"
   add_foreign_key "teams", "houses"
   add_foreign_key "users", "teams"
   add_foreign_key "zones", "challenges", on_delete: :nullify

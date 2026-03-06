@@ -96,3 +96,72 @@
     </div>
   <% end %>
 </div>
+
+<!-- Challenge Audit Log -->
+<div class="neo-card-flush mt-8">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">Change History</h2>
+    <span class="text-white/60 text-sm"><%= @challenge_versions.count %> entries</span>
+  </div>
+
+  <% if @challenge_versions.empty? %>
+    <p class="px-6 py-8 text-center text-gray-400">No changes recorded yet.</p>
+  <% else %>
+    <% field_labels = { "title" => "Title", "points" => "Points", "description" => "Description" } %>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-100 border-b-2 border-gray-200">
+          <tr>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Timestamp</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Who</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Action</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Challenge</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Changes</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% @challenge_versions.each do |version| %>
+            <% record_name = @challenges.find { |c| c.id == version.item_id }&.title || "Challenge ##{version.item_id}" %>
+            <% action_styles = { "create" => "bg-green-100 text-green-800", "update" => "bg-yellow-100 text-yellow-800", "destroy" => "bg-red-100 text-red-800" } %>
+            <tr class="hover:bg-gray-50 transition-colors align-top">
+              <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">
+                <div class="font-mono"><%= version.created_at.strftime("%b %d, %Y") %></div>
+                <div class="font-mono text-xs text-gray-400"><%= version.created_at.strftime("%H:%M:%S UTC") %></div>
+              </td>
+              <td class="px-6 py-4 text-sm font-medium text-black whitespace-nowrap">
+                <%= version.whodunnit.presence || "—" %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="badge-role <%= action_styles[version.event] || 'bg-gray-100 text-gray-800' %>">
+                  <%= version.event.capitalize %>
+                </span>
+              </td>
+              <td class="px-6 py-4 text-sm font-medium text-black whitespace-nowrap">
+                <%= record_name %>
+              </td>
+              <td class="px-6 py-4 text-sm">
+                <% changeset = (version.changeset || {}).except("created_at", "updated_at", "id", "last_synced_at", "airtable_id") %>
+                <% if changeset.present? %>
+                  <% changeset.each do |field, (from, to)| %>
+                    <div class="mb-1">
+                      <span class="font-semibold text-black text-xs uppercase tracking-wide"><%= field_labels[field] || field.humanize %></span>
+                      <div class="font-mono text-xs mt-0.5">
+                        <% if version.event == "update" && !from.nil? %>
+                          <span class="text-red-500 line-through"><%= from.presence || "(blank)" %></span>
+                          <span class="text-gray-400"> → </span>
+                        <% end %>
+                        <span class="text-green-700"><%= to.presence || "(blank)" %></span>
+                      </div>
+                    </div>
+                  <% end %>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

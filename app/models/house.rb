@@ -1,4 +1,5 @@
 class House < ApplicationRecord
+  has_paper_trail
   has_many :teams, dependent: :destroy
   has_many :users, through: :teams
 

@@ -1,9 +1,17 @@
 class Admin::ZonesController < Admin::BaseController
-  before_action :set_zone, only: [ :edit, :update, :destroy ]
+  before_action :set_zone, only: [ :show, :edit, :update, :destroy ]
 
   def index
     @zones = Zone.includes(:challenge, user: :team).order(Arel.sql("CAST(external_id AS INTEGER), external_id, name"))
     @challenges = Challenge.order(:title)
+    @users = User.order(:name)
+    @zone_versions = PaperTrail::Version.where(item_type: "Zone").order(created_at: :desc).limit(200)
+  end
+
+  def show
+    @challenges = Challenge.order(:title)
+    @users = User.order(:name)
+    @zone_versions = @zone.versions.order(created_at: :desc)
   end
 
   def edit

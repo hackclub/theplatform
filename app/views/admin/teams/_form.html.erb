@@ -24,6 +24,12 @@
   </div>
 
   <div>
+    <label class="filter-label">AirTag Slug</label>
+    <%= f.text_field :airtag_slug, class: "filter-input", placeholder: "e.g. team-alpha" %>
+    <p class="text-xs text-gray-400 mt-1">Unique identifier linking this team to their AirTag. All team members inherit this association.</p>
+  </div>
+
+  <div>
     <label class="filter-label">Members</label>
     <div class="border-2 border-black rounded-lg overflow-y-auto max-h-64 divide-y divide-gray-100">
       <% if @users.empty? %>

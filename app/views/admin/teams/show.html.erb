@@ -1,0 +1,80 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black"><%= @team.name %></h1>
+    <p class="text-gray-600 mt-2">AirTag location history</p>
+  </div>
+  <%= link_to "← Back to Teams", admin_teams_path, class: "btn-dark" %>
+</div>
+
+<%= render 'admin/nav' %>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+  <div class="neo-card">
+    <div class="text-sm text-gray-500 font-medium mb-1">AirTag Slug</div>
+    <div class="font-mono font-bold text-black"><%= @team.airtag_slug.presence || "—" %></div>
+  </div>
+  <div class="neo-card">
+    <div class="text-sm text-gray-500 font-medium mb-1">House</div>
+    <div class="font-bold text-black"><%= @team.house.name %></div>
+  </div>
+  <div class="neo-card">
+    <div class="text-sm text-gray-500 font-medium mb-1">Members</div>
+    <div class="font-bold text-black"><%= @team.users.count %></div>
+  </div>
+</div>
+
+<div class="neo-card-flush mb-8">
+  <div class="px-5 py-4 border-b-2 border-black bg-black text-white flex items-center justify-between">
+    <span class="font-bold text-sm uppercase tracking-wide">Travel History</span>
+    <span class="text-sm font-bold opacity-70"><%= @pings.count %> pings</span>
+  </div>
+
+  <% if @pings.empty? %>
+    <div class="px-5 py-8 text-center text-gray-400">No location data recorded yet.</div>
+  <% else %>
+    <div id="airtag-map" class="w-full" style="height: 400px;"></div>
+  <% end %>
+</div>
+
+<% if @pings.any? %>
+  <script>
+    (function() {
+      var pings = <%= raw @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601 } }.to_json %>;
+
+      function initAirtagMap() {
+        var bounds = new google.maps.LatLngBounds();
+        pings.forEach(function(p) { bounds.extend({ lat: p.lat, lng: p.lng }); });
+
+        var map = new google.maps.Map(document.getElementById('airtag-map'), {
+          center: bounds.getCenter(),
+          zoom: 14
+        });
+        map.fitBounds(bounds);
+
+        var path = pings.map(function(p) { return { lat: p.lat, lng: p.lng }; });
+        new google.maps.Polyline({
+          path: path,
+          map: map,
+          strokeColor: '#111827',
+          strokeOpacity: 0.9,
+          strokeWeight: 2
+        });
+
+        var infoWindow = new google.maps.InfoWindow();
+        pings.forEach(function(p) {
+          var marker = new google.maps.Marker({
+            position: { lat: p.lat, lng: p.lng },
+            map: map
+          });
+          marker.addListener('click', function() {
+            infoWindow.setContent('<div style="font-size:13px">' + new Date(p.time).toLocaleString() + '</div>');
+            infoWindow.open(map, marker);
+          });
+        });
+      }
+
+      window.initAirtagMap = initAirtagMap;
+    })();
+  </script>
+  <script src="//maps.google.com/maps/api/js?key=AIzaSyBTabBLCPScXsPs7PaKFbgQFBIWxNa0iWQ&callback=initAirtagMap" async defer></script>
+<% end %>

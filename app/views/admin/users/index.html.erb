@@ -103,7 +103,7 @@
       </thead>
       <tbody class="divide-y divide-gray-200">
         <% @users.each do |user| %>
-          <tr class="hover:bg-gray-50 transition-colors">
+          <tr id="user-<%= user.id %>" class="hover:bg-gray-50 transition-colors">
             <td class="px-6 py-4">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full bg-[#fbbf24] flex items-center justify-center text-black font-bold text-sm">
@@ -115,7 +115,9 @@
             <td class="px-6 py-4 text-gray-600 font-mono text-sm"><%= user.email %></td>
             <td class="px-6 py-4">
               <% if user.team.present? %>
-                <span class="badge-team"><%= user.team.house.name %> <%= number_to_words(user.team.number) %></span>
+                <%= link_to admin_teams_path(anchor: "team-#{user.team.id}"), class: "badge-team hover:opacity-80 transition-opacity" do %>
+                  <%= user.team.house.name %> <%= number_to_words(user.team.number) %>
+                <% end %>
               <% else %>
                 <span class="text-gray-400 text-sm">—</span>
               <% end %>

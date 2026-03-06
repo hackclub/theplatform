@@ -4,6 +4,7 @@
   <%= link_to "Houses", admin_houses_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/houses' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
   <%= link_to "Teams", admin_teams_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/teams' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
   <%= link_to "Zones", admin_zones_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/zones' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
+  <%= link_to "Audit Log", admin_versions_path, class: "px-6 py-3 font-bold transition-colors #{controller_path == 'admin/versions' ? 'bg-black text-white' : 'text-black hover:bg-gray-100'}" %>
 </div>
 <% sync = Rails.cache.read(AirtableSyncService::SYNC_STATUS_KEY) %>
 <div class="mb-6 border-2 border-black bg-white rounded-lg text-sm overflow-hidden">

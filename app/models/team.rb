@@ -1,8 +1,11 @@
 class Team < ApplicationRecord
+  has_paper_trail
   belongs_to :house
   has_many :users, dependent: :nullify
+  has_many :location_pings, dependent: :destroy
 
   validates :number, presence: true, uniqueness: { scope: :house_id }
+  validates :airtag_slug, uniqueness: { allow_blank: true }
 
   def name
     "#{house.name} #{number}"

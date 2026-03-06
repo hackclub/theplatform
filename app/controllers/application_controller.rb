@@ -25,4 +25,18 @@ def user_not_authorized
   flash[:alert] = "You are not authorized to perform this action."
   redirect_back fallback_location: root_path
 end
+
+def point_in_polygon?(lat, lng, coords)
+  inside = false
+  j = coords.length - 1
+  coords.each_with_index do |ci, i|
+    xi, yi = ci["lat"].to_f, ci["lng"].to_f
+    xj, yj = coords[j]["lat"].to_f, coords[j]["lng"].to_f
+    if ((yi > lng) != (yj > lng)) && (lat < (xj - xi) * (lng - yi) / (yj - yi) + xi)
+      inside = !inside
+    end
+    j = i
+  end
+  inside
+end
 end

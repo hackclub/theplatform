@@ -1,9 +1,13 @@
 class Admin::TeamsController < Admin::BaseController
-  before_action :set_team, only: [ :edit, :update, :destroy ]
+  before_action :set_team, only: [ :show, :edit, :update, :destroy ]
   before_action :load_form_data, only: [ :new, :edit, :create, :update ]
 
   def index
     @houses = House.includes(teams: :users).order(:name)
+  end
+
+  def show
+    @pings = @team.location_pings.order(:pinged_at)
   end
 
   def new
@@ -54,6 +58,6 @@ class Admin::TeamsController < Admin::BaseController
   end
 
   def team_params
-    params.require(:team).permit(:house_id, :number)
+    params.require(:team).permit(:house_id, :number, :airtag_slug)
   end
 end

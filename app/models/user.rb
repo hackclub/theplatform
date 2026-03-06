@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
+  has_paper_trail
   include PublicIdentifiable
   set_public_id_prefix :usr
 
@@ -39,6 +40,10 @@ class User < ApplicationRecord
 
   def house
     team&.house
+  end
+
+  def airtag_slug
+    team&.airtag_slug
   end
 
 end

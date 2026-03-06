@@ -1,4 +1,5 @@
 class Zone < ApplicationRecord
+  has_paper_trail
   belongs_to :challenge, optional: true
   belongs_to :user, optional: true
 

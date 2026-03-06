@@ -4,6 +4,7 @@ class Admin::ChallengesController < Admin::BaseController
 
   def index
     @challenges = Challenge.includes(:versions, :zones).order(:title)
+    @challenge_versions = PaperTrail::Version.where(item_type: "Challenge").order(created_at: :desc).limit(200)
   end
 
   def new

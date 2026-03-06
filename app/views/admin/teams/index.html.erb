@@ -48,10 +48,15 @@
           <% house.teams.order(:number).each do |team| %>
             <% pending = team.pending_zones %>
             <% claimed = team.claimed_zones %>
-            <div class="neo-card-flush flex flex-col">
+            <div id="team-<%= team.id %>" class="neo-card-flush flex flex-col">
               <!-- Team header -->
               <div class="bg-black text-white px-5 py-4 flex items-center justify-between">
-                <span class="font-bold text-lg">Team <%= team.number %></span>
+                <div>
+                  <span class="font-bold text-lg">Team <%= team.number %></span>
+                  <% if team.airtag_slug.present? %>
+                    <span class="ml-2 font-mono text-xs text-white/60"><%= team.airtag_slug %></span>
+                  <% end %>
+                </div>
                 <div class="flex items-center gap-2">
                   <span class="badge-role bg-gray-600 text-white"><%= team.points %> pts</span>
                   <% if pending.any? %>
@@ -60,6 +65,7 @@
                   <% if claimed.any? %>
                     <span class="badge-role bg-white text-black"><%= claimed.count %> claimed</span>
                   <% end %>
+                  <%= link_to "History", admin_team_path(team), class: "px-2 py-0.5 border border-white text-white text-xs font-bold rounded hover:bg-white hover:text-black transition-colors" %>
                   <%= link_to "Edit", edit_admin_team_path(team), class: "px-2 py-0.5 border border-white text-white text-xs font-bold rounded hover:bg-white hover:text-black transition-colors" %>
                   <%= button_to "Delete", admin_team_path(team), method: :delete,
                         class: "px-2 py-0.5 bg-red-500 text-white text-xs font-bold rounded hover:bg-red-400 transition-colors",
@@ -73,7 +79,7 @@
                   <p class="text-xs text-gray-400">No members yet.</p>
                 <% else %>
                   <% team.users.each do |member| %>
-                    <div class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-full pl-1 pr-3 py-1">
+                    <%= link_to admin_root_path(anchor: "user-#{member.id}"), class: "flex items-center gap-1.5 bg-white border border-gray-200 rounded-full pl-1 pr-3 py-1 hover:border-black transition-colors" do %>
                       <div class="w-5 h-5 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                         <%= member.name&.first&.upcase || '?' %>
                       </div>
@@ -81,7 +87,7 @@
                       <% if member.admin? %>
                         <span class="badge-role badge-role-admin text-[10px] py-0">admin</span>
                       <% end %>
-                    </div>
+                    <% end %>
                   <% end %>
                 <% end %>
               </div>

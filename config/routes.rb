@@ -9,9 +9,10 @@ Rails.application.routes.draw do
     resources :challenges
     resources :houses
     resources :teams
-    resources :zones, only: [ :index, :edit, :update, :destroy ] do
+    resources :zones, only: [ :index, :show, :edit, :update, :destroy ] do
       collection { post :import }
     end
+    resources :versions, only: [ :index ]
     post "sync",        to: "sync#create", as: :sync
     get  "sync/status", to: "sync#show",   as: :sync_status
   end

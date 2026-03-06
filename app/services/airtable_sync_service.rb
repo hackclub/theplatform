@@ -19,11 +19,13 @@ class AirtableSyncService
       errors = []
 
       begin
-        sync_houses(counts, errors)
-        sync_teams(counts, errors)
-        sync_users(counts, errors)
-        sync_challenges(counts, errors)
-        sync_zones(counts, errors)
+        PaperTrail.request(whodunnit: "Airtable Sync") do
+          sync_houses(counts, errors)
+          sync_teams(counts, errors)
+          sync_users(counts, errors)
+          sync_challenges(counts, errors)
+          sync_zones(counts, errors)
+        end
 
         Rails.cache.write(SYNC_STATUS_KEY, {
           state: :completed,

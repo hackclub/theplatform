@@ -27,13 +27,41 @@ class MapDataService
   def fetch_from_api
     puts "Fetching map data from #{BASE_URL}"
     response = @conn.get
-    puts "Received #{response.body.length} locations"
-    response.body
+    locations = response.body
+    puts "Received #{locations.length} locations"
+    persist_pings(locations)
+    locations
   rescue Faraday::TimeoutError => e
     puts "Timeout fetching map data: #{e.message}"
     []
   rescue Faraday::Error => e
     puts "Failed to fetch map data: #{e.class} - #{e.message}"
     []
+  end
+
+  def persist_pings(locations)
+    slugs = locations.map { |loc| loc[:label] }.compact
+    return if slugs.empty?
+
+    teams_by_slug = Team.where(airtag_slug: slugs).index_by(&:airtag_slug)
+
+    locations.each do |loc|
+      team = teams_by_slug[loc[:label]]
+      next unless team
+
+      pinged_at = Time.zone.parse(loc[:timestamp].to_s) rescue nil
+      next unless pinged_at
+
+      lat = loc[:latitude] || loc[:lat]
+      lng = loc[:longitude] || loc[:lng]
+      next unless lat && lng
+
+      LocationPing.find_or_create_by(team: team, pinged_at: pinged_at) do |p|
+        p.latitude = lat
+        p.longitude = lng
+      end
+    end
+  rescue => e
+    puts "Error persisting pings: #{e.message}"
   end
 end
