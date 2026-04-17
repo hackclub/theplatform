@@ -10,6 +10,39 @@
     </div>
   <% end %>
 
+  <!-- General toggle -->
+  <div class="neo-card bg-gray-50">
+    <label class="flex items-start gap-3 cursor-pointer">
+      <%= f.check_box :general, class: "mt-0.5 w-4 h-4 border-2 border-black flex-shrink-0", id: "challenge_general" %>
+      <span>
+        <span class="block font-bold text-black text-sm">General challenge</span>
+        <span class="block text-xs text-gray-500 mt-0.5">Not tied to a specific zone. Any team can submit media and earn points once their submission is approved.</span>
+      </span>
+    </label>
+  </div>
+
+  <!-- Options only relevant for general challenges -->
+  <div id="must-keep-item-section" class="space-y-4">
+    <div class="neo-card bg-gray-50">
+      <label class="flex items-start gap-3 cursor-pointer">
+        <%= f.check_box :must_keep_item, class: "mt-0.5 w-4 h-4 border-2 border-black flex-shrink-0" %>
+        <span>
+          <span class="block font-bold text-black text-sm">Must keep item</span>
+          <span class="block text-xs text-gray-500 mt-0.5">Teams must keep the item with them until the closing ceremony to earn points. A note will be shown to teams on the challenges page.</span>
+        </span>
+      </label>
+    </div>
+    <div class="neo-card bg-gray-50">
+      <label class="flex items-start gap-3 cursor-pointer">
+        <%= f.check_box :individual_media, class: "mt-0.5 w-4 h-4 border-2 border-black flex-shrink-0" %>
+        <span>
+          <span class="block font-bold text-black text-sm">Individual media allowed</span>
+          <span class="block text-xs text-gray-500 mt-0.5">Team members do not all need to be featured in the submitted media. The team photo requirement note will not be shown.</span>
+        </span>
+      </label>
+    </div>
+  </div>
+
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
     <div class="md:col-span-2">
       <label class="filter-label">Title</label>
@@ -18,7 +51,7 @@
 
     <div class="md:col-span-2">
       <label class="filter-label">Description</label>
-      <%= f.text_area :description, rows: 4, class: "filter-input", placeholder: "Describe the challenge..." %>
+      <%= f.rich_text_area :description, class: "filter-input min-h-32" %>
     </div>
 
     <div>
@@ -27,8 +60,8 @@
     </div>
   </div>
 
-  <!-- Zone assignment -->
-  <div>
+  <!-- Zone assignment (hidden for general challenges) -->
+  <div id="zone-assignment-section">
     <label class="filter-label">Zones</label>
     <% if @zones.any? %>
       <%= hidden_field_tag "challenge[zone_ids][]", "" %>
@@ -51,6 +84,20 @@
       <p class="text-gray-400 text-sm">No zones available. <%= link_to "Import zones first", admin_zones_path, class: "underline text-black font-bold" %>.</p>
     <% end %>
   </div>
+
+  <script>
+    (function() {
+      var cb = document.getElementById('challenge_general');
+      var zoneSection = document.getElementById('zone-assignment-section');
+      var keepSection = document.getElementById('must-keep-item-section');
+      function toggle() {
+        zoneSection.style.display = cb.checked ? 'none' : '';
+        keepSection.style.display = cb.checked ? '' : 'none';
+      }
+      toggle();
+      cb.addEventListener('change', toggle);
+    })();
+  </script>
 
   <div class="flex gap-4">
     <%= f.submit @challenge.new_record? ? "Create Challenge" : "Update Challenge", class: "btn-dark" %>

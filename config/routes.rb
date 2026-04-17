@@ -4,14 +4,20 @@ Rails.application.routes.draw do
   root "static_pages#home", as: :root
   post "/auth/hack_club", as: :hack_club_auth
   get "/map", to: "static_pages#map"
+  resources :submissions, only: [ :create ]
   namespace :admin do
     root to: "users#index"
     resources :challenges
     resources :houses
     resources :teams
-    resources :zones, only: [ :index, :show, :edit, :update, :destroy ] do
-      collection { post :import }
+    resources :zones, only: [ :index, :show, :edit, :update, :destroy, :create ] do
+      collection do
+        post :import
+        get  :export
+        get  :map_editor
+      end
     end
+    resources :submissions, only: [ :index, :update ]
     resources :versions, only: [ :index ]
     post "sync",        to: "sync#create", as: :sync
     get  "sync/status", to: "sync#show",   as: :sync_status

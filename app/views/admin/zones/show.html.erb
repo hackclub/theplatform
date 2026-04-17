@@ -45,11 +45,20 @@
   </div>
 </div>
 
+<!-- Submissions -->
+<div class="neo-card-flush mb-8">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">Submissions</h2>
+    <span class="text-white/60 text-sm"><%= @zone_submissions.count %> total</span>
+  </div>
+  <%= render "admin/submissions/table", submissions: @zone_submissions, show_zone: false, show_challenge: true %>
+</div>
+
 <!-- Change History -->
 <div class="neo-card-flush">
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
     <h2 class="text-xl font-bold">Change History</h2>
-    <span class="text-white/60 text-sm"><%= @zone_versions.count %> entries</span>
+    <span class="text-white/60 text-sm"><%= @pagy_zone_versions.count %> entries</span>
   </div>
 
   <% if @zone_versions.empty? %>
@@ -114,6 +123,9 @@
           <% end %>
         </tbody>
       </table>
+    </div>
+    <div class="px-6 py-4 border-t-2 border-gray-100">
+      <%= @pagy_zone_versions.series_nav %>
     </div>
   <% end %>
 </div>

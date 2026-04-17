@@ -1,10 +1,38 @@
 class Admin::ChallengesController < Admin::BaseController
-  before_action :set_challenge, only: [ :edit, :update, :destroy ]
+  before_action :set_challenge, only: [ :show, :edit, :update, :destroy ]
   before_action :load_zones, only: [ :new, :edit, :create, :update ]
 
   def index
-    @challenges = Challenge.includes(:versions, :zones).order(:title)
-    @challenge_versions = PaperTrail::Version.where(item_type: "Challenge").order(created_at: :desc).limit(200)
+    scope = Challenge.includes(:versions, :zones)
+
+    scope = scope.where(general: true)  if params[:type] == "general"
+    scope = scope.where(general: false) if params[:type] == "zone"
+
+    @challenges = case params[:sort]
+    when "created_asc"  then scope.order(created_at: :asc)
+    when "created_desc" then scope.order(created_at: :desc)
+    when "modified_asc" then scope.order(updated_at: :asc)
+    when "modified_desc" then scope.order(updated_at: :desc)
+    else scope.order(:title)
+    end
+
+    @pagy_challenge_versions, @challenge_versions = pagy(
+      :offset,
+      PaperTrail::Version.where(item_type: "Challenge").order(created_at: :desc)
+    )
+  end
+
+  def show
+    @challenge_submissions = if @challenge.general?
+      Submission.where(challenge_id: @challenge.id)
+                .includes(:user, :team, :reviewed_by_user)
+                .order(created_at: :desc)
+    else
+      Submission.joins(:zone)
+                .where(zones: { challenge_id: @challenge.id })
+                .includes(:user, :team, :reviewed_by_user, :zone)
+                .order(created_at: :desc)
+    end
   end
 
   def new
@@ -47,7 +75,7 @@ class Admin::ChallengesController < Admin::BaseController
   end
 
   def challenge_params
-    p = params.require(:challenge).permit(:title, :description, :points, zone_ids: [])
+    p = params.require(:challenge).permit(:title, :description, :points, :general, :must_keep_item, :individual_media, zone_ids: [])
     p[:zone_ids] = Array(p[:zone_ids]).reject(&:blank?).map(&:to_i)
     p
   end

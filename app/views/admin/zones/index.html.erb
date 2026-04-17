@@ -3,6 +3,10 @@
     <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
     <p class="text-gray-600 mt-2">Manage map zones and challenge assignments</p>
   </div>
+  <div class="flex gap-3">
+    <%= link_to "Map Editor", map_editor_admin_zones_path, class: "px-5 py-2.5 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors" %>
+    <%= link_to "Export JSON", export_admin_zones_path, class: "px-5 py-2.5 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors" %>
+  </div>
 </div>
 
 <%= render 'admin/nav' %>
@@ -23,58 +27,6 @@
   </div>
 </div>
 
-<!-- Import -->
-<div class="neo-card-flush mb-8">
-  <div class="bg-black text-white px-6 py-4">
-    <h2 class="text-xl font-bold">Import Zones</h2>
-  </div>
-  <div class="px-6 py-5">
-    <p class="text-gray-600 text-sm mb-4">
-      Provide JSON with format: <code class="font-mono bg-gray-100 px-1 rounded">[{"id": "…", "name": "…", "coordinates": [{"lat": …, "lng": …}]}]</code>.
-      Existing zones with the same <code class="font-mono bg-gray-100 px-1 rounded">id</code> will be updated; challenge assignments are preserved.
-    </p>
-
-    <div class="flex border-b-2 border-black mb-4" role="tablist">
-      <button type="button" id="tab-file" onclick="switchTab('file')"
-        class="px-4 py-2 font-bold text-sm border-b-4 -mb-0.5 border-black text-black transition-colors" role="tab">
-        File Upload
-      </button>
-      <button type="button" id="tab-paste" onclick="switchTab('paste')"
-        class="px-4 py-2 font-bold text-sm border-b-4 -mb-0.5 border-transparent text-gray-500 hover:text-black transition-colors" role="tab">
-        Paste JSON
-      </button>
-    </div>
-
-    <%= form_with url: import_admin_zones_path, method: :post, multipart: true do |f| %>
-      <div id="panel-file">
-        <%= f.file_field :file, accept: ".json", class: "text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-2 file:border-black file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer" %>
-      </div>
-      <div id="panel-paste" class="hidden">
-        <%= f.text_area :raw_json, rows: 8,
-              placeholder: '[{"id": "zone-1", "name": "Midtown", "coordinates": [{"lat": 40.75, "lng": -73.98}]}]',
-              class: "form-input font-mono text-sm w-full" %>
-      </div>
-      <div class="mt-4">
-        <%= f.submit "Import", class: "btn-dark" %>
-      </div>
-    <% end %>
-  </div>
-</div>
-
-<script>
-  function switchTab(tab) {
-    document.getElementById('panel-file').classList.toggle('hidden', tab !== 'file');
-    document.getElementById('panel-paste').classList.toggle('hidden', tab !== 'paste');
-    document.getElementById('tab-file').classList.toggle('border-black', tab === 'file');
-    document.getElementById('tab-file').classList.toggle('text-black', tab === 'file');
-    document.getElementById('tab-file').classList.toggle('border-transparent', tab !== 'file');
-    document.getElementById('tab-file').classList.toggle('text-gray-500', tab !== 'file');
-    document.getElementById('tab-paste').classList.toggle('border-black', tab === 'paste');
-    document.getElementById('tab-paste').classList.toggle('text-black', tab === 'paste');
-    document.getElementById('tab-paste').classList.toggle('border-transparent', tab !== 'paste');
-    document.getElementById('tab-paste').classList.toggle('text-gray-500', tab !== 'paste');
-  }
-</script>
 
 <!-- Zones Table -->
 <div class="neo-card-flush">
@@ -119,7 +71,7 @@
               </td>
               <td class="px-6 py-4 text-sm">
                 <% if zone.challenge %>
-                  <%= link_to zone.challenge.title, edit_admin_challenge_path(zone.challenge),
+                  <%= link_to zone.challenge.title, admin_challenge_path(zone.challenge),
                         class: "font-semibold text-black underline hover:text-gray-600 transition-colors" %>
                 <% else %>
                   <span class="text-gray-400">—</span>
@@ -127,6 +79,7 @@
               </td>
               <td class="px-6 py-4 text-right">
                 <div class="flex items-center justify-end gap-2">
+                  <%= link_to "Map", map_editor_admin_zones_path(zone: zone.id), class: "px-3 py-1 border-2 border-blue-500 text-blue-600 text-sm font-bold rounded hover:bg-blue-50 transition-colors" %>
                   <%= link_to "History", admin_zone_path(zone), class: "px-3 py-1 border-2 border-gray-400 text-gray-600 text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
                   <%= link_to "Edit", edit_admin_zone_path(zone), class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
                   <%= button_to "Delete", admin_zone_path(zone), method: :delete,
@@ -146,7 +99,7 @@
 <div class="neo-card-flush mt-8">
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
     <h2 class="text-xl font-bold">Change History</h2>
-    <span class="text-white/60 text-sm"><%= @zone_versions.count %> entries</span>
+    <span class="text-white/60 text-sm"><%= @pagy_zone_versions.count %> entries</span>
   </div>
 
   <% if @zone_versions.empty? %>
@@ -217,6 +170,9 @@
           <% end %>
         </tbody>
       </table>
+    </div>
+    <div class="px-6 py-4 border-t-2 border-gray-100">
+      <%= @pagy_zone_versions.series_nav %>
     </div>
   <% end %>
 </div>

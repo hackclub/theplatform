@@ -20,6 +20,8 @@ class Team < ApplicationRecord
   end
 
   def pending_zones
-    Zone.pending.where(user: users).includes(:challenge)
+    Zone.pending.joins(:submissions)
+               .where(submissions: { team_id: id, status: Submission.statuses[:pending] })
+               .distinct.includes(:challenge)
   end
 end

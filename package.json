@@ -8,5 +8,9 @@
   },
   "devDependencies": {
     "tailwindcss": "^3.4.0"
+  },
+  "dependencies": {
+    "@rails/actiontext": "^8.1.300",
+    "trix": "^2.1.18"
   }
 }

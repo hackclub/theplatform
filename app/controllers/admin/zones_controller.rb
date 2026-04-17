@@ -2,21 +2,56 @@ class Admin::ZonesController < Admin::BaseController
   before_action :set_zone, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    @zones = Zone.includes(:challenge, user: :team).order(Arel.sql("CAST(external_id AS INTEGER), external_id, name"))
+    @zones = Zone.includes(:challenge, user: :team).order(Arel.sql("CAST(external_id AS INTEGER) IS NULL, CAST(external_id AS INTEGER), external_id, name"))
     @challenges = Challenge.order(:title)
     @users = User.order(:name)
-    @zone_versions = PaperTrail::Version.where(item_type: "Zone").order(created_at: :desc).limit(200)
+    @pagy_zone_versions, @zone_versions = pagy(
+      :offset,
+      PaperTrail::Version.where(item_type: "Zone").order(created_at: :desc)
+    )
   end
 
   def show
     @challenges = Challenge.order(:title)
     @users = User.order(:name)
-    @zone_versions = @zone.versions.order(created_at: :desc)
+    @pagy_zone_versions, @zone_versions = pagy(:offset, @zone.versions.order(created_at: :desc))
+    @zone_submissions = @zone.submissions
+                             .includes(:user, :team, :reviewed_by_user)
+                             .order(created_at: :desc)
   end
 
   def edit
     @challenges = Challenge.order(:title)
     @users = User.includes(team: :house).order(:name)
+  end
+
+  def map_editor
+    @zones = Zone.order(:name)
+  end
+
+  def create
+    zone = Zone.new(zone_params)
+    if zone.save
+      render json: { id: zone.id, external_id: zone.external_id,
+                     name: zone.name, coordinates: (JSON.parse(zone.coordinates) rescue []) },
+             status: :created
+    else
+      render json: { errors: zone.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
+  def export
+    zones = Zone.all.order(:name).map do |z|
+      {
+        id:          z.external_id || z.id,
+        name:        z.name,
+        coordinates: (JSON.parse(z.coordinates) rescue [])
+      }
+    end
+    send_data JSON.pretty_generate(zones),
+              filename: "zones-#{Date.today}.json",
+              type: "application/json",
+              disposition: "attachment"
   end
 
   def import
@@ -28,8 +63,58 @@ class Admin::ZonesController < Admin::BaseController
 
     return redirect_to admin_zones_path, alert: "No JSON provided." unless json_source
 
+    result = perform_import(json_source)
+    msg = "Imported #{result[:created]} new, #{result[:updated]} updated, #{result[:skipped]} skipped."
+    msg += " #{result[:errors].count} error(s): #{result[:errors].first(3).join('; ')}" if result[:errors].any?
+    redirect_to admin_zones_path, notice: msg
+  rescue JSON::ParserError => e
+    redirect_to admin_zones_path, alert: "Invalid JSON: #{e.message}"
+  end
+
+  def update
+    if @zone.update(zone_params)
+      respond_to do |format|
+        format.html do
+          destination = params[:return_to] == "edit" ? edit_admin_zone_path(@zone) : admin_zones_path(anchor: "zone-#{@zone.id}")
+          redirect_to destination, notice: "Zone saved."
+        end
+        format.json { render json: { id: @zone.id, name: @zone.name }, status: :ok }
+      end
+    else
+      respond_to do |format|
+        format.html do
+          @challenges = Challenge.order(:title)
+          @users = User.includes(team: :house).order(:name)
+          render :edit, status: :unprocessable_entity
+        end
+        format.json { render json: { errors: @zone.errors.full_messages }, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  def destroy
+    @zone.destroy
+    respond_to do |format|
+      format.html { redirect_to admin_zones_path, notice: "Zone deleted." }
+      format.json { head :no_content }
+    end
+  end
+
+  private
+
+  def set_zone
+    @zone = Zone.find(params[:id])
+  end
+
+  def zone_params
+    p = params.require(:zone).permit(:challenge_id, :status, :user_id, :name, :coordinates, :external_id)
+    p[:external_id] = nil if p[:external_id].blank?
+    p
+  end
+
+  def perform_import(json_source)
     raw = JSON.parse(json_source)
-    created = updated = 0
+    created = updated = skipped = 0
     errors = []
 
     raw.each do |data|
@@ -39,10 +124,17 @@ class Admin::ZonesController < Admin::BaseController
 
       next if external_id.blank? || coords.blank?
 
-      zone             = Zone.find_or_initialize_by(external_id: external_id)
-      is_new           = zone.new_record?
+      incoming_coords = coords.to_json
+      zone = Zone.find_or_initialize_by(external_id: external_id)
+      is_new = zone.new_record?
+
+      if zone.persisted? && zone.coordinates == incoming_coords && zone.name == name
+        skipped += 1
+        next
+      end
+
       zone.name        = name
-      zone.coordinates = coords.to_json
+      zone.coordinates = incoming_coords
 
       if zone.save
         is_new ? created += 1 : updated += 1
@@ -53,36 +145,6 @@ class Admin::ZonesController < Admin::BaseController
       errors << "Zone #{data['id']}: #{e.message}"
     end
 
-    msg = "Imported #{created} new, #{updated} updated."
-    msg += " #{errors.count} error(s): #{errors.first(3).join('; ')}" if errors.any?
-    redirect_to admin_zones_path, notice: msg
-  rescue JSON::ParserError => e
-    redirect_to admin_zones_path, alert: "Invalid JSON: #{e.message}"
-  end
-
-  def update
-    if @zone.update(zone_params)
-      destination = params[:return_to] == "edit" ? edit_admin_zone_path(@zone) : admin_zones_path(anchor: "zone-#{@zone.id}")
-      redirect_to destination, notice: "Zone saved."
-    else
-      @challenges = Challenge.order(:title)
-      @users = User.includes(team: :house).order(:name)
-      render :edit, status: :unprocessable_entity
-    end
-  end
-
-  def destroy
-    @zone.destroy
-    redirect_to admin_zones_path, notice: "Zone deleted."
-  end
-
-  private
-
-  def set_zone
-    @zone = Zone.find(params[:id])
-  end
-
-  def zone_params
-    params.require(:zone).permit(:challenge_id, :status, :user_id)
+    { created: created, updated: updated, skipped: skipped, errors: errors }
   end
 end

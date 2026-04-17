@@ -1,0 +1,93 @@
+<%# Locals: submissions, show_zone (bool), show_challenge (bool) %>
+<% show_zone       = local_assigns.fetch(:show_zone, true) %>
+<% show_challenge  = local_assigns.fetch(:show_challenge, true) %>
+
+<% if submissions.empty? %>
+  <p class="px-6 py-10 text-center text-gray-400">No submissions yet.</p>
+<% else %>
+  <div class="overflow-x-auto">
+    <table class="w-full">
+      <thead class="bg-gray-100 border-b-2 border-gray-200">
+        <tr>
+          <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Status</th>
+          <% if show_zone %>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Zone</th>
+          <% end %>
+          <% if show_challenge %>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Challenge</th>
+          <% end %>
+          <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Submitter</th>
+          <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Submitted</th>
+          <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Reviewed by</th>
+          <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Media</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <% status_classes = { "pending" => "bg-[#fbbf24] text-black", "approved" => "bg-green-100 text-green-800", "rejected" => "bg-red-100 text-red-700" } %>
+        <% submissions.each do |sub| %>
+          <tr class="hover:bg-gray-50 transition-colors align-top">
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="badge-role <%= status_classes[sub.status] %>"><%= sub.status.capitalize %></span>
+            </td>
+            <% if show_zone %>
+              <td class="px-4 py-3">
+                <% if sub.zone %>
+                  <%= link_to admin_zone_path(sub.zone), class: "font-semibold text-black text-sm underline hover:text-gray-600 transition-colors" do %>
+                    <%= sub.zone.name.presence || "—" %>
+                  <% end %>
+                  <p class="text-xs text-gray-400 font-mono"><%= sub.zone.external_id %></p>
+                <% else %>
+                  <span class="text-xs font-bold text-[#fbbf24] bg-black px-1.5 py-0.5 rounded">General</span>
+                <% end %>
+              </td>
+            <% end %>
+            <% if show_challenge %>
+              <td class="px-4 py-3">
+                <p class="text-sm text-black"><%= sub.effective_challenge&.title || "—" %></p>
+              </td>
+            <% end %>
+            <td class="px-4 py-3">
+              <p class="text-sm font-medium text-black"><%= sub.user.name %></p>
+              <p class="text-xs text-gray-400"><%= sub.team.name %></p>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <p class="text-sm text-black"><%= sub.created_at.strftime("%b %d, %H:%M") %></p>
+              <p class="text-xs text-gray-400"><%= time_ago_in_words(sub.created_at) %> ago</p>
+            </td>
+            <td class="px-4 py-3">
+              <% if sub.reviewed_by_user %>
+                <p class="text-sm text-black"><%= sub.reviewed_by_user.name %></p>
+                <p class="text-xs text-gray-400"><%= sub.reviewed_at&.strftime("%b %d, %H:%M") %></p>
+                <% if sub.rejected? && sub.rejection_reason.present? %>
+                  <p class="text-xs text-red-600 mt-1 max-w-xs"><%= sub.rejection_reason %></p>
+                <% end %>
+              <% else %>
+                <span class="text-gray-400">—</span>
+              <% end %>
+            </td>
+            <td class="px-4 py-3">
+              <% if sub.media.attached? %>
+                <% blob = sub.media.blob %>
+                <% if blob.content_type.start_with?("image/") %>
+                  <%= link_to url_for(sub.media), target: "_blank", rel: "noopener" do %>
+                    <%= image_tag sub.media.variant(resize_to_limit: [64, 64]),
+                          class: "w-16 h-16 object-cover border-2 border-black" %>
+                  <% end %>
+                <% elsif blob.content_type.start_with?("video/") %>
+                  <%= link_to "View video", url_for(sub.media),
+                        target: "_blank", rel: "noopener",
+                        class: "text-xs font-bold underline text-black hover:text-gray-600" %>
+                <% else %>
+                  <%= link_to "Download", url_for(sub.media),
+                        class: "text-xs font-bold underline text-black hover:text-gray-600" %>
+                <% end %>
+              <% else %>
+                <span class="text-gray-400 text-xs">—</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

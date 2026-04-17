@@ -182,11 +182,38 @@
         });
 
         polyIndex[String(zone.id)] = poly;
+      });
 
-        poly.addListener('click', function() {
-          infoWindow.close();
-          selectZone(zone.id);
+      function pointInZoneCoords(latlng, coords) {
+        var x = latlng.lat, y = latlng.lng;
+        var inside = false;
+        for (var i = 0, j = coords.length - 1; i < coords.length; j = i++) {
+          var xi = coords[i].lat, yi = coords[i].lng;
+          var xj = coords[j].lat, yj = coords[j].lng;
+          if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) {
+            inside = !inside;
+          }
+        }
+        return inside;
+      }
+
+      gMap.addListener('click', function(e) {
+        infoWindow.close();
+        var latlng = { lat: e.latLng.lat(), lng: e.latLng.lng() };
+
+        var hits = [];
+        zones.forEach(function(zone) {
+          if (zone.coordinates && zone.coordinates.length > 0 && pointInZoneCoords(latlng, zone.coordinates)) {
+            hits.push(String(zone.id));
+          }
         });
+
+        if (hits.length === 0) { deselectZone(); return; }
+        if (hits.length === 1) { selectZone(hits[0]); return; }
+
+        // Multiple overlapping zones — cycle through on repeated clicks
+        var currentIdx = selectedId ? hits.indexOf(selectedId) : -1;
+        selectZone(hits[(currentIdx + 1) % hits.length]);
       });
     }
 

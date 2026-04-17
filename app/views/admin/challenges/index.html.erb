@@ -26,13 +26,46 @@
 
 <!-- Challenges Table -->
 <div class="neo-card-flush">
-  <div class="bg-black text-white px-6 py-4">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between gap-4">
     <h2 class="text-xl font-bold">All Challenges</h2>
+    <span class="text-white/60 text-sm"><%= @challenges.count %> shown</span>
+  </div>
+
+  <!-- Filters -->
+  <div class="px-6 py-4 border-b-2 border-gray-200 bg-gray-50">
+    <%= form_with url: admin_challenges_path, method: :get, class: "flex flex-wrap gap-3 items-end" do |f| %>
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Type</label>
+        <%= select_tag :type,
+              options_for_select([["All", ""], ["Zone-based", "zone"], ["General", "general"]], params[:type]),
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Sort</label>
+        <%= select_tag :sort,
+              options_for_select([
+                ["Title A–Z", ""],
+                ["Created (newest)", "created_desc"],
+                ["Created (oldest)", "created_asc"],
+                ["Modified (newest)", "modified_desc"],
+                ["Modified (oldest)", "modified_asc"]
+              ], params[:sort]),
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+      </div>
+      <%= f.submit "Filter", class: "px-5 py-2 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors cursor-pointer" %>
+      <% if params[:type].present? || params[:sort].present? %>
+        <%= link_to "Clear", admin_challenges_path, class: "px-5 py-2 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors" %>
+      <% end %>
+    <% end %>
   </div>
 
   <% if @challenges.empty? %>
     <div class="px-6 py-12 text-center text-gray-400">
-      No challenges yet. <%= link_to "Create one", new_admin_challenge_path, class: "text-black font-bold underline" %>.
+      <% if params[:type].present? || params[:sort].present? %>
+        No challenges match your filters. <%= link_to "Clear filters", admin_challenges_path, class: "text-black font-bold underline" %>.
+      <% else %>
+        No challenges yet. <%= link_to "Create one", new_admin_challenge_path, class: "text-black font-bold underline" %>.
+      <% end %>
     </div>
   <% else %>
     <div class="overflow-x-auto">
@@ -50,7 +83,15 @@
         <tbody class="divide-y divide-gray-200">
           <% @challenges.each do |challenge| %>
             <tr class="hover:bg-gray-50 transition-colors">
-              <td class="px-6 py-4 font-semibold text-black"><%= challenge.title %><span class = "flex flex-row gap-2 font-light text-sm"><%= challenge.description %></span></td>
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-2">
+                  <%= link_to challenge.title, admin_challenge_path(challenge), class: "font-semibold text-black underline hover:text-gray-600 transition-colors" %>
+                  <% if challenge.general? %>
+                    <span class="px-1.5 py-0.5 text-xs font-bold bg-[#fbbf24] text-black rounded">General</span>
+                  <% end %>
+                </div>
+                <span class="flex flex-row gap-2 font-light text-sm"><%= truncate(challenge.description.to_plain_text, length: 100) %></span>
+              </td>
               <td class="px-6 py-4 text-gray-700 font-mono text-sm"><%= challenge.points %></td>
               <td class="px-6 py-4 text-sm">
                 <% if challenge.zones.any? %>
@@ -101,7 +142,7 @@
 <div class="neo-card-flush mt-8">
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
     <h2 class="text-xl font-bold">Change History</h2>
-    <span class="text-white/60 text-sm"><%= @challenge_versions.count %> entries</span>
+    <span class="text-white/60 text-sm"><%= @pagy_challenge_versions.count %> entries</span>
   </div>
 
   <% if @challenge_versions.empty? %>
@@ -162,6 +203,9 @@
           <% end %>
         </tbody>
       </table>
+    </div>
+    <div class="px-6 py-4 border-t-2 border-gray-100">
+      <%= @pagy_challenge_versions.series_nav %>
     </div>
   <% end %>
 </div>

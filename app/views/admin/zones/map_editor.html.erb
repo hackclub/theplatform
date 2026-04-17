@@ -1,0 +1,720 @@
+<% content_for :head do %>
+  <meta name="turbo-visit-control" content="reload">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<% end %>
+
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Zone Map Editor</h1>
+    <p class="text-gray-600 mt-2">Draw, edit, and manage zone polygons</p>
+  </div>
+  <div class="flex gap-3 items-center">
+    <%= link_to "Export JSON", export_admin_zones_path,
+          class: "px-5 py-2.5 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors" %>
+    <button onclick="openImportModal()"
+      class="px-5 py-2.5 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors">
+      Import JSON
+    </button>
+    <%= link_to "← All Zones", admin_zones_path,
+          class: "px-5 py-2.5 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors" %>
+  </div>
+</div>
+
+<%= render 'admin/nav' %>
+
+<!-- Toolbar -->
+<div class="flex items-center gap-3 mb-4">
+  <button id="btn-draw" onclick="startDrawing()"
+    class="px-5 py-2.5 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black">
+    + Draw Zone
+  </button>
+  <button id="btn-undo" onclick="undoLastPoint()"
+    class="hidden px-5 py-2.5 bg-white text-black font-bold text-sm hover:bg-gray-100 transition-colors border-2 border-black">
+    ↩ Undo
+  </button>
+  <button id="btn-cancel-draw" onclick="cancelDrawing()"
+    class="hidden px-5 py-2.5 bg-[#fbbf24] text-black font-bold text-sm hover:bg-yellow-400 transition-colors border-2 border-black">
+    Cancel Drawing
+  </button>
+  <span id="toolbar-status" class="text-sm text-gray-500">Click "Draw Zone" to start drawing a new zone.</span>
+</div>
+
+<!-- Import Modal -->
+<div id="import-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <div class="bg-white border-2 border-black w-full max-w-lg mx-4">
+    <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+      <h2 class="font-bold text-sm uppercase tracking-wide">Import Zones</h2>
+      <button onclick="closeImportModal()" class="text-white/60 hover:text-white text-lg leading-none">✕</button>
+    </div>
+    <div class="px-6 py-5">
+      <p class="text-gray-600 text-sm mb-4">
+        Provide JSON with format: <code class="font-mono bg-gray-100 px-1 rounded">[{"id": "…", "name": "…", "coordinates": [{"lat": …, "lng": …}]}]</code>.
+        Existing zones with the same <code class="font-mono bg-gray-100 px-1 rounded">id</code> will be updated; challenge assignments are preserved.
+      </p>
+
+      <div class="flex border-b-2 border-black mb-4" role="tablist">
+        <button type="button" id="import-tab-file" onclick="switchImportTab('file')"
+          class="px-4 py-2 font-bold text-sm border-b-4 -mb-0.5 border-black text-black transition-colors" role="tab">
+          File Upload
+        </button>
+        <button type="button" id="import-tab-paste" onclick="switchImportTab('paste')"
+          class="px-4 py-2 font-bold text-sm border-b-4 -mb-0.5 border-transparent text-gray-500 hover:text-black transition-colors" role="tab">
+          Paste JSON
+        </button>
+      </div>
+
+      <%= form_with url: import_admin_zones_path, method: :post, multipart: true do |f| %>
+        <div id="import-panel-file">
+          <%= f.file_field :file, accept: ".json", class: "text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-2 file:border-black file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer" %>
+        </div>
+        <div id="import-panel-paste" class="hidden">
+          <%= f.text_area :raw_json, rows: 8,
+                placeholder: '[{"id": "zone-1", "name": "Midtown", "coordinates": [{"lat": 40.75, "lng": -73.98}]}]',
+                class: "form-input font-mono text-sm w-full" %>
+        </div>
+        <div class="mt-4 flex gap-3">
+          <%= f.submit "Import", class: "px-5 py-2.5 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black cursor-pointer" %>
+          <button type="button" onclick="closeImportModal()"
+            class="px-5 py-2.5 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors">
+            Cancel
+          </button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openImportModal() {
+    document.getElementById('import-modal').classList.remove('hidden');
+  }
+  function closeImportModal() {
+    document.getElementById('import-modal').classList.add('hidden');
+  }
+  function switchImportTab(tab) {
+    document.getElementById('import-panel-file').classList.toggle('hidden', tab !== 'file');
+    document.getElementById('import-panel-paste').classList.toggle('hidden', tab !== 'paste');
+    document.getElementById('import-tab-file').classList.toggle('border-black', tab === 'file');
+    document.getElementById('import-tab-file').classList.toggle('text-black', tab === 'file');
+    document.getElementById('import-tab-file').classList.toggle('border-transparent', tab !== 'file');
+    document.getElementById('import-tab-file').classList.toggle('text-gray-500', tab !== 'file');
+    document.getElementById('import-tab-paste').classList.toggle('border-black', tab === 'paste');
+    document.getElementById('import-tab-paste').classList.toggle('text-black', tab === 'paste');
+    document.getElementById('import-tab-paste').classList.toggle('border-transparent', tab !== 'paste');
+    document.getElementById('import-tab-paste').classList.toggle('text-gray-500', tab !== 'paste');
+  }
+  document.getElementById('import-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeImportModal();
+  });
+</script>
+
+<!-- Map + Sidebar -->
+<div class="flex gap-6" style="height: calc(100vh - 22rem); min-height: 500px;">
+
+  <!-- Map -->
+  <div class="flex-1 neo-card-flush overflow-hidden">
+    <div id="map" class="w-full h-full"></div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="w-80 flex flex-col gap-4 min-h-0">
+
+    <!-- Selected zone panel -->
+    <div id="zone-panel" class="neo-card-flush hidden flex-shrink-0">
+      <div class="bg-black text-white px-4 py-3 flex items-center justify-between">
+        <span class="font-bold text-sm uppercase tracking-wide">Selected Zone</span>
+        <button onclick="deselectZone()" class="text-white/60 hover:text-white text-lg leading-none">✕</button>
+      </div>
+      <div class="px-4 py-4 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Zone ID</label>
+          <input id="zone-external-id-input" type="text"
+            class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50"
+            placeholder="e.g. 51">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Zone Name</label>
+          <input id="zone-name-input" type="text"
+            class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50"
+            placeholder="Enter zone name">
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-save-zone" onclick="saveSelectedZone()"
+            class="flex-1 px-4 py-2 bg-black text-white text-sm font-bold hover:bg-gray-800 transition-colors">
+            Save
+          </button>
+          <button id="btn-delete-zone" onclick="deleteSelectedZone()"
+            class="px-4 py-2 bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-colors">
+            Delete
+          </button>
+        </div>
+        <p id="zone-save-feedback" class="text-xs hidden"></p>
+      </div>
+    </div>
+
+    <!-- Zone list -->
+    <div class="neo-card-flush flex flex-col flex-1 min-h-0">
+      <div class="bg-black text-white px-4 py-3 flex items-center justify-between flex-shrink-0">
+        <span class="font-bold text-sm uppercase tracking-wide">Zones</span>
+        <span id="zone-count" class="text-sm font-bold opacity-70">0</span>
+      </div>
+      <ul id="zone-list" class="divide-y divide-gray-100 overflow-y-auto flex-1"></ul>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  var ZONES_DATA = <%= raw @zones.map { |z|
+    { id: z.id, external_id: z.external_id, name: z.name,
+      coordinates: (JSON.parse(z.coordinates) rescue []) }
+  }.to_json %>;
+  var CSRF_TOKEN = "<%= form_authenticity_token %>";
+  var ZONES_URL  = "<%= admin_zones_path %>";
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function() {
+  // ── CONSTANTS ─────────────────────────────────────────────────────────────
+  var SNAP_PX     = 18;  // pixels — snap to nearby vertex
+  var CLOSE_PX    = 22;  // pixels — close polygon by clicking near first vertex
+  var COLORS = ['#111827','#dc2626','#2563eb','#16a34a','#9333ea','#ea580c','#0891b2','#be185d'];
+
+  // ── STATE ─────────────────────────────────────────────────────────────────
+  var gMap;
+  var polyIndex   = {};  // { id(str): L.Polygon }
+  var zoneStore   = {};  // { id(str): {id, name, coordinates, external_id, color} }
+  var selectedId  = null;
+  var nextTempId     = -1;
+  var nextZoneNumber = ZONES_DATA.reduce(function(max, z) {
+    return Math.max(max, z.id);
+  }, 0) + 1;
+
+  // Drawing state
+  var drawingActive  = false;
+  var drawingPath    = [];
+  var drawingMarkers = [];
+  var drawingLine    = null;
+  var previewLine    = null;
+  var snapMarkers    = [];
+
+  // ── INIT ──────────────────────────────────────────────────────────────────
+  gMap = L.map('map', { center: [40.7549, -73.9840], zoom: 13 });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
+  }).addTo(gMap);
+
+  // Tooltip style
+  var ts = document.createElement('style');
+  ts.textContent = '.zt{background:#111827ee!important;border:1px solid #333!important;color:#fff!important;font-size:11px!important;padding:2px 7px!important;border-radius:2px!important;box-shadow:none!important}';
+  document.head.appendChild(ts);
+
+  ZONES_DATA.forEach(function(z) { addZoneToMap(z); });
+  refreshZoneList();
+
+  // Auto-select zone from ?zone= query param
+  (function() {
+    var params = new URLSearchParams(window.location.search);
+    var zoneParam = params.get('zone');
+    if (zoneParam && zoneStore[zoneParam]) {
+      selectZone(zoneParam);
+    }
+  })();
+
+  // ── GEOMETRY HELPERS ──────────────────────────────────────────────────────
+  function toPx(p) {
+    return gMap.latLngToContainerPoint(L.latLng(p.lat, p.lng));
+  }
+
+  function segIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+    var r = [bx-ax, by-ay], s = [dx-cx, dy-cy];
+    var denom = r[0]*s[1] - r[1]*s[0];
+    if (Math.abs(denom) < 1e-10) return null;
+    var t = ((cx-ax)*s[1] - (cy-ay)*s[0]) / denom;
+    var u = ((cx-ax)*r[1] - (cy-ay)*r[0]) / denom;
+    if (t > 1e-9 && t < 1-1e-9 && u > 1e-9 && u < 1-1e-9) {
+      return { t: t, px: ax + t*r[0], py: ay + t*r[1] };
+    }
+    return null;
+  }
+
+  function findIntersection(lastPt, newPt) {
+    if (!lastPt) return null;
+    var a = toPx(lastPt), b = toPx(newPt);
+    var best = null, bestT = Infinity;
+
+    for (var id in polyIndex) {
+      var path = polyIndex[id].getLatLngs()[0];
+      var n = path.length;
+      for (var i = 0; i < n; i++) {
+        var c = toPx({ lat: path[i].lat, lng: path[i].lng });
+        var d = toPx({ lat: path[(i+1)%n].lat, lng: path[(i+1)%n].lng });
+        var hit = segIntersect(a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y);
+        if (hit && hit.t < bestT) {
+          bestT = hit.t;
+          var ll = gMap.containerPointToLatLng(L.point(hit.px, hit.py));
+          best = { lat: parseFloat(ll.lat.toFixed(6)), lng: parseFloat(ll.lng.toFixed(6)) };
+        }
+      }
+    }
+
+    // Also check against in-progress segments (non-adjacent to lastPt)
+    if (drawingPath.length >= 2) {
+      for (var j = 0; j < drawingPath.length - 2; j++) {
+        var c2 = toPx(drawingPath[j]);
+        var d2 = toPx(drawingPath[j+1]);
+        var hit2 = segIntersect(a.x, a.y, b.x, b.y, c2.x, c2.y, d2.x, d2.y);
+        if (hit2 && hit2.t < bestT) {
+          bestT = hit2.t;
+          var ll2 = gMap.containerPointToLatLng(L.point(hit2.px, hit2.py));
+          best = { lat: parseFloat(ll2.lat.toFixed(6)), lng: parseFloat(ll2.lng.toFixed(6)) };
+        }
+      }
+    }
+
+    return best;
+  }
+
+  // ── SNAP ──────────────────────────────────────────────────────────────────
+  function allSnapPts() {
+    var out = [], seen = {};
+    for (var id in polyIndex) {
+      polyIndex[id].getLatLngs()[0].forEach(function(v) {
+        var k = v.lat + ',' + v.lng;
+        if (!seen[k]) { seen[k] = true; out.push({ lat: v.lat, lng: v.lng }); }
+      });
+    }
+    drawingPath.forEach(function(p) {
+      var k = p.lat + ',' + p.lng;
+      if (!seen[k]) { seen[k] = true; out.push(p); }
+    });
+    return out;
+  }
+
+  function findSnap(latlng, radius) {
+    radius = radius || SNAP_PX;
+    var pts = allSnapPts();
+    var clickPx = gMap.latLngToContainerPoint(latlng);
+    var best = null, bestDist = Infinity;
+    for (var i = 0; i < pts.length; i++) {
+      var ptPx = gMap.latLngToContainerPoint(L.latLng(pts[i].lat, pts[i].lng));
+      var dx = clickPx.x - ptPx.x, dy = clickPx.y - ptPx.y;
+      var d = Math.sqrt(dx*dx + dy*dy);
+      if (d < radius && d < bestDist) { bestDist = d; best = pts[i]; }
+    }
+    return best;
+  }
+
+  function mkSnapIcon(color, glow) {
+    return L.divIcon({
+      className: '',
+      html: '<div style="width:11px;height:11px;border-radius:50%;background:'+color+';border:2px solid #fff;box-shadow:0 0 7px '+glow+';cursor:pointer"></div>',
+      iconSize: [11, 11], iconAnchor: [5, 5]
+    });
+  }
+
+  function renderSnapMarkers() {
+    snapMarkers.forEach(function(m) { gMap.removeLayer(m); });
+    snapMarkers = [];
+    if (!drawingActive) return;
+    allSnapPts().forEach(function(pt) {
+      var m = L.marker([pt.lat, pt.lng], {
+        icon: mkSnapIcon('#22c55e', '#22c55e'), zIndexOffset: 600
+      }).addTo(gMap);
+      (function(cap) {
+        m.on('click', function(e) { L.DomEvent.stopPropagation(e); handleMapClick(L.latLng(cap.lat, cap.lng)); });
+      })(pt);
+      snapMarkers.push(m);
+    });
+  }
+
+  // ── POLYGON FACTORY ───────────────────────────────────────────────────────
+  function colorForId(id) {
+    var keys = Object.keys(zoneStore).filter(function(k) { return parseInt(k, 10) > 0; });
+    var idx = keys.indexOf(String(id));
+    return COLORS[(idx >= 0 ? idx : keys.length) % COLORS.length];
+  }
+
+  function addZoneToMap(zoneData) {
+    if (!zoneData.coordinates || zoneData.coordinates.length < 3) return;
+
+    var path = zoneData.coordinates.map(function(c) {
+      return { lat: parseFloat(c.lat), lng: parseFloat(c.lng) };
+    });
+
+    var id = String(zoneData.id);
+    var color = zoneData.color || COLORS[Object.keys(zoneStore).length % COLORS.length];
+
+    var poly = L.polygon(path.map(function(p) { return [p.lat, p.lng]; }), {
+      color: color,
+      fillColor: color,
+      fillOpacity: 0.15,
+      weight: 2
+    }).addTo(gMap);
+
+    poly.bindTooltip(zoneData.name || 'Unnamed', { sticky: false, className: 'zt' });
+
+    polyIndex[id] = poly;
+    zoneStore[id] = {
+      id: zoneData.id,
+      name: zoneData.name || '',
+      coordinates: path,
+      external_id: zoneData.external_id,
+      color: color
+    };
+
+  }
+
+  // ── SELECTION ─────────────────────────────────────────────────────────────
+  function selectZone(id) {
+    if (selectedId && polyIndex[selectedId]) {
+      var prevColor = zoneStore[selectedId].color;
+      polyIndex[selectedId].setStyle({ weight: 2, fillOpacity: 0.15, color: prevColor });
+    }
+    selectedId = id;
+    if (polyIndex[id]) {
+      polyIndex[id].setStyle({ weight: 4, fillOpacity: 0.35 });
+      var coords = zoneStore[id].coordinates;
+      if (coords && coords.length > 0) {
+        var lat = coords.reduce(function(s, c) { return s + c.lat; }, 0) / coords.length;
+        var lng = coords.reduce(function(s, c) { return s + c.lng; }, 0) / coords.length;
+        gMap.panTo([lat, lng]);
+      }
+    }
+    document.getElementById('zone-external-id-input').value = zoneStore[id].external_id || '';
+    document.getElementById('zone-name-input').value = zoneStore[id].name || '';
+    document.getElementById('zone-panel').classList.remove('hidden');
+    document.getElementById('zone-save-feedback').classList.add('hidden');
+    document.querySelectorAll('#zone-list li').forEach(function(li) {
+      li.classList.toggle('bg-gray-100', li.dataset.zoneId === id);
+    });
+  }
+
+  function deselectZone() {
+    if (selectedId && polyIndex[selectedId]) {
+      var prevColor = zoneStore[selectedId].color;
+      polyIndex[selectedId].setStyle({ weight: 2, fillOpacity: 0.15, color: prevColor });
+    }
+    selectedId = null;
+    document.getElementById('zone-panel').classList.add('hidden');
+    document.querySelectorAll('#zone-list li').forEach(function(li) {
+      li.classList.remove('bg-gray-100');
+    });
+  }
+
+  // ── DRAWING MODE ──────────────────────────────────────────────────────────
+  function startDrawing() {
+    deselectZone();
+    drawingActive  = true;
+    drawingPath    = [];
+    drawingMarkers = [];
+    gMap.getContainer().style.cursor = 'crosshair';
+    setStatus('Click to place vertices. Click near the first vertex to close. Esc to cancel.');
+    document.getElementById('btn-draw').classList.add('hidden');
+    document.getElementById('btn-cancel-draw').classList.remove('hidden');
+    renderSnapMarkers();
+  }
+
+  function cancelDrawing() {
+    drawingActive = false;
+    drawingPath   = [];
+    drawingMarkers.forEach(function(m) { gMap.removeLayer(m); });
+    drawingMarkers = [];
+    if (drawingLine)  { gMap.removeLayer(drawingLine);  drawingLine  = null; }
+    if (previewLine)  { gMap.removeLayer(previewLine);  previewLine  = null; }
+    snapMarkers.forEach(function(m) { gMap.removeLayer(m); });
+    snapMarkers = [];
+    gMap.getContainer().style.cursor = '';
+    document.getElementById('btn-draw').classList.remove('hidden');
+    document.getElementById('btn-undo').classList.add('hidden');
+    document.getElementById('btn-cancel-draw').classList.add('hidden');
+    setStatus('Click "Draw Zone" to start drawing a new zone.');
+  }
+
+  function undoLastPoint() {
+    if (!drawingActive || drawingPath.length === 0) return;
+    drawingPath.pop();
+    var m = drawingMarkers.pop();
+    if (m) gMap.removeLayer(m);
+    redrawDrawingLine();
+    renderSnapMarkers();
+    if (drawingPath.length === 0) {
+      document.getElementById('btn-undo').classList.add('hidden');
+      setStatus('Click to place vertices. Click near the first vertex to close. Esc to cancel.');
+    }
+  }
+
+  function redrawDrawingLine() {
+    if (drawingLine) { gMap.removeLayer(drawingLine); drawingLine = null; }
+    if (drawingPath.length < 2) return;
+    var color = COLORS[Object.keys(zoneStore).length % COLORS.length];
+    drawingLine = L.polyline(drawingPath.map(function(p) { return [p.lat, p.lng]; }), {
+      color: color, weight: 2, dashArray: '6 4', opacity: 0.9
+    }).addTo(gMap);
+  }
+
+  function handleMapClick(latlng) {
+    if (!drawingActive) return;
+    var snap   = findSnap(latlng);
+    var target = snap || { lat: latlng.lat, lng: latlng.lng };
+    var last   = drawingPath.length > 0 ? drawingPath[drawingPath.length - 1] : null;
+
+    // Check close polygon
+    if (drawingPath.length >= 2) {
+      var first   = drawingPath[0];
+      var firstPx = gMap.latLngToContainerPoint(L.latLng(first.lat, first.lng));
+      var clickPx = gMap.latLngToContainerPoint(latlng);
+      var dx = clickPx.x - firstPx.x, dy = clickPx.y - firstPx.y;
+      if (Math.sqrt(dx*dx + dy*dy) < CLOSE_PX) {
+        finalizePolygon();
+        return;
+      }
+    }
+
+    // Check intersection with existing zone edges
+    var hit = findIntersection(last, target);
+    var pt  = hit || target;
+
+    pt = { lat: parseFloat(pt.lat.toFixed(6)), lng: parseFloat(pt.lng.toFixed(6)) };
+
+    // Add vertex marker
+    var isSnapped = !!snap || !!hit;
+    var markerColor = isSnapped ? '#22c55e' : '#ef4444';
+    var m = L.marker([pt.lat, pt.lng], {
+      icon: mkSnapIcon(markerColor, markerColor), zIndexOffset: 500
+    }).addTo(gMap);
+    drawingMarkers.push(m);
+    drawingPath.push(pt);
+
+    redrawDrawingLine();
+    renderSnapMarkers();
+    document.getElementById('btn-undo').classList.remove('hidden');
+
+    if (hit) {
+      setStatus('Line clipped to boundary — keep drawing or close the polygon.');
+    }
+  }
+
+  // ── HIT TEST ──────────────────────────────────────────────────────────────
+  function pointInZone(latlng, poly) {
+    var path = poly.getLatLngs()[0];
+    var x = latlng.lat, y = latlng.lng;
+    var inside = false;
+    for (var i = 0, j = path.length - 1; i < path.length; j = i++) {
+      var xi = path[i].lat, yi = path[i].lng;
+      var xj = path[j].lat, yj = path[j].lng;
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  gMap.on('click', function(e) {
+    if (drawingActive) { handleMapClick(e.latlng); return; }
+
+    // Find all zones whose polygon contains the click point
+    var hits = [];
+    for (var id in polyIndex) {
+      if (pointInZone(e.latlng, polyIndex[id])) hits.push(id);
+    }
+
+    if (hits.length === 0) { deselectZone(); return; }
+    if (hits.length === 1) { selectZone(hits[0]); return; }
+
+    // Multiple overlapping zones — cycle through them
+    var currentIdx = selectedId ? hits.indexOf(selectedId) : -1;
+    selectZone(hits[(currentIdx + 1) % hits.length]);
+  });
+
+  gMap.on('mousemove', function(e) {
+    if (previewLine) { gMap.removeLayer(previewLine); previewLine = null; }
+    if (!drawingActive || drawingPath.length === 0) return;
+    var snap   = findSnap(e.latlng);
+    var target = snap ? { lat: snap.lat, lng: snap.lng } : { lat: e.latlng.lat, lng: e.latlng.lng };
+    var last   = drawingPath[drawingPath.length - 1];
+    var hit    = findIntersection(last, target);
+    var end    = hit || target;
+    var color  = hit ? '#fbbf24' : COLORS[Object.keys(zoneStore).length % COLORS.length];
+    previewLine = L.polyline([[last.lat, last.lng], [end.lat, end.lng]], {
+      color: color, weight: 2, dashArray: '4 3', opacity: 0.6
+    }).addTo(gMap);
+  });
+
+  gMap.on('mouseout', function() {
+    if (previewLine) { gMap.removeLayer(previewLine); previewLine = null; }
+  });
+
+  function finalizePolygon() {
+    if (drawingPath.length < 3) {
+      setStatus('Need at least 3 vertices. Keep drawing or press Esc to cancel.');
+      return;
+    }
+    var path = drawingPath.slice();
+    cancelDrawing();
+
+    var tempId   = String(nextTempId--);
+    var autoName = 'Zone ' + nextZoneNumber++;
+    var color    = COLORS[Object.keys(zoneStore).length % COLORS.length];
+    var zoneData = { id: tempId, name: autoName, coordinates: path, external_id: null, color: color };
+    addZoneToMap(zoneData);
+    refreshZoneList();
+    selectZone(tempId);
+    document.getElementById('zone-name-input').focus();
+  }
+
+  // ── SAVE ──────────────────────────────────────────────────────────────────
+  function saveSelectedZone() {
+    if (!selectedId) return;
+    var id         = selectedId;
+    var poly       = polyIndex[id];
+    var name       = document.getElementById('zone-name-input').value.trim();
+    var externalId = document.getElementById('zone-external-id-input').value.trim() || null;
+    var latlngs = poly.getLatLngs()[0];
+    var coords = latlngs.map(function(ll) { return { lat: ll.lat, lng: ll.lng }; });
+
+    var isNew  = parseInt(id, 10) < 0;
+    var url    = isNew ? ZONES_URL : (ZONES_URL + '/' + id);
+    var method = isNew ? 'POST' : 'PATCH';
+
+    showFeedback('saving', 'Saving…');
+
+    fetch(url, {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept':        'application/json',
+        'X-CSRF-Token':  CSRF_TOKEN
+      },
+      body: JSON.stringify({ zone: {
+        name:        name,
+        coordinates: JSON.stringify(coords),
+        external_id: externalId
+      }})
+    })
+    .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+    .then(function(res) {
+      if (!res.ok) {
+        showFeedback('error', (res.data.errors || ['Save failed.']).join('; '));
+        return;
+      }
+      var saved = res.data;
+      if (isNew) {
+        var newId  = String(saved.id);
+        var color  = zoneStore[id].color;
+        polyIndex[newId] = poly;
+        zoneStore[newId] = { id: saved.id, name: saved.name, coordinates: coords,
+                             external_id: saved.external_id, color: color };
+        delete polyIndex[id];
+        delete zoneStore[id];
+        selectedId = newId;
+        poly.bindTooltip(saved.name || 'Unnamed', { sticky: false, className: 'zt' });
+      } else {
+        zoneStore[id].name        = name;
+        zoneStore[id].external_id = externalId;
+        zoneStore[id].coordinates = coords;
+        poly.bindTooltip(name || 'Unnamed', { sticky: false, className: 'zt' });
+      }
+      refreshZoneList();
+      showFeedback('ok', 'Saved.');
+    })
+    .catch(function() { showFeedback('error', 'Network error.'); });
+  }
+
+  // ── DELETE ────────────────────────────────────────────────────────────────
+  function deleteSelectedZone() {
+    if (!selectedId) return;
+    var id = selectedId;
+    if (!confirm('Delete zone "' + (zoneStore[id].name || 'Unnamed') + '"?')) return;
+
+    var isNew = parseInt(id, 10) < 0;
+    if (isNew) {
+      gMap.removeLayer(polyIndex[id]);
+      delete polyIndex[id];
+      delete zoneStore[id];
+      deselectZone();
+      refreshZoneList();
+      return;
+    }
+
+    fetch(ZONES_URL + '/' + id, {
+      method: 'DELETE',
+      headers: { 'Accept': 'application/json', 'X-CSRF-Token': CSRF_TOKEN }
+    })
+    .then(function(r) {
+      if (r.ok || r.status === 204) {
+        gMap.removeLayer(polyIndex[id]);
+        delete polyIndex[id];
+        delete zoneStore[id];
+        deselectZone();
+        refreshZoneList();
+      } else {
+        alert('Delete failed.');
+      }
+    })
+    .catch(function() { alert('Network error during delete.'); });
+  }
+
+  // ── UI HELPERS ────────────────────────────────────────────────────────────
+  function setStatus(msg) {
+    document.getElementById('toolbar-status').textContent = msg;
+  }
+
+  function showFeedback(type, msg) {
+    var el = document.getElementById('zone-save-feedback');
+    el.textContent = msg;
+    el.className   = 'text-xs mt-1 ' + (
+      type === 'ok'    ? 'text-green-700' :
+      type === 'error' ? 'text-red-600'   :
+                         'text-gray-500'
+    );
+    el.classList.remove('hidden');
+  }
+
+  function refreshZoneList() {
+    var list = document.getElementById('zone-list');
+    var ids  = Object.keys(zoneStore).sort(function(a, b) {
+      var na = zoneStore[a].name || '', nb = zoneStore[b].name || '';
+      return na.localeCompare(nb);
+    });
+
+    list.innerHTML = '';
+    ids.forEach(function(id) {
+      var z     = zoneStore[id];
+      var isNew = parseInt(id, 10) < 0;
+      var li    = document.createElement('li');
+      li.dataset.zoneId = id;
+      li.className = 'px-4 py-2.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors' +
+                     (id === selectedId ? ' bg-gray-100' : '');
+      li.innerHTML =
+        '<span class="w-2 h-2 rounded-full flex-shrink-0" style="background:' + (z.color || '#111827') + '"></span>' +
+        '<span class="font-medium text-black text-sm truncate flex-1">' +
+          (z.name || '<span class="text-gray-400 italic">Unnamed</span>') +
+        '</span>' +
+        (isNew
+          ? '<span class="text-xs font-bold text-yellow-600 flex-shrink-0">UNSAVED</span>'
+          : '<a href="' + ZONES_URL + '#zone-' + id + '" title="View in Admin" onclick="event.stopPropagation()" ' +
+              'class="text-gray-400 hover:text-black flex-shrink-0 text-sm leading-none" target="_self">↗</a>');
+      li.onclick = function() { selectZone(id); };
+      list.appendChild(li);
+    });
+
+    document.getElementById('zone-count').textContent = ids.length;
+  }
+
+  // ── KEYBOARD ──────────────────────────────────────────────────────────────
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && drawingActive) cancelDrawing();
+  });
+
+  // ── EXPOSE ────────────────────────────────────────────────────────────────
+  window.startDrawing       = startDrawing;
+  window.cancelDrawing      = cancelDrawing;
+  window.undoLastPoint      = undoLastPoint;
+  window.deselectZone       = deselectZone;
+  window.saveSelectedZone   = saveSelectedZone;
+  window.deleteSelectedZone = deleteSelectedZone;
+})();
+</script>

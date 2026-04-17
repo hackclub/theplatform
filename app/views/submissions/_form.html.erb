@@ -1,0 +1,14 @@
+<%= form_with url: submissions_path, method: :post, multipart: true do |f| %>
+  <%= hidden_field_tag "submission[zone_id]", zone.id %>
+  <div class="mb-3">
+    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">
+      Upload Media (image or video, max 25MB)
+    </label>
+    <input type="file" name="submission[media]" accept="image/*,video/*" required
+           class="text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-2 file:border-black file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer">
+    <p class="text-xs text-gray-500 mt-1.5">All team members must be included in the submitted media. One member may be absent if they are taking the photo or video.</p>
+  </div>
+  <button type="submit" class="px-5 py-2.5 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black">
+    Submit Claim
+  </button>
+<% end %>

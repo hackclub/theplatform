@@ -1,5 +1,5 @@
 class Admin::VersionsController < Admin::BaseController
   def index
-    @versions = PaperTrail::Version.order(created_at: :desc).limit(200)
+    @pagy_versions, @versions = pagy(:offset, PaperTrail::Version.order(created_at: :desc))
   end
 end

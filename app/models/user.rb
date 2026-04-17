@@ -35,7 +35,9 @@ class User < ApplicationRecord
   end
 
   def points
-    Zone.claimed.where(user: self).includes(:challenge).sum { |z| z.challenge&.points.to_i }
+    zone_pts    = Zone.claimed.where(user: self).includes(:challenge).sum { |z| z.challenge&.points.to_i }
+    general_pts = Submission.approved.where(user: self).where.not(challenge_id: nil).includes(:challenge).sum { |s| s.challenge&.points.to_i }
+    zone_pts + general_pts
   end
 
   def house

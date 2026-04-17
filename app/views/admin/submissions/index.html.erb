@@ -1,0 +1,228 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+    <p class="text-gray-600 mt-2">Review pending zone submissions</p>
+  </div>
+</div>
+
+<%= render 'admin/nav' %>
+
+<!-- Pending Review Queue -->
+<div class="neo-card-flush mb-8">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">Pending Review Queue</h2>
+    <span class="text-white/60 text-sm"><%= @submissions.count %> pending</span>
+  </div>
+
+  <% if @submissions.empty? %>
+    <p class="px-6 py-12 text-center text-gray-400">No pending submissions.</p>
+  <% else %>
+    <div class="divide-y divide-gray-200">
+      <% @submissions.each do |submission| %>
+        <div class="px-6 py-6">
+          <div class="flex items-start gap-6">
+
+            <!-- Media preview -->
+            <div class="flex-shrink-0 w-40">
+              <% if submission.media.attached? %>
+                <% blob = submission.media.blob %>
+                <% if blob.content_type.start_with?("image/") %>
+                  <%= image_tag submission.media.variant(resize_to_limit: [ 160, 160 ]),
+                        class: "w-40 h-40 object-cover border-2 border-black" %>
+                <% elsif blob.content_type.start_with?("video/") %>
+                  <video controls class="w-40 border-2 border-black bg-black">
+                    <source src="<%= url_for(submission.media) %>" type="<%= blob.content_type %>">
+                  </video>
+                  <p class="text-xs text-gray-400 mt-1 font-mono"><%= number_to_human_size(blob.byte_size) %></p>
+                <% else %>
+                  <%= link_to "Download file", url_for(submission.media),
+                        class: "block px-3 py-2 border-2 border-black text-sm font-bold text-center hover:bg-gray-100" %>
+                <% end %>
+              <% else %>
+                <div class="w-40 h-40 bg-gray-100 border-2 border-gray-300 flex items-center justify-center text-gray-400 text-sm">
+                  No media
+                </div>
+              <% end %>
+            </div>
+
+            <!-- Submission details + actions -->
+            <div class="flex-1 min-w-0">
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+                <div>
+                  <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">Zone</p>
+                  <% if submission.zone %>
+                    <%= link_to admin_zone_path(submission.zone), class: "font-semibold text-black underline hover:text-gray-600 transition-colors" do %>
+                      <%= submission.zone.name.presence || "—" %>
+                    <% end %>
+                    <p class="text-xs text-gray-400 font-mono"><%= submission.zone.external_id %></p>
+                  <% else %>
+                    <span class="text-xs font-bold text-[#fbbf24] bg-black px-1.5 py-0.5 rounded">General</span>
+                  <% end %>
+                </div>
+                <div>
+                  <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">Challenge</p>
+                  <% if (ch = submission.effective_challenge) %>
+                    <p class="font-medium text-black"><%= ch.title %></p>
+                    <p class="text-xs text-gray-400"><%= ch.points %> pts</p>
+                    <p class="text-xs text-gray-500 mt-0.5"><%= truncate(ch.description.to_plain_text, length: 80) if ch.description.present? %></p>
+                  <% else %>
+                    <p class="font-medium text-black">—</p>
+                  <% end %>
+                </div>
+                <div>
+                  <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">Submitter</p>
+                  <p class="font-medium text-black"><%= submission.user.name %></p>
+                  <p class="text-xs text-gray-400"><%= submission.team.name %></p>
+                </div>
+                <div>
+                  <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">Submitted</p>
+                  <p class="font-medium text-black"><%= submission.created_at.strftime("%b %d, %H:%M") %></p>
+                  <p class="text-xs text-gray-400"><%= time_ago_in_words(submission.created_at) %> ago</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <%= button_to "Approve", admin_submission_path(submission),
+                      method: :patch,
+                      params: { submission_action: "approve" },
+                      class: "px-5 py-2.5 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black cursor-pointer",
+                      form: { data: { turbo_confirm: "Approve this submission? The zone will be claimed and all other pending submissions for it will be auto-rejected." } } %>
+
+                <%= form_with url: admin_submission_path(submission), method: :patch, class: "flex items-center gap-2" do |f| %>
+                  <%= hidden_field_tag :submission_action, "reject" %>
+                  <%= text_field_tag :rejection_reason, nil,
+                        placeholder: "Rejection reason (optional)",
+                        class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 w-56" %>
+                  <%= f.submit "Reject",
+                        class: "px-5 py-2.5 bg-red-500 text-white font-bold text-sm hover:bg-red-600 transition-colors border-2 border-red-500 cursor-pointer",
+                        data: { turbo_confirm: "Reject this submission?" } %>
+                <% end %>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<!-- All Submissions History -->
+<div class="neo-card-flush">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">All Submissions</h2>
+    <span class="text-white/60 text-sm"><%= @all_submissions.count %> total</span>
+  </div>
+
+  <!-- Filters -->
+  <div class="px-6 py-4 border-b-2 border-gray-200 bg-gray-50">
+    <%= form_with url: admin_submissions_path, method: :get, class: "flex flex-wrap gap-3 items-end" do |f| %>
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Zone name / ID</label>
+        <%= text_field_tag :zone_q, params[:zone_q],
+              placeholder: "Search…",
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-white w-48" %>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Status</label>
+        <%= select_tag :status,
+              options_for_select([["All", ""], ["Pending", "pending"], ["Approved", "approved"], ["Rejected", "rejected"]], params[:status]),
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Sort</label>
+        <%= select_tag :sort,
+              options_for_select([["Newest first", "newest"], ["Oldest first", "oldest"]], params[:sort] || "newest"),
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+      </div>
+      <%= f.submit "Filter",
+            class: "px-5 py-2 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors cursor-pointer" %>
+      <% if params[:zone_q].present? || params[:status].present? || (params[:sort].present? && params[:sort] != "newest") %>
+        <%= link_to "Clear", admin_submissions_path,
+              class: "px-5 py-2 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors" %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @all_submissions.empty? %>
+    <p class="px-6 py-12 text-center text-gray-400">No submissions match your filters.</p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-100 border-b-2 border-gray-200">
+          <tr>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Status</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Zone</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Challenge</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Submitter</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Submitted</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Reviewed by</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Media</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <% @all_submissions.each do |sub| %>
+            <% status_classes = { "pending" => "bg-[#fbbf24] text-black", "approved" => "bg-green-100 text-green-800", "rejected" => "bg-red-100 text-red-700" } %>
+            <tr class="hover:bg-gray-50 transition-colors align-top">
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="badge-role <%= status_classes[sub.status] %>"><%= sub.status.capitalize %></span>
+              </td>
+              <td class="px-4 py-3">
+                <% if sub.zone %>
+                  <%= link_to admin_zone_path(sub.zone), class: "font-semibold text-black text-sm underline hover:text-gray-600 transition-colors" do %>
+                    <%= sub.zone.name.presence || "—" %>
+                  <% end %>
+                  <p class="text-xs text-gray-400 font-mono"><%= sub.zone.external_id %></p>
+                <% else %>
+                  <span class="text-xs font-bold text-[#fbbf24] bg-black px-1.5 py-0.5 rounded">General</span>
+                <% end %>
+              </td>
+              <td class="px-4 py-3">
+                <p class="text-sm text-black"><%= sub.effective_challenge&.title || "—" %></p>
+              </td>
+              <td class="px-4 py-3">
+                <p class="text-sm font-medium text-black"><%= sub.user.name %></p>
+                <p class="text-xs text-gray-400"><%= sub.team.name %></p>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <p class="text-sm text-black"><%= sub.created_at.strftime("%b %d, %H:%M") %></p>
+                <p class="text-xs text-gray-400"><%= time_ago_in_words(sub.created_at) %> ago</p>
+              </td>
+              <td class="px-4 py-3">
+                <% if sub.reviewed_by_user %>
+                  <p class="text-sm text-black"><%= sub.reviewed_by_user.name %></p>
+                  <p class="text-xs text-gray-400"><%= sub.reviewed_at&.strftime("%b %d, %H:%M") %></p>
+                  <% if sub.rejected? && sub.rejection_reason.present? %>
+                    <p class="text-xs text-red-600 mt-1 max-w-xs"><%= sub.rejection_reason %></p>
+                  <% end %>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-4 py-3">
+                <% if sub.media.attached? %>
+                  <% blob = sub.media.blob %>
+                  <% if blob.content_type.start_with?("image/") %>
+                    <%= link_to url_for(sub.media), target: "_blank", rel: "noopener" do %>
+                      <%= image_tag sub.media.variant(resize_to_limit: [64, 64]),
+                            class: "w-16 h-16 object-cover border-2 border-black" %>
+                    <% end %>
+                  <% elsif blob.content_type.start_with?("video/") %>
+                    <%= link_to "View video", url_for(sub.media),
+                          target: "_blank", rel: "noopener",
+                          class: "text-xs font-bold underline text-black hover:text-gray-600" %>
+                  <% else %>
+                    <%= link_to "Download", url_for(sub.media),
+                          class: "text-xs font-bold underline text-black hover:text-gray-600" %>
+                  <% end %>
+                <% else %>
+                  <span class="text-gray-400 text-xs">—</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

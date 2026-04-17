@@ -11,6 +11,21 @@
 <div class="neo-card max-w-xl">
   <%= form_with url: admin_zone_path(@zone), method: :patch, scope: :zone, class: "space-y-6" do |f| %>
     <div>
+      <label class="filter-label">Name</label>
+      <%= f.text_field :name, class: "filter-input", placeholder: "Zone name" %>
+    </div>
+
+    <div>
+      <label class="filter-label">External ID</label>
+      <%= f.text_field :external_id, class: "filter-input", placeholder: "e.g. 51" %>
+    </div>
+
+    <div>
+      <label class="filter-label">Internal ID</label>
+      <p class="filter-input bg-gray-50 text-gray-500 font-mono select-all"><%= @zone.id %></p>
+    </div>
+
+    <div>
       <label class="filter-label">Challenge</label>
       <%= f.select :challenge_id,
             options_from_collection_for_select(@challenges, :id, :title, @zone.challenge_id),

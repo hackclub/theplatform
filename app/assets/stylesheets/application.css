@@ -221,6 +221,65 @@
 }
 
 /* ==========================================
+   PAGY PAGINATION
+   ========================================== */
+
+nav.pagy.series-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+nav.pagy.series-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 2px solid black;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  color: black;
+  background: white;
+  transition: background 0.1s;
+  border-radius: 6px;
+}
+
+nav.pagy.series-nav a:not([aria-disabled]) {
+  cursor: pointer;
+}
+
+nav.pagy.series-nav a:not([aria-disabled]):hover {
+  background: #f3f4f6;
+}
+
+nav.pagy.series-nav a[aria-current="page"] {
+  background: black;
+  color: white;
+  border-color: black;
+  cursor: default;
+}
+
+nav.pagy.series-nav a[aria-disabled="true"]:not([role="separator"]) {
+  color: #9ca3af;
+  border-color: #e5e7eb;
+  cursor: not-allowed;
+}
+
+nav.pagy.series-nav a[role="separator"] {
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  min-width: unset;
+  padding: 0 2px;
+  cursor: default;
+}
+
+/* ==========================================
    HACK CLUB LOGO ANIMATION
    ========================================== */
 @keyframes float {

@@ -1,0 +1,96 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+    <p class="text-gray-600 mt-2">Challenge: <%= @challenge.title %></p>
+  </div>
+  <div class="flex gap-3">
+    <%= link_to "Edit Challenge", edit_admin_challenge_path(@challenge), class: "btn-dark" %>
+    <%= link_to "← All Challenges", admin_challenges_path, class: "px-6 py-3 border-2 border-black text-black font-bold rounded-lg hover:bg-gray-100 transition-colors" %>
+  </div>
+</div>
+
+<%= render 'admin/nav' %>
+
+<!-- Challenge Summary -->
+<div class="neo-card mb-8">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+    <div>
+      <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Title</div>
+      <div class="font-bold text-black"><%= @challenge.title %></div>
+    </div>
+    <div>
+      <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Points</div>
+      <div class="font-bold text-black"><%= @challenge.points %> pts</div>
+    </div>
+    <div>
+      <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Type</div>
+      <div class="font-bold text-black"><%= @challenge.general? ? "General" : "#{@challenge.zones.count} zone(s)" %></div>
+    </div>
+    <div>
+      <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Submissions</div>
+      <div class="font-bold text-black"><%= @challenge_submissions.count %></div>
+    </div>
+  </div>
+  <% if @challenge.description.present? %>
+    <div class="mt-4 pt-4 border-t-2 border-gray-100">
+      <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Description</div>
+      <div class="text-gray-700 text-sm"><%= @challenge.description %></div>
+    </div>
+  <% end %>
+</div>
+
+<!-- Associated Zones -->
+<% if @challenge.zones.any? %>
+  <div class="neo-card-flush mb-8">
+    <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+      <h2 class="text-xl font-bold">Zones</h2>
+      <span class="text-white/60 text-sm"><%= @challenge.zones.count %></span>
+    </div>
+    <% status_classes = { "unclaimed" => "bg-gray-200 text-gray-600", "pending" => "bg-[#fbbf24] text-black", "claimed" => "bg-black text-white" } %>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-100 border-b-2 border-gray-200">
+          <tr>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Zone</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Status</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Claimed by</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <% @challenge.zones.includes(user: :team).order(:name).each do |zone| %>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-4 py-3">
+                <p class="font-semibold text-black text-sm"><%= zone.name.presence || "—" %></p>
+                <p class="text-xs text-gray-400 font-mono"><%= zone.external_id %></p>
+              </td>
+              <td class="px-4 py-3">
+                <span class="badge-role <%= status_classes[zone.status] %>"><%= zone.status.capitalize %></span>
+              </td>
+              <td class="px-4 py-3">
+                <% if zone.user %>
+                  <p class="text-sm font-medium text-black"><%= zone.user.name %></p>
+                  <p class="text-xs text-gray-400"><%= zone.user.team&.name || "no team" %></p>
+                <% else %>
+                  <span class="text-gray-400 text-sm">—</span>
+                <% end %>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <%= link_to "View", admin_zone_path(zone), class: "text-xs font-bold underline text-black hover:text-gray-600" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% end %>
+
+<!-- Submissions -->
+<div class="neo-card-flush">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">Submissions</h2>
+    <span class="text-white/60 text-sm"><%= @challenge_submissions.count %> total</span>
+  </div>
+  <%= render "admin/submissions/table", submissions: @challenge_submissions, show_zone: !@challenge.general?, show_challenge: false %>
+</div>
