@@ -19,6 +19,10 @@ Rails.application.routes.draw do
     end
     resources :submissions, only: [ :index, :update ]
     resources :versions, only: [ :index ]
+    resource :settings, only: [ :show ] do
+      get  :export
+      post :import
+    end
     post "sync",        to: "sync#create", as: :sync
     get  "sync/status", to: "sync#show",   as: :sync_status
   end

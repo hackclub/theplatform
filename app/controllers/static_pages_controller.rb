@@ -38,7 +38,7 @@ class StaticPagesController < ApplicationController
         "coordinates" => coords,
         "challenge"   => challenge ? {
           "title"       => challenge.title,
-          "description" => challenge.description,
+          "description" => challenge.description.to_s,
           "points"      => challenge.points,
           "status"      => zone.status,
           "team"        => zone.user&.team&.name
