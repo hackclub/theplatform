@@ -2,7 +2,7 @@ class Admin::ZonesController < Admin::BaseController
   before_action :set_zone, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    @zones = Zone.includes(:challenge, user: :team).order(Arel.sql("CAST(external_id AS INTEGER) IS NULL, CAST(external_id AS INTEGER), external_id, name"))
+    @zones = Zone.includes(:challenge, :team).order(Arel.sql("CAST(external_id AS INTEGER) IS NULL, CAST(external_id AS INTEGER), external_id, name"))
     @challenges = Challenge.order(:title)
     @users = User.order(:name)
     @pagy_zone_versions, @zone_versions = pagy(
@@ -22,7 +22,7 @@ class Admin::ZonesController < Admin::BaseController
 
   def edit
     @challenges = Challenge.order(:title)
-    @users = User.includes(team: :house).order(:name)
+    @teams = Team.includes(:house).order(:name)
   end
 
   def map_editor
@@ -107,7 +107,7 @@ class Admin::ZonesController < Admin::BaseController
   end
 
   def zone_params
-    p = params.require(:zone).permit(:challenge_id, :status, :user_id, :name, :coordinates, :external_id)
+    p = params.require(:zone).permit(:challenge_id, :status, :team_id, :name, :coordinates, :external_id)
     p[:external_id] = nil if p[:external_id].blank?
     p
   end

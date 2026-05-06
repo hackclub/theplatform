@@ -47,7 +47,7 @@
       <li>Challenges are matched by <strong>title</strong> — existing ones are updated, new ones are created.</li>
       <li>Zones are matched by <strong>id</strong> (external_id) — existing ones are updated, new ones are created.</li>
       <li>Zone–challenge links are re-applied after both are upserted.</li>
-      <li>Zone claim status and user assignments are not affected.</li>
+      <li>Zone claim status and team assignments are not affected.</li>
     </ul>
 
     <%= form_with url: import_admin_settings_path, method: :post, multipart: true do |f| %>

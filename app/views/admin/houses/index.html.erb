@@ -40,6 +40,7 @@
         <thead class="bg-gray-100 border-b-2 border-gray-200">
           <tr>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Name</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Color</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Teams</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Members</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Points</th>
@@ -50,6 +51,7 @@
           <% @houses.each do |house| %>
             <tr class="hover:bg-gray-50 transition-colors">
               <td class="px-6 py-4 font-semibold text-black"><%= house.name %></td>
+              <td class="px-6 py-4 font-semibold text-black" style="color: <%= house.color %>"><%= house.color %></td>
               <td class="px-6 py-4 text-gray-700"><%= house.teams.count %></td>
               <td class="px-6 py-4 text-gray-700"><%= house.teams.sum { |t| t.users.count } %></td>
               <td class="px-6 py-4 text-gray-700 font-mono text-sm"><%= house.points %></td>

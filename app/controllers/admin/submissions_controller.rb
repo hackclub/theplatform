@@ -1,5 +1,5 @@
 class Admin::SubmissionsController < Admin::BaseController
-  before_action :set_submission, only: [:update]
+  before_action :set_submission, only: [ :update ]
 
   def index
     @submissions = Submission.pending
@@ -45,7 +45,7 @@ class Admin::SubmissionsController < Admin::BaseController
 
     ActiveRecord::Base.transaction do
       @submission.update!(status: :approved, reviewed_at: Time.current, reviewed_by_user: current_user)
-      zone.update!(status: :claimed, user_id: @submission.user_id)
+      zone.update!(status: :claimed, team: @submission.team)
       Submission.pending
                 .where(zone_id: zone.id)
                 .where.not(id: @submission.id)
@@ -57,7 +57,7 @@ class Admin::SubmissionsController < Admin::BaseController
                 )
     end
 
-    redirect_to admin_submissions_path, notice: "Approved. #{zone.name} is now claimed by #{@submission.user.name}."
+    redirect_to admin_submissions_path, notice: "Approved. #{zone.name} is now claimed for #{@submission.team.name}."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to admin_submissions_path, alert: "Failed to approve: #{e.message}"
   end
@@ -82,7 +82,7 @@ class Admin::SubmissionsController < Admin::BaseController
       if @submission.zone_id?
         zone      = @submission.zone
         remaining = Submission.pending.where(zone_id: zone.id).where.not(id: @submission.id).exists?
-        zone.update!(status: :unclaimed, user_id: nil) unless remaining
+        zone.update!(status: :unclaimed, team_id: nil) unless remaining
       end
     end
 

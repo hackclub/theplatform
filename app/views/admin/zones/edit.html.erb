@@ -48,18 +48,18 @@
 
     <div>
       <label class="filter-label">Claimed by</label>
-      <%= f.select :user_id,
+      <%= f.select :team_id,
             options_for_select(
-              [["— Nobody —", ""]] + @users.map { |u|
-                team_label = u.team ? " (#{u.team.name})" : ""
-                ["#{u.name}#{team_label}", u.id]
+              # TODO: continue
+              [["— No team —", ""]] + @teams.map { |t|
+                [t.name, t.id]
               },
-              @zone.user_id
+              @zone.team_id
             ),
             {},
             class: "filter-input" %>
-      <% if @zone.user %>
-        <p class="mt-1 text-xs text-gray-500"><%= @zone.user.name %> — <%= @zone.user.team&.name || "no team" %></p>
+      <% if @zone.team %>
+        <p class="mt-1 text-xs text-gray-500"><%= @zone.team&.name || "no team" %></p>
       <% end %>
     </div>
 

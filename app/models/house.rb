@@ -3,6 +3,7 @@
 # Table name: houses
 #
 #  id             :bigint           not null, primary key
+#  color          :string
 #  last_synced_at :datetime
 #  name           :string           not null
 #  created_at     :datetime         not null

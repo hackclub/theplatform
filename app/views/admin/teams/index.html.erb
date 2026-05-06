@@ -102,7 +102,7 @@
                   <div class="px-5 py-3 flex items-center gap-3">
                     <div class="min-w-0 flex-1">
                       <p class="text-sm font-semibold text-black truncate"><%= zone.name.presence || zone.challenge&.title || "Zone #{zone.external_id || zone.id}" %></p>
-                      <p class="text-xs text-gray-400"><%= zone.user&.name %></p>
+                      <p class="text-xs text-gray-400"><%= zone.team&.name %></p>
                     </div>
                     <span class="badge-role bg-[#fbbf24] text-black flex-shrink-0">Pending</span>
                   </div>
@@ -112,7 +112,7 @@
                   <div class="px-5 py-3 flex items-center gap-3">
                     <div class="min-w-0 flex-1">
                       <p class="text-sm font-semibold text-black truncate"><%= zone.name.presence || zone.challenge&.title || "Zone #{zone.external_id || zone.id}" %></p>
-                      <p class="text-xs text-gray-400"><%= zone.user&.name %> · <%= zone.challenge&.points %> pts</p>
+                      <p class="text-xs text-gray-400"><%= zone.team&.name %> · <%= zone.challenge&.points %> pts</p>
                     </div>
                     <span class="badge-role bg-black text-white flex-shrink-0">Claimed</span>
                   </div>

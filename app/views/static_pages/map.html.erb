@@ -69,6 +69,7 @@
   (function() {
     var markers = <%= raw @markers.to_json %>;
     var zones   = <%= raw @zones.to_json %>;
+    var teams   = <%= raw @teams.to_json %>;
 
     var zoneIndex = {};
     zones.forEach(function(z) { zoneIndex[String(z.id)] = z; });
@@ -167,7 +168,11 @@
       // Leaflet polygons use [lat, lng] arrays
       var latlngs = zone.coordinates.map(function(c) { return [c.lat, c.lng]; });
       var status = zone.challenge ? zone.challenge.status : null;
-      var color = statusColors[status] || '#111827';
+      var color = zone.team ? zone.team.house.color : '#111827';
+
+      if (status === "pending") {
+        color += "88"
+      }
 
       var poly = L.polygon(latlngs, {
         color: color,

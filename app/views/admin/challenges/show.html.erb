@@ -58,7 +58,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
-          <% @challenge.zones.includes(user: :team).order(:name).each do |zone| %>
+          <% @challenge.zones.includes(:team).order(:name).each do |zone| %>
             <tr class="hover:bg-gray-50 transition-colors">
               <td class="px-4 py-3">
                 <p class="font-semibold text-black text-sm"><%= zone.name.presence || "—" %></p>
@@ -68,9 +68,8 @@
                 <span class="badge-role <%= status_classes[zone.status] %>"><%= zone.status.capitalize %></span>
               </td>
               <td class="px-4 py-3">
-                <% if zone.user %>
-                  <p class="text-sm font-medium text-black"><%= zone.user.name %></p>
-                  <p class="text-xs text-gray-400"><%= zone.user.team&.name || "no team" %></p>
+                <% if zone.team.present? %>
+                  <p class="text-xs text-gray-400"><%= zone.team.name || "no team" %></p>
                 <% else %>
                   <span class="text-gray-400 text-sm">—</span>
                 <% end %>

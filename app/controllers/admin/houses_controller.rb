@@ -40,6 +40,6 @@ class Admin::HousesController < Admin::BaseController
   end
 
   def house_params
-    params.require(:house).permit(:name)
+    params.require(:house).permit(:name, :color)
   end
 end

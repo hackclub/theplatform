@@ -29,7 +29,7 @@ class StaticPagesController < ApplicationController
 
     check_zone_alert
 
-    @zones = Zone.includes(:challenge, user: :team).map do |zone|
+    @zones = Zone.includes(:challenge, :team).map do |zone|
       coords = JSON.parse(zone.coordinates || "[]") rescue []
       challenge = zone.challenge
       {
@@ -40,8 +40,14 @@ class StaticPagesController < ApplicationController
           "title"       => challenge.title,
           "description" => challenge.description.to_s,
           "points"      => challenge.points,
-          "status"      => zone.status,
-          "team"        => zone.user&.team&.name
+          "status"      => zone.status
+        } : nil,
+        "team"        => zone.team.present? ? {
+          "name" => zone.team.name,
+          "house" => {
+            "name" => zone.team.house.name,
+            "color" => zone.team.house.color
+          }
         } : nil
       }
     end
@@ -54,9 +60,9 @@ class StaticPagesController < ApplicationController
     return unless @zone_alert
 
     if @zone_alert.claimed?
-      @zone_first_submission = @zone_alert.submissions.approved.order(created_at: :asc).includes(user: :team).first
+      @zone_first_submission = @zone_alert.submissions.approved.order(created_at: :asc).includes(:team).first
     elsif @zone_alert.pending?
-      @zone_first_submission  = @zone_alert.submissions.pending.order(created_at: :asc).includes(user: :team).first
+      @zone_first_submission  = @zone_alert.submissions.pending.order(created_at: :asc).includes(:team).first
       @zone_team_pending_sub  = @zone_alert.submissions.pending.find_by(team_id: current_user.team_id)
       @zone_team_rejected_sub = @zone_alert.submissions.rejected.where(team_id: current_user.team_id).order(created_at: :desc).first
     end

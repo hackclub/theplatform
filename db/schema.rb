@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_06_144233) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_06_164414) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,6 +68,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_144233) do
   end
 
   create_table "houses", force: :cascade do |t|
+    t.string "color"
     t.datetime "created_at", null: false
     t.datetime "last_synced_at"
     t.string "name", null: false
@@ -167,11 +168,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_144233) do
     t.datetime "last_synced_at"
     t.string "name"
     t.integer "status", default: 0, null: false
+    t.bigint "team_id"
     t.datetime "updated_at", null: false
-    t.integer "user_id"
     t.index ["challenge_id"], name: "index_zones_on_challenge_id"
     t.index ["external_id"], name: "index_zones_on_external_id", unique: true
-    t.index ["user_id"], name: "index_zones_on_user_id"
+    t.index ["team_id"], name: "index_zones_on_team_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -186,5 +187,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_144233) do
   add_foreign_key "teams", "houses"
   add_foreign_key "users", "teams"
   add_foreign_key "zones", "challenges", on_delete: :nullify
-  add_foreign_key "zones", "users", on_delete: :nullify
+  add_foreign_key "zones", "teams"
 end
