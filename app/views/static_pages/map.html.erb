@@ -1,7 +1,7 @@
-<% if @unclaimed_zone_alert %>
+<% if @zone_alert %>
   <div class="mb-4 neo-card-yellow px-5 py-4 flex items-start gap-3">
     <span class="font-bold text-black flex-shrink-0">[!]</span>
-    <p class="text-black font-medium">Your team's AirTag is inside "<strong><%= @unclaimed_zone_alert.name %></strong>" — an unclaimed zone. Head there to claim it!</p>
+    <p class="text-black font-medium">Your team's AirTag is inside "<strong><%= @zone_alert.name %></strong>" — an unclaimed zone. Head there to claim it!</p>
   </div>
 <% end %>
 
