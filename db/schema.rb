@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_06_013925) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_06_144233) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -86,6 +86,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_013925) do
     t.index ["team_id"], name: "index_location_pings_on_team_id"
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "link"
+    t.string "message", null: false
+    t.bigint "notifiable_id", null: false
+    t.string "notifiable_type", null: false
+    t.boolean "read", default: false, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["notifiable_type", "notifiable_id"], name: "index_notifications_on_notifiable"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
   create_table "submissions", force: :cascade do |t|
     t.integer "challenge_id"
     t.datetime "created_at", null: false
@@ -127,6 +140,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_013925) do
     t.datetime "last_synced_at"
     t.string "name"
     t.string "role", default: "member", null: false
+    t.string "slack_id"
     t.bigint "team_id"
     t.datetime "updated_at", null: false
     t.index ["airtable_id"], name: "index_users_on_airtable_id", unique: true

@@ -14,6 +14,7 @@
 #  updated_at       :datetime         not null
 #  airtable_id      :string
 #  hca_id           :string
+#  slack_id         :string
 #  team_id          :bigint
 #
 # Indexes
@@ -47,6 +48,7 @@ class User < ApplicationRecord
       user.email = auth.info.email
       user.name = auth.info.name
       user.hca_access_token = auth.credentials.token
+      user.slack_id = auth.info.slack_id
     end
   end
 
@@ -69,9 +71,4 @@ class User < ApplicationRecord
   def house
     team&.house
   end
-
-  def airtag_slug
-    team&.airtag_slug
-  end
-
 end

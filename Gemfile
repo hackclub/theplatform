@@ -43,6 +43,8 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 
   gem "annotaterb"
+
+  gem "byebug"
 end
 
 group :development do
@@ -74,3 +76,5 @@ gem "importmap-rails", "~> 2.2"
 gem "gmaps4rails", "~> 2.0"
 
 gem "aws-sdk-s3", "~> 1.185", require: false
+
+gem "slack-ruby-client"

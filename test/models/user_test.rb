@@ -12,6 +12,7 @@
 #  updated_at       :datetime         not null
 #  airtable_id      :string
 #  hca_id           :string
+#  slack_id         :string
 #  team_id          :bigint
 #
 # Indexes

@@ -53,11 +53,4 @@ class SubmissionsController < ApplicationController
       redirect_to root_path, alert: submission.errors.full_messages.to_sentence
     end
   end
-
-  def team_inside_zone?(team, zone)
-    ping = team.location_pings.order(:pinged_at).last
-    return false unless ping
-    coords = JSON.parse(zone.coordinates || "[]") rescue []
-    coords.any? && point_in_polygon?(ping.latitude.to_f, ping.longitude.to_f, coords)
-  end
 end

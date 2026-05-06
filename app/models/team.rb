@@ -45,4 +45,12 @@ class Team < ApplicationRecord
                .where(submissions: { team_id: id, status: Submission.statuses[:pending] })
                .distinct.includes(:challenge)
   end
+
+  def current_zone
+    return unless airtag_slug.present?
+    ping = location_pings.order(:pinged_at).last
+    return unless ping
+
+    Zone.from_location_ping(ping)
+  end
 end

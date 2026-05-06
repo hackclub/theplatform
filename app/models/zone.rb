@@ -38,4 +38,29 @@ class Zone < ApplicationRecord
   def claiming_team
     user&.team
   end
+
+  def current_teams
+    Team.where.not(airtag_slug: nil).select { |team| team.current_zone == self }
+  end
+
+  def self.from_location_ping(ping)
+    Zone.find do |zone|
+      coords = JSON.parse(zone.coordinates || "[]") rescue []
+      coords.any? && point_in_polygon?(ping.latitude.to_f, ping.longitude.to_f, coords)
+    end
+  end
+
+  def self.point_in_polygon?(lat, lng, coords)
+    inside = false
+    j = coords.length - 1
+    coords.each_with_index do |ci, i|
+      xi, yi = ci["lat"].to_f, ci["lng"].to_f
+      xj, yj = coords[j]["lat"].to_f, coords[j]["lng"].to_f
+      if ((yi > lng) != (yj > lng)) && (lat < (xj - xi) * (lng - yi) / (yj - yi) + xi)
+        inside = !inside
+      end
+      j = i
+    end
+    inside
+  end
 end

@@ -22,4 +22,16 @@
 class LocationPing < ApplicationRecord
   belongs_to :team
   validates :latitude, :longitude, :pinged_at, presence: true
+
+  after_create_commit do
+    last_ping = team.location_pings.order(:pinged_at).last(2).first
+    last_zone = Zone.from_location_ping(last_ping)
+    current_zone = Zone.from_location_ping(self)
+
+    if current_zone.present? && current_zone != last_zone
+      team.users.each do |user|
+        Notification.create!(user:, notifiable: self, message: "You've entered a new zone: #{current_zone.name}! This zone is *#{current_zone.status}*.", link: Rails.application.routes.url_helpers.map_url)
+      end
+    end
+  end
 end

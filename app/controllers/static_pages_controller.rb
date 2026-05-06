@@ -50,14 +50,7 @@ class StaticPagesController < ApplicationController
   private
 
   def check_zone_alert
-    return unless current_user&.team&.airtag_slug.present?
-    ping = current_user.team.location_pings.order(:pinged_at).last
-    return unless ping
-
-    @zone_alert = Zone.includes(:challenge).find do |zone|
-      coords = JSON.parse(zone.coordinates || "[]") rescue []
-      coords.any? && point_in_polygon?(ping.latitude.to_f, ping.longitude.to_f, coords)
-    end
+    @zone_alert = current_user.team&.current_zone
     return unless @zone_alert
 
     if @zone_alert.claimed?
