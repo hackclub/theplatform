@@ -72,3 +72,5 @@ gem "paper_trail"
 gem "pagy"
 gem "importmap-rails", "~> 2.2"
 gem "gmaps4rails", "~> 2.0"
+
+gem "aws-sdk-s3", "~> 1.185", require: false
