@@ -23,8 +23,6 @@ Rails.application.routes.draw do
       get  :export
       post :import
     end
-    post "sync",        to: "sync#create", as: :sync
-    get  "sync/status", to: "sync#show",   as: :sync_status
   end
   get "/auth/hack_club/callback", to: "sessions#create"
   get "/auth/failure", to: "sessions#failure"

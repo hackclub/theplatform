@@ -181,7 +181,7 @@
                 <%= record_name %>
               </td>
               <td class="px-6 py-4 text-sm">
-                <% changeset = (version.changeset || {}).except("created_at", "updated_at", "id", "last_synced_at", "airtable_id") %>
+                <% changeset = (version.changeset || {}).except("created_at", "updated_at", "id", "last_synced_at") %>
                 <% if changeset.present? %>
                   <% changeset.each do |field, (from, to)| %>
                     <div class="mb-1">

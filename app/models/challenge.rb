@@ -13,13 +13,11 @@
 #  title            :string           not null
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
-#  airtable_id      :string
 #  user_id          :bigint
 #
 # Indexes
 #
-#  index_challenges_on_airtable_id  (airtable_id) UNIQUE
-#  index_challenges_on_user_id      (user_id)
+#  index_challenges_on_user_id  (user_id)
 #
 # Foreign Keys
 #

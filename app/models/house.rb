@@ -7,12 +7,10 @@
 #  name           :string           not null
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
-#  airtable_id    :string
 #
 # Indexes
 #
-#  index_houses_on_airtable_id  (airtable_id) UNIQUE
-#  index_houses_on_name         (name) UNIQUE
+#  index_houses_on_name  (name) UNIQUE
 #
 class House < ApplicationRecord
   has_paper_trail

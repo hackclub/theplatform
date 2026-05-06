@@ -9,14 +9,12 @@
 #  status         :integer          default("unclaimed"), not null
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
-#  airtable_id    :string
 #  challenge_id   :bigint
 #  external_id    :string
 #  user_id        :integer
 #
 # Indexes
 #
-#  index_zones_on_airtable_id   (airtable_id) UNIQUE
 #  index_zones_on_challenge_id  (challenge_id)
 #  index_zones_on_external_id   (external_id) UNIQUE
 #  index_zones_on_user_id       (user_id)

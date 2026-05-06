@@ -8,12 +8,10 @@
 #  number         :integer          not null
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
-#  airtable_id    :string
 #  house_id       :bigint           not null
 #
 # Indexes
 #
-#  index_teams_on_airtable_id          (airtable_id) UNIQUE
 #  index_teams_on_house_id             (house_id)
 #  index_teams_on_house_id_and_number  (house_id,number) UNIQUE
 #

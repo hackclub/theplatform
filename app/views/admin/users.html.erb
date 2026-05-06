@@ -12,21 +12,21 @@
 
   <div class="neo-card-yellow">
     <div class="text-4xl font-bold text-black mb-2">
-      <%= @users.count { |u| @airtable_users[u.email]&.team.present? } %>
+      <%= User.where.not(team_id: nil).count %>
     </div>
     <div class="text-black font-medium">With Teams</div>
   </div>
 
   <div class="neo-card">
     <div class="text-4xl font-bold text-black mb-2">
-      <%= @airtable_users.values.map(&:team).uniq.compact.count %>
+      <%= Team.count %>
     </div>
     <div class="text-gray-600 font-medium">Unique Teams</div>
   </div>
 
   <div class="neo-card-dark">
     <div class="text-4xl font-bold text-[#fbbf24] mb-2">
-      <%= @users.count { |u| @airtable_users[u.email]&.role == "admin" } %>
+      <%= User.admins.count %>
     </div>
     <div class="text-white font-medium">Admins</div>
   </div>
@@ -110,7 +110,6 @@
       </thead>
       <tbody class="divide-y divide-gray-200">
         <% @users.each do |user| %>
-          <% airtable = @airtable_users[user.email] %>
           <tr class="hover:bg-gray-50 transition-colors">
             <td class="px-6 py-4">
               <div class="flex items-center gap-3">
@@ -124,17 +123,17 @@
               <%= user.email %>
             </td>
             <td class="px-6 py-4">
-              <% if airtable&.team.present? %>
-                <span class="badge-team"><%= airtable.team %> <%= number_to_words(airtable&.number) %></span>
+              <% if user.team.present? %>
+                <span class="badge-team"><%= user.team.number %></span>
               <% else %>
                 <span class="text-gray-400 text-sm">—</span>
               <% end %>
             </td>
             <td class="px-6 py-4 text-center">
-              <% if airtable&.role == "admin" %>
+              <% if user.admin? %>
                 <span class="badge-role badge-role-admin">Admin</span>
               <% else %>
-                <span class="badge-role badge-role-user"><%= airtable&.role&.capitalize || 'User' %></span>
+                <span class="badge-role badge-role-user"><%= user&.role&.capitalize || 'User' %></span>
               <% end %>
             </td>
             <td class="px-6 py-4 text-gray-600 text-sm">
@@ -170,14 +169,10 @@
   <div class="neo-card-dark">
     <h3 class="text-xl font-bold text-[#fbbf24] mb-4">Team Breakdown</h3>
     <div class="space-y-3 max-h-48 overflow-y-auto">
-      <%
-        team_groups = @airtable_users.values.group_by { |u| [u.team, u.number] }.sort_by { |key, users| -users.count }
-        team_groups.first(10).each do |(team, number), users|
-          next if team.blank?
-      %>
+      <% Team.first(10).each do |team| %>
         <div class="flex items-center justify-between">
-          <span class="font-medium"><%= team %> <%= number_to_words(number) %></span>
-          <span class="badge-team"><%= users.count %> members</span>
+          <span class="font-medium"><%= team.number %></span>
+          <span class="badge-team"><%= team.users.count %> members</span>
         </div>
       <% end %>
     </div>

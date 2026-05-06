@@ -44,7 +44,7 @@
                 <%= version.item_type %> #<%= version.item_id %>
               </td>
               <td class="px-6 py-4 text-sm text-gray-600">
-                <% changeset = (version.changeset || {}).except("created_at", "updated_at", "last_synced_at", "airtable_id") %>
+                <% changeset = (version.changeset || {}).except("created_at", "updated_at", "last_synced_at") %>
                 <% if changeset.present? %>
                   <% changeset.each do |field, (from, to)| %>
                     <div class="font-mono text-xs mb-1">

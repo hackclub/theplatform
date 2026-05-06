@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_06_012758) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_06_013925) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -53,7 +53,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_012758) do
   end
 
   create_table "challenges", force: :cascade do |t|
-    t.string "airtable_id"
     t.datetime "created_at", null: false
     t.text "description"
     t.boolean "general", default: false, null: false
@@ -65,17 +64,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_012758) do
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id"
-    t.index ["airtable_id"], name: "index_challenges_on_airtable_id", unique: true
     t.index ["user_id"], name: "index_challenges_on_user_id"
   end
 
   create_table "houses", force: :cascade do |t|
-    t.string "airtable_id"
     t.datetime "created_at", null: false
     t.datetime "last_synced_at"
     t.string "name", null: false
     t.datetime "updated_at", null: false
-    t.index ["airtable_id"], name: "index_houses_on_airtable_id", unique: true
     t.index ["name"], name: "index_houses_on_name", unique: true
   end
 
@@ -112,14 +108,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_012758) do
   end
 
   create_table "teams", force: :cascade do |t|
-    t.string "airtable_id"
     t.string "airtag_slug"
     t.datetime "created_at", null: false
     t.bigint "house_id", null: false
     t.datetime "last_synced_at"
     t.integer "number", null: false
     t.datetime "updated_at", null: false
-    t.index ["airtable_id"], name: "index_teams_on_airtable_id", unique: true
     t.index ["house_id", "number"], name: "index_teams_on_house_id_and_number", unique: true
     t.index ["house_id"], name: "index_teams_on_house_id"
   end
@@ -152,7 +146,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_012758) do
   end
 
   create_table "zones", force: :cascade do |t|
-    t.string "airtable_id"
     t.bigint "challenge_id"
     t.string "coordinates"
     t.datetime "created_at", null: false
@@ -162,7 +155,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_012758) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id"
-    t.index ["airtable_id"], name: "index_zones_on_airtable_id", unique: true
     t.index ["challenge_id"], name: "index_zones_on_challenge_id"
     t.index ["external_id"], name: "index_zones_on_external_id", unique: true
     t.index ["user_id"], name: "index_zones_on_user_id"
