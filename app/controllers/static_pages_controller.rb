@@ -1,7 +1,7 @@
 class StaticPagesController < ApplicationController
   skip_before_action :require_authentication!, only: [ :login ]
 
-  def home
+  def challenges
     @general_challenges = Challenge.general.order(:title)
     if current_user&.team && @general_challenges.any?
       subs = Submission.where(challenge_id: @general_challenges.map(&:id), team_id: current_user.team_id)

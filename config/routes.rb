@@ -1,9 +1,9 @@
 Rails.application.routes.draw do
   delete "/logout", to: "sessions#destroy", as: :logout
   get "/login", to: "static_pages#login", as: :login
-  root "static_pages#home", as: :root
+  root "static_pages#map", as: :root
   post "/auth/hack_club", as: :hack_club_auth
-  get "/map", to: "static_pages#map"
+  get "/challenges", to: "static_pages#challenges"
   resources :submissions, only: [ :create ]
   namespace :admin do
     root to: "users#index"
