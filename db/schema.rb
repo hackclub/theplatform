@@ -10,7 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_17_200002) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_06_012758) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -61,7 +64,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_17_200002) do
     t.integer "status", default: 0, null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
-    t.integer "user_id"
+    t.bigint "user_id"
     t.index ["airtable_id"], name: "index_challenges_on_airtable_id", unique: true
     t.index ["user_id"], name: "index_challenges_on_user_id"
   end
@@ -94,17 +97,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_17_200002) do
     t.decimal "longitude", precision: 10, scale: 7
     t.text "rejection_reason"
     t.datetime "reviewed_at"
-    t.integer "reviewed_by_user_id"
+    t.bigint "reviewed_by_user_id"
     t.integer "status", default: 0, null: false
-    t.integer "team_id", null: false
+    t.bigint "team_id", null: false
     t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
-    t.integer "zone_id"
+    t.bigint "user_id", null: false
+    t.bigint "zone_id"
     t.index ["challenge_id"], name: "index_submissions_on_challenge_id"
     t.index ["reviewed_by_user_id"], name: "index_submissions_on_reviewed_by_user_id"
     t.index ["team_id"], name: "index_submissions_on_team_id"
     t.index ["user_id"], name: "index_submissions_on_user_id"
-    t.index ["zone_id", "team_id"], name: "index_submissions_unique_pending_per_team_zone", unique: true, where: "status = 0"
+    t.index ["zone_id", "team_id"], name: "index_submissions_unique_pending_per_team_zone", unique: true, where: "(status = 0)"
     t.index ["zone_id"], name: "index_submissions_on_zone_id"
   end
 
@@ -112,7 +115,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_17_200002) do
     t.string "airtable_id"
     t.string "airtag_slug"
     t.datetime "created_at", null: false
-    t.integer "house_id", null: false
+    t.bigint "house_id", null: false
     t.datetime "last_synced_at"
     t.integer "number", null: false
     t.datetime "updated_at", null: false
@@ -127,11 +130,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_17_200002) do
     t.string "email"
     t.text "hca_access_token"
     t.string "hca_id"
-    t.boolean "is_admin", default: false, null: false
     t.datetime "last_synced_at"
     t.string "name"
     t.string "role", default: "member", null: false
-    t.integer "team_id"
+    t.bigint "team_id"
     t.datetime "updated_at", null: false
     t.index ["airtable_id"], name: "index_users_on_airtable_id", unique: true
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
@@ -143,15 +145,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_17_200002) do
     t.string "event", null: false
     t.bigint "item_id", null: false
     t.string "item_type", null: false
-    t.text "object", limit: 1073741823
-    t.text "object_changes", limit: 1073741823
+    t.text "object"
+    t.text "object_changes"
     t.string "whodunnit"
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
   create_table "zones", force: :cascade do |t|
     t.string "airtable_id"
-    t.integer "challenge_id"
+    t.bigint "challenge_id"
     t.string "coordinates"
     t.datetime "created_at", null: false
     t.string "external_id"
