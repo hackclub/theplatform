@@ -84,6 +84,9 @@ GEM
       norairrecord (~> 0.5)
     airrel (0.2.1)
       norairrecord (>= 0.1.0)
+    annotaterb (4.22.0)
+      activerecord (>= 6.0.0)
+      activesupport (>= 6.0.0)
     ast (2.4.3)
     awesome_print (1.9.2)
     base64 (0.3.0)
@@ -456,6 +459,7 @@ PLATFORMS
 
 DEPENDENCIES
   airctiverecord
+  annotaterb
   awesome_print
   bootsnap
   brakeman

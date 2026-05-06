@@ -1,3 +1,30 @@
+# == Schema Information
+#
+# Table name: challenges
+#
+#  id               :bigint           not null, primary key
+#  description      :text
+#  general          :boolean          default(FALSE), not null
+#  individual_media :boolean          default(FALSE), not null
+#  last_synced_at   :datetime
+#  must_keep_item   :boolean          default(FALSE), not null
+#  points           :integer          default(100), not null
+#  status           :integer          default(0), not null
+#  title            :string           not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  airtable_id      :string
+#  user_id          :bigint
+#
+# Indexes
+#
+#  index_challenges_on_airtable_id  (airtable_id) UNIQUE
+#  index_challenges_on_user_id      (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#
 class Challenge < ApplicationRecord
   has_paper_trail
 

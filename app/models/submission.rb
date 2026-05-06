@@ -1,3 +1,38 @@
+# == Schema Information
+#
+# Table name: submissions
+#
+#  id                  :bigint           not null, primary key
+#  latitude            :decimal(10, 7)
+#  longitude           :decimal(10, 7)
+#  rejection_reason    :text
+#  reviewed_at         :datetime
+#  status              :integer          default("pending"), not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  challenge_id        :integer
+#  reviewed_by_user_id :bigint
+#  team_id             :bigint           not null
+#  user_id             :bigint           not null
+#  zone_id             :bigint
+#
+# Indexes
+#
+#  index_submissions_on_challenge_id               (challenge_id)
+#  index_submissions_on_reviewed_by_user_id        (reviewed_by_user_id)
+#  index_submissions_on_team_id                    (team_id)
+#  index_submissions_on_user_id                    (user_id)
+#  index_submissions_on_zone_id                    (zone_id)
+#  index_submissions_unique_pending_per_team_zone  (zone_id,team_id) UNIQUE WHERE (status = 0)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (challenge_id => challenges.id) ON DELETE => nullify
+#  fk_rails_...  (reviewed_by_user_id => users.id) ON DELETE => nullify
+#  fk_rails_...  (team_id => teams.id) ON DELETE => nullify
+#  fk_rails_...  (user_id => users.id) ON DELETE => nullify
+#  fk_rails_...  (zone_id => zones.id) ON DELETE => cascade
+#
 class Submission < ApplicationRecord
   belongs_to :zone,              optional: true
   belongs_to :challenge,         optional: true
