@@ -44,7 +44,7 @@
             <div class="relative">
               <!-- Vertical connecting line -->
               <div class="absolute left-[19px] top-8 bottom-8 w-0.5 bg-white/20"></div>
-              
+
               <!-- Home -->
               <%= link_to root_path, class: "nav-item #{current_page?(root_path) ? 'active' : ''}" do %>
                 <div class="nav-icon-wrapper">
@@ -54,9 +54,9 @@
                 </div>
                 <span class="nav-label">Home</span>
               <% end %>
-              
+
               <!-- Gallery -->
-              <%= link_to "/map", class: "nav-item" do %>
+              <%= link_to map_path, class: "nav-item #{current_page?(map_path) ? 'active' : ''}" do %>
                 <div class="nav-icon-wrapper">
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
@@ -64,7 +64,7 @@
                 </div>
                 <span class="nav-label">Map</span>
               <% end %>
-              
+
               <!-- Admin -->
               <% if current_user&.admin? %>
                 <%= link_to admin_root_path, class: "nav-item #{request.path.start_with?('/admin') ? 'active' : ''}" do %>
@@ -78,7 +78,7 @@
               <% end %>
             </div>
           </nav>
-                    
+
           <!-- User Profile Card -->
           <% if current_user %>
             <div class="px-6 pb-6">
