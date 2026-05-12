@@ -1,205 +1,285 @@
-<!-- Welcome Header -->
-<div class="mb-12">
-  <div class="flex items-center gap-4 mb-6">
-    <svg class="w-12 h-12" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M20 10 L20 90 M20 50 L50 50 M50 10 L50 90" stroke="black" stroke-width="12" stroke-linecap="round"/>
-      <path d="M65 40 L80 20 L95 40" stroke="black" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M65 60 L80 80 L95 60" stroke="black" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <h1 class="text-4xl md:text-5xl font-bold text-black">Welcome to Hack Club: The Game!</h1>
-  </div>
-  <p class="text-lg text-gray-800 max-w-3xl">
-    In this stage of the game, we'll play a game of claiming territory across Manhattan.
-  </p>
-</div>
+<%
+  team    = current_user&.team
+  house   = current_user&.house
+  initial = current_user.display_initial
+%>
 
-<% if @zone_alert %>
-  <div class="mb-8 neo-card-flush">
+<%# ─────────────────────────────────────
+    HERO HEADER — Switch / Pokemon-Go style
+    ───────────────────────────────────── %>
+<section class="home-hero slide-up" style="background-color: <%= house&.color || '#fbbf24' %>;">
+  <div class="hero-grid"></div>
 
-    <!-- Header -->
-    <div class="bg-black text-white px-6 py-4 flex items-center justify-between gap-4">
-      <div class="min-w-0">
-        <p class="text-xs text-gray-400 uppercase tracking-widest mb-1">Zone Detected</p>
-        <h2 class="text-2xl font-bold text-white leading-tight truncate"><%= @zone_alert.name %></h2>
-        <% if (ch = @zone_alert.challenge) %>
-          <p class="text-white text-sm mt-0.5"><%= ch.title %> &middot; <%= ch.points %> pts</p>
-          <% if ch.description.present? %>
-            <p class="text-gray-400 text-xs mt-0.5"><%= truncate(ch.description.to_plain_text, length: 50) %></p>
-          <% end %>
-        <% end %>
-      </div>
-      <% badge_classes = { "unclaimed" => "bg-gray-200 text-gray-800", "pending" => "bg-[#fbbf24] text-black", "claimed" => "bg-green-400 text-black" } %>
-      <span class="badge-role flex-shrink-0 <%= badge_classes[@zone_alert.status] %>">
-        <%= @zone_alert.status.capitalize %>
+  <%# House tag (top-right) %>
+  <% if house %>
+    <div class="relative flex justify-end">
+      <span class="pill-dark text-[10px] flex-shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#fbbf24] mr-1"></span>
+        <%= house.name %>
       </span>
     </div>
+  <% end %>
 
-    <% if @zone_alert.unclaimed? %>
-      <!-- ── UNCLAIMED ── -->
-      <div class="px-6 py-5 flex items-center justify-between gap-4">
-        <p class="text-gray-700 font-medium">Your team is first here. Submit media to claim this zone.</p>
-        <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
-          class="flex-shrink-0 px-5 py-2.5 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors">
-          Submit a Claim
-        </button>
-      </div>
-
-    <% elsif @zone_alert.pending? %>
-      <!-- ── PENDING ── -->
-
-      <!-- Leading submission -->
-      <% if @zone_first_submission %>
-        <div class="px-6 py-5 border-b-2 border-gray-100 flex items-start gap-5">
-          <!-- Media -->
-          <% if @zone_first_submission.media.attached? %>
-            <% blob = @zone_first_submission.media.blob %>
-            <div class="flex-shrink-0">
-              <% if blob.content_type.start_with?("image/") %>
-                <%= image_tag @zone_first_submission.media.variant(resize_to_limit: [120, 120]),
-                      class: "w-24 h-24 object-cover border-2 border-black" %>
-              <% elsif blob.content_type.start_with?("video/") %>
-                <video class="w-24 h-24 object-cover border-2 border-black bg-black" muted>
-                  <source src="<%= url_for(@zone_first_submission.media) %>" type="<%= blob.content_type %>">
-                </video>
-              <% end %>
-            </div>
-          <% end %>
-          <!-- Info -->
-          <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-[#fbbf24] uppercase tracking-widest mb-1">Leading Submission</p>
-            <p class="font-bold text-black text-lg leading-tight"><%= @zone_first_submission.team.name %></p>
-            <p class="text-gray-500 text-sm">via <%= @zone_first_submission.user.name %> &middot; <%= time_ago_in_words(@zone_first_submission.created_at) %> ago</p>
-            <p class="text-xs text-gray-400 italic mt-2">Pending admin review &mdash; not yet officially claimed.</p>
+  <%# Centerpiece: big avatar with pulsing ring + teammates fanning out %>
+  <div class="relative flex-1 flex items-center justify-center my-2">
+    <%
+      mates = (@teammates || [])
+      n     = mates.size
+      pairs = n / 2
+      positions = []
+      pairs.times do |k|
+        d = 5.0 + k * 2.5
+        positions << [ -d, 0.0 ]
+        positions << [  d, 0.0 ]
+      end
+      if n.odd?
+        # Place the lone extra teammate so the row stays visually balanced.
+        # Single teammate → off to the right; otherwise → peeking from above.
+        positions << (pairs.zero? ? [ 5.0, 0.0 ] : [ 0.0, -4.5 ])
+      end
+    %>
+    <div class="team-row">
+      <% mates.each_with_index do |mate, i| %>
+        <% x, y = positions[i] %>
+        <div class="teammate"
+             style="--tm-x: <%= x %>rem;
+                    --tm-y: <%= y %>rem;
+                    --tm-delay: <%= 380 + i * 70 %>ms;
+                    --tm-bob-delay: <%= i * 320 %>ms;
+                    --tm-z: 1;"
+             title="<%= mate.display_name %>">
+          <div class="teammate-inner">
+            <% if mate.avatar_url.present? %>
+              <%= image_tag mate.avatar_url, alt: mate.display_name, loading: "lazy" %>
+            <% else %>
+              <span><%= mate.display_initial %></span>
+            <% end %>
           </div>
-          <% if @zone_first_submission.media.attached? && @zone_first_submission.media.blob.content_type.start_with?("image/", "video/") %>
-            <%= link_to "View full", url_for(@zone_first_submission.media),
-                  target: "_blank", rel: "noopener",
-                  class: "flex-shrink-0 self-start text-xs font-bold text-gray-400 hover:text-black underline underline-offset-2 transition-colors" %>
-          <% end %>
         </div>
       <% end %>
 
-      <!-- Current team status -->
-      <div class="px-6 py-4">
-        <% if @zone_team_pending_sub %>
-          <div class="flex items-center gap-3">
-            <div class="w-2.5 h-2.5 rounded-full bg-[#fbbf24] flex-shrink-0"></div>
-            <div>
-              <p class="font-semibold text-black text-sm">Your submission is in the queue</p>
-              <p class="text-xs text-gray-500">Submitted <%= time_ago_in_words(@zone_team_pending_sub.created_at) %> ago &mdash; waiting for admin review.</p>
-            </div>
-          </div>
-        <% else %>
-          <div class="flex items-center justify-between gap-4">
-            <div class="min-w-0">
-              <% if @zone_team_rejected_sub %>
-                <p class="text-sm font-semibold text-red-700 mb-0.5">Your previous submission was rejected</p>
-                <p class="text-xs text-red-600"><%= @zone_team_rejected_sub.rejection_reason %></p>
-              <% else %>
-                <p class="text-sm text-gray-600">Other teams can still compete &mdash; submit your own media to challenge for this zone.</p>
-              <% end %>
-            </div>
-            <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
-              class="flex-shrink-0 px-5 py-2.5 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors">
-              Submit a Claim
-            </button>
-          </div>
-        <% end %>
+      <div class="hero-avatar-wrap logo-float">
+        <div class="hero-avatar">
+          <% if current_user.avatar_url.present? %>
+            <%= image_tag current_user.avatar_url, alt: "", loading: "eager" %>
+          <% else %>
+            <%= initial %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# Stats card %>
+  <% if team %>
+    <div class="hero-card">
+      <div class="hero-stat">
+        <p class="hero-stat-label">Team</p>
+        <p class="hero-stat-value">#<%= team.number %></p>
+      </div>
+      <div class="hero-stat">
+        <p class="hero-stat-label">Points</p>
+        <p class="hero-stat-value"><%= team.points %></p>
+      </div>
+      <div class="hero-stat">
+        <p class="hero-stat-label">Zone</p>
+        <p class="hero-stat-value text-base md:text-lg">
+          <%= @zone_alert ? 'LIVE' : '—' %>
+        </p>
+      </div>
+    </div>
+  <% else %>
+    <div class="hero-card">
+      <div class="px-4 py-3 text-center w-full">
+        <p class="hero-stat-label mb-1">Status</p>
+        <p class="font-black text-sm">Waiting for team assignment</p>
+      </div>
+    </div>
+  <% end %>
+</section>
+
+<%# ─────────────────────────────────────
+    ZONE ALERT — Pokemon Go-style hero
+    ───────────────────────────────────── %>
+<% if @zone_alert %>
+  <section class="slide-up-1 mt-6 mb-5">
+    <div class="zone-alert pop-in">
+      <%# Alert stripe header %>
+      <div class="alert-stripes h-2"></div>
+
+      <div class="zone-alert-header">
+        <span class="alert-dot relative"></span>
+        <div class="min-w-0 flex-1">
+          <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24]">
+            <%= @zone_alert.unclaimed? ? "Zone Detected" : @zone_alert.pending? ? "Contested Zone" : "Claimed Zone" %>
+          </p>
+          <h2 class="text-white text-xl md:text-2xl font-black leading-tight truncate">
+            <%= @zone_alert.name %>
+          </h2>
+        </div>
+        <% badge = { "unclaimed" => "pill-yellow", "pending" => "pill-yellow", "claimed" => "pill-green" }[@zone_alert.status] %>
+        <span class="<%= badge %> border-[2px] border-white/20 flex-shrink-0">
+          <%= @zone_alert.status.capitalize %>
+        </span>
       </div>
 
-    <% elsif @zone_alert.claimed? %>
-      <!-- ── CLAIMED ── -->
-      <div class="px-6 py-5 flex items-start gap-5">
-        <% if @zone_first_submission&.media&.attached? %>
-          <% blob = @zone_first_submission.media.blob %>
-          <div class="flex-shrink-0">
+      <% if (ch = @zone_alert.challenge) %>
+        <div class="px-5 py-4 border-b-[2px] border-black/10 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#fbbf24] border-[2px] border-black flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-black text-black leading-tight"><%= ch.title %></p>
+            <% if ch.description.present? %>
+              <p class="text-sm text-gray-600 mt-0.5 line-clamp-2"><%= truncate(ch.description.to_plain_text, length: 90) %></p>
+            <% end %>
+          </div>
+          <span class="pill-yellow border-[2px] border-black flex-shrink-0"><%= ch.points %> pts</span>
+        </div>
+      <% end %>
+
+      <% if @zone_alert.unclaimed? %>
+        <div class="px-5 py-4">
+          <p class="text-sm font-medium text-gray-700 mb-3">You're first here. Claim it before anyone else.</p>
+          <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
+                  class="btn-game-primary w-full text-base">
+            <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+            <span>Claim this zone</span>
+          </button>
+        </div>
+
+      <% elsif @zone_alert.pending? %>
+        <% if @zone_first_submission %>
+          <div class="px-5 py-4 border-b-[2px] border-black/10 flex items-start gap-4">
+            <% if @zone_first_submission.media.attached? %>
+              <% blob = @zone_first_submission.media.blob %>
+              <% if blob.content_type.start_with?("image/") %>
+                <%= image_tag @zone_first_submission.media.variant(resize_to_limit: [120, 120]),
+                      class: "w-20 h-20 object-cover rounded-xl border-[3px] border-black flex-shrink-0" %>
+              <% elsif blob.content_type.start_with?("video/") %>
+                <video class="w-20 h-20 object-cover rounded-xl border-[3px] border-black bg-black flex-shrink-0" muted>
+                  <source src="<%= url_for(@zone_first_submission.media) %>" type="<%= blob.content_type %>">
+                </video>
+              <% end %>
+            <% end %>
+            <div class="flex-1 min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#b45309]">Leading</p>
+              <p class="font-black text-black leading-tight truncate"><%= @zone_first_submission.team.name %></p>
+              <p class="text-xs text-gray-500 truncate">
+                via <%= @zone_first_submission.user.name %> · <%= time_ago_in_words(@zone_first_submission.created_at) %> ago
+              </p>
+              <p class="text-[11px] text-gray-400 italic mt-1">Awaiting admin review.</p>
+            </div>
+          </div>
+        <% end %>
+
+        <div class="px-5 py-4">
+          <% if @zone_team_pending_sub %>
+            <div class="flex items-center gap-3">
+              <div class="w-2.5 h-2.5 rounded-full bg-[#fbbf24] flex-shrink-0 alert-dot relative"></div>
+              <div class="min-w-0">
+                <p class="font-bold text-black text-sm">Your submission is in the queue</p>
+                <p class="text-xs text-gray-500">Submitted <%= time_ago_in_words(@zone_team_pending_sub.created_at) %> ago</p>
+              </div>
+            </div>
+          <% else %>
+            <% if @zone_team_rejected_sub %>
+              <div class="mb-3 p-3 rounded-xl border-[2px] border-red-300 bg-red-50">
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-red-700 mb-0.5">Previous submission rejected</p>
+                <p class="text-sm text-red-700"><%= @zone_team_rejected_sub.rejection_reason %></p>
+              </div>
+            <% else %>
+              <p class="text-sm font-medium text-gray-700 mb-3">Still contested — challenge for this zone.</p>
+            <% end %>
+            <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
+                    class="btn-game-primary w-full text-base">
+              <span>Submit your claim</span>
+            </button>
+          <% end %>
+        </div>
+
+      <% elsif @zone_alert.claimed? %>
+        <div class="px-5 py-4 flex items-start gap-4">
+          <% if @zone_first_submission&.media&.attached? %>
+            <% blob = @zone_first_submission.media.blob %>
             <% if blob.content_type.start_with?("image/") %>
               <%= image_tag @zone_first_submission.media.variant(resize_to_limit: [120, 120]),
-                    class: "w-24 h-24 object-cover border-2 border-black" %>
+                    class: "w-20 h-20 object-cover rounded-xl border-[3px] border-black flex-shrink-0" %>
             <% elsif blob.content_type.start_with?("video/") %>
-              <video class="w-24 h-24 object-cover border-2 border-black bg-black" muted>
+              <video class="w-20 h-20 object-cover rounded-xl border-[3px] border-black bg-black flex-shrink-0" muted>
                 <source src="<%= url_for(@zone_first_submission.media) %>" type="<%= blob.content_type %>">
               </video>
             <% end %>
+          <% end %>
+          <div class="flex-1 min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Claimed</p>
+            <% if @zone_first_submission %>
+              <p class="font-black text-black leading-tight truncate"><%= @zone_first_submission.team.name %></p>
+              <p class="text-xs text-gray-500 truncate">
+                via <%= @zone_first_submission.user.name %> · <%= time_ago_in_words(@zone_first_submission.created_at) %> ago
+              </p>
+            <% else %>
+              <p class="text-sm text-gray-600">This zone has been claimed.</p>
+            <% end %>
           </div>
-        <% end %>
-        <div class="flex-1 min-w-0">
-          <p class="text-xs font-bold text-green-700 uppercase tracking-widest mb-1">Claimed</p>
-          <% if @zone_first_submission %>
-            <p class="font-bold text-gray-400 text-lg leading-tight"><%= @zone_first_submission.team.name %></p>
-            <p class="text-gray-500 text-sm">via <%= @zone_first_submission.user.name %> &middot; <%= time_ago_in_words(@zone_first_submission.created_at) %> ago</p>
-          <% else %>
-            <p class="text-gray-600 text-sm">This zone has been claimed.</p>
+          <% if @zone_first_submission&.media&.attached? %>
+            <%= link_to url_for(@zone_first_submission.media),
+                  target: "_blank", rel: "noopener",
+                  class: "btn-game-ghost text-xs px-3 py-1.5 flex-shrink-0" do %>
+              View
+            <% end %>
           <% end %>
         </div>
-        <% if @zone_first_submission&.media&.attached? %>
-          <%= link_to "View Media", url_for(@zone_first_submission.media),
-                target: "_blank", rel: "noopener",
-                class: "flex-shrink-0 self-start px-4 py-2 border-2 border-black font-bold text-sm hover:bg-gray-50 transition-colors" %>
-        <% end %>
-      </div>
-    <% end %>
+      <% end %>
+    </div>
+  </section>
 
-  </div>
-
-  <!-- Submit Claim Modal -->
+  <%# ── Submit Claim Modal ── %>
   <% if @zone_alert.unclaimed? || (@zone_alert.pending? && !@zone_team_pending_sub) %>
-    <div id="submit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div class="bg-white border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] w-full max-w-md">
-
-        <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
-          <div>
-            <p class="text-xs text-white uppercase tracking-widest mb-0.5">Submitting to</p>
-            <h3 class="font-bold text-white text-lg leading-tight"><%= @zone_alert.name %></h3>
+    <div id="submit-modal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-black md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] slide-up md:pop-in">
+        <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24]">Claim</p>
+            <h3 class="font-black text-white text-lg leading-tight truncate"><%= @zone_alert.name %></h3>
           </div>
           <button onclick="document.getElementById('submit-modal').classList.add('hidden')"
-            class="text-white/70 hover:text-white text-2xl leading-none ml-4">&times;</button>
+                  class="text-white/70 hover:text-white text-3xl leading-none ml-4">&times;</button>
         </div>
 
-        <div class="px-6 py-6">
+        <div class="px-5 py-5">
           <% if @zone_alert.challenge %>
-            <div class="mb-5 p-4 bg-gray-50 border-2 border-black">
-              <p class="text-xs font-bold uppercase tracking-wide text-gray-400 mb-1">Challenge</p>
-              <p class="font-bold text-black"><%= @zone_alert.challenge.title %></p>
+            <div class="mb-4 p-4 rounded-xl border-[2px] border-black bg-[#fffbeb]">
+              <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500 mb-1">Challenge · <%= @zone_alert.challenge.points %> pts</p>
+              <p class="font-black text-black"><%= @zone_alert.challenge.title %></p>
               <% if @zone_alert.challenge.description.present? %>
-                <div class="text-sm text-gray-300 mt-1"><%= @zone_alert.challenge.description %></div>
+                <div class="text-sm text-gray-700 mt-1"><%= @zone_alert.challenge.description %></div>
               <% end %>
-              <p class="text-xs font-bold text-white mt-2"><%= @zone_alert.challenge.points %> pts on approval</p>
             </div>
           <% end %>
 
           <% if @zone_team_rejected_sub %>
-            <div class="mb-4 px-4 py-3 bg-red-50 border-2 border-red-300">
-              <p class="text-xs font-bold uppercase tracking-wide text-red-700 mb-0.5">Previous submission rejected</p>
+            <div class="mb-4 p-3 rounded-xl border-[2px] border-red-300 bg-red-50">
+              <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-red-700 mb-0.5">Previous submission rejected</p>
               <p class="text-sm text-red-700"><%= @zone_team_rejected_sub.rejection_reason %></p>
             </div>
           <% end %>
 
           <%= form_with url: submissions_path, method: :post, multipart: true do |f| %>
             <%= hidden_field_tag "submission[zone_id]", @zone_alert.id %>
-            <div class="mb-5">
-              <label class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-2">
-                Upload Media
-              </label>
+            <div class="mb-4">
+              <label class="form-label">Upload Media</label>
               <input type="file" name="submission[media]" accept="image/*,video/*" required
-                     class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-2 file:border-black file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
-              <p class="text-xs text-gray-400 mt-1.5">Images or video &middot; max 25 MB</p>
-              <p class="text-xs text-gray-500 mt-1">All team members must be included in the submitted media. One member may be absent if they are taking the photo or video.</p>
+                     class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-[2px] file:border-black file:rounded-lg file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
+              <p class="text-xs text-gray-500 mt-2">Images or video · max 25 MB. All team members must be in frame (one may be the photographer).</p>
             </div>
             <div class="flex gap-3">
-              <button type="submit"
-                class="flex-1 py-3 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors">
-                Submit Claim
-              </button>
-              <button type="button"
-                onclick="document.getElementById('submit-modal').classList.add('hidden')"
-                class="px-5 py-3 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors">
-                Cancel
-              </button>
+              <button type="submit" class="btn-game-primary flex-1">Submit</button>
+              <button type="button" onclick="document.getElementById('submit-modal').classList.add('hidden')"
+                      class="btn-game-ghost">Cancel</button>
             </div>
           <% end %>
         </div>
-
       </div>
     </div>
 
@@ -209,82 +289,111 @@
       });
     </script>
   <% end %>
+<% else %>
+  <%# No active zone — onboarding hint %>
+  <section class="slide-up-1 mt-6 mb-5">
+    <div class="neo-card-flush p-5 flex items-center gap-4">
+      <div class="w-12 h-12 rounded-2xl bg-gray-100 border-[2px] border-black flex items-center justify-center flex-shrink-0">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="font-black text-black">No active zone</p>
+        <p class="text-sm text-gray-600">Move into a zone on the map to start a claim.</p>
+      </div>
+      <%= link_to map_path, class: "btn-game-dark text-xs px-3 py-2 flex-shrink-0" do %>
+        Map
+      <% end %>
+    </div>
+  </section>
 <% end %>
 
-<!-- General Challenges -->
+<%# ─────────────────────────────────────
+    GENERAL CHALLENGES — quest cards
+    ───────────────────────────────────── %>
 <% if @general_challenges&.any? %>
-  <div class="mt-8">
-    <h2 class="text-2xl font-bold text-black mb-4">Challenges</h2>
-    <div class="space-y-4">
-      <% @general_challenges.each do |challenge| %>
-        <% subs           = @team_general_subs&.fetch(challenge.id, []) || [] %>
-        <% approved_sub   = subs.find(&:approved?) %>
-        <% pending_sub    = subs.find(&:pending?) %>
-        <% last_rejected  = subs.select(&:rejected?).first %>
-        <div class="neo-card-flush">
-          <div class="px-6 py-5 flex items-start justify-between gap-4">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 mb-1">
-                <h3 class="font-bold text-black text-lg leading-tight"><%= challenge.title %></h3>
-                <span class="text-xs font-bold text-black bg-[#fbbf24] px-2 py-0.5 rounded flex-shrink-0"><%= challenge.points %> pts</span>
-                <% if approved_sub %>
-                  <span class="text-xs font-bold text-green-800 bg-green-100 px-2 py-0.5 rounded flex-shrink-0">Completed</span>
-                <% elsif pending_sub %>
-                  <span class="text-xs font-bold text-black bg-[#fbbf24] px-2 py-0.5 rounded flex-shrink-0">Pending review</span>
+  <section class="slide-up-2 mt-7">
+    <div class="flex items-center justify-between mb-3 px-1">
+      <h2 class="text-xl font-black tracking-tight">Quests</h2>
+      <span class="pill-gray"><%= @general_challenges.count %></span>
+    </div>
+
+    <div class="space-y-3">
+      <% @general_challenges.each_with_index do |challenge, idx| %>
+        <% subs          = @team_general_subs&.fetch(challenge.id, []) || [] %>
+        <% approved_sub  = subs.find(&:approved?) %>
+        <% pending_sub   = subs.find(&:pending?) %>
+        <% last_rejected = subs.select(&:rejected?).first %>
+        <% completed     = !!approved_sub %>
+        <% in_review     = !!pending_sub %>
+
+        <article class="neo-card-flush relative <%= "opacity-90" if completed %>">
+          <%# left status accent rail %>
+          <div class="absolute left-0 top-0 bottom-0 w-1.5
+                      <%= completed ? 'bg-emerald-400' : in_review ? 'bg-[#fbbf24]' : 'bg-black' %>"></div>
+
+          <div class="pl-5 pr-4 py-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <h3 class="font-black text-black leading-tight"><%= challenge.title %></h3>
+                  <% if completed %>
+                    <span class="pill-green">✓ Done</span>
+                  <% elsif in_review %>
+                    <span class="pill-yellow">In review</span>
+                  <% end %>
+                </div>
+                <% if challenge.description.present? %>
+                  <div class="text-sm text-gray-600"><%= challenge.description %></div>
+                <% end %>
+                <% if challenge.must_keep_item? %>
+                  <p class="text-xs text-gray-500 mt-1.5 italic">Bring the item to the closing ceremony.</p>
+                <% end %>
+                <% if last_rejected && !completed && !in_review %>
+                  <p class="text-xs text-red-600 mt-1.5">Rejected: <%= last_rejected.rejection_reason %></p>
                 <% end %>
               </div>
-              <% if challenge.description.present? %>
-                <div class="text-sm text-gray-600"><%= challenge.description %></div>
-              <% end %>
-              <% if challenge.must_keep_item? %>
-                <p class="text-sm text-gray-600 mt-1">Your team must have the item with you at the closing ceremony to earn points.</p>
-              <% end %>
-              <% if last_rejected && !approved_sub && !pending_sub %>
-                <p class="text-xs text-red-600 mt-1">Previous submission rejected: <%= last_rejected.rejection_reason %></p>
-              <% end %>
-            </div>
-            <% if current_user&.team && !approved_sub && !pending_sub %>
-              <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.remove('hidden')"
-                class="flex-shrink-0 px-4 py-2 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors">
-                Submit
-              </button>
-            <% end %>
-          </div>
-        </div>
 
-        <% if current_user&.team && !approved_sub && !pending_sub %>
-          <div id="challenge-modal-<%= challenge.id %>" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-            <div class="bg-white border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] w-full max-w-md">
-              <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
-                <div>
-                  <p class="text-xs text-white uppercase tracking-widest mb-0.5">Submitting to</p>
-                  <h3 class="font-bold text-white text-lg leading-tight"><%= challenge.title %></h3>
+              <div class="flex flex-col items-end gap-2 flex-shrink-0">
+                <span class="pill-yellow border-[2px] border-black"><%= challenge.points %> pts</span>
+                <% if current_user&.team && !completed && !in_review %>
+                  <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.remove('hidden')"
+                          class="btn-game-dark text-xs px-3 py-1.5">
+                    Submit
+                  </button>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <% if current_user&.team && !completed && !in_review %>
+          <div id="challenge-modal-<%= challenge.id %>" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
+            <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-black md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] slide-up md:pop-in">
+              <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
+                <div class="min-w-0">
+                  <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24]">Quest</p>
+                  <h3 class="font-black text-white text-lg leading-tight truncate"><%= challenge.title %></h3>
                 </div>
                 <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.add('hidden')"
-                  class="text-white/70 hover:text-white text-2xl leading-none ml-4">&times;</button>
+                        class="text-white/70 hover:text-white text-3xl leading-none ml-4">&times;</button>
               </div>
-              <div class="px-6 py-6">
+              <div class="px-5 py-5">
                 <%= form_with url: submissions_path, method: :post, multipart: true do |f| %>
                   <%= hidden_field_tag "submission[challenge_id]", challenge.id %>
-                  <div class="mb-5">
-                    <label class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-2">Upload Media</label>
+                  <div class="mb-4">
+                    <label class="form-label">Upload Media</label>
                     <input type="file" name="submission[media]" accept="image/*,video/*" required
-                           class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-2 file:border-black file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
-                    <p class="text-xs text-gray-400 mt-1.5">Images or video &middot; max 25 MB</p>
+                           class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-[2px] file:border-black file:rounded-lg file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
+                    <p class="text-xs text-gray-500 mt-2">Images or video · max 25 MB.</p>
                     <% unless challenge.individual_media? %>
-                      <p class="text-xs text-gray-500 mt-1">All team members must be included in the submitted media. One member may be absent if they are taking the photo or video.</p>
+                      <p class="text-xs text-gray-500">All team members must be in frame (one may be the photographer).</p>
                     <% end %>
                   </div>
                   <div class="flex gap-3">
-                    <button type="submit"
-                      class="flex-1 py-3 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors">
-                      Submit
-                    </button>
+                    <button type="submit" class="btn-game-primary flex-1">Submit</button>
                     <button type="button"
-                      onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.add('hidden')"
-                      class="px-5 py-3 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors">
-                      Cancel
-                    </button>
+                            onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.add('hidden')"
+                            class="btn-game-ghost">Cancel</button>
                   </div>
                 <% end %>
               </div>
@@ -298,28 +407,6 @@
         <% end %>
       <% end %>
     </div>
-  </div>
+  </section>
 <% end %>
 
-<!-- Team Info Section -->
-<% if current_user&.team.present? %>
-  <div class="mt-12 neo-card">
-    <h3 class="text-2xl font-bold text-black mb-4">Your Team</h3>
-    <div class="flex items-center gap-4">
-      <div class="w-16 h-16 bg-[#fbbf24] rounded-xl flex items-center justify-center text-2xl font-bold text-black">
-        <%= current_user.team.number %>
-      </div>
-      <div>
-        <p class="text-xl font-semibold text-black"><%= current_user.house.name %></p>
-        <p class="text-gray-600">Team <%= current_user.team.number %> &middot; <%= current_user.team.points %> pts</p>
-      </div>
-    </div>
-  </div>
-<% end %>
-
-<div class="mt-12 neo-card">
-  <h3 class="text-2xl font-bold text-black mb-4">Support</h3>
-  <div class="flex items-center gap-4">
-    <p class="text-xl font-semibold text-black">If you are ever in any trouble, refer to this section for emergency contact information.</p>
-  </div>
-</div>

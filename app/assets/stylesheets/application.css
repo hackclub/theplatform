@@ -1,236 +1,478 @@
 /*
- * This is a manifest file that'll be compiled into application.css.
+ * Hack Club: The Game — design system
  *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
+ * Language: Helvetica/Inter, no gradients, grids, metro-line accents,
+ * neo-brutalist edges. Game flavour: snappy springs, layered cards,
+ * Switch-style pill tabs, Pokemon Go-style status alerts.
  */
 
-/* Tailwind CSS Directives */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Hack Club Font */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
-/* ==========================================
-   HACK CLUB: THE GAME - CUSTOM STYLES
-   ========================================== */
-
-/* Custom Base Styles */
 @layer base {
+  html, body {
+    font-family: 'Inter', 'Helvetica Neue', Helvetica, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    @apply antialiased;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    @apply text-black;
+    overscroll-behavior-y: none;
   }
-  
-  h1 {
-    @apply text-4xl font-bold text-black mb-4 tracking-tight;
-  }
-  
-  h2 {
-    @apply text-3xl font-bold text-black mb-3;
-  }
-  
-  h3 {
-    @apply text-xl font-semibold text-black mb-2;
-  }
-  
-  p {
-    @apply text-gray-800 leading-relaxed;
+
+  h1 { @apply text-3xl md:text-4xl font-black text-black tracking-tight; }
+  h2 { @apply text-2xl md:text-3xl font-black text-black tracking-tight; }
+  h3 { @apply text-lg md:text-xl font-bold text-black tracking-tight; }
+  p  { @apply text-gray-800 leading-relaxed; }
+
+  /* Buttons feel like they get pressed */
+  button, [role="button"], a.btn-game, .btn-game {
+    touch-action: manipulation;
   }
 }
 
-/* Custom Component Classes */
 @layer components {
-  /* Navigation Items */
-  .nav-item {
-    @apply flex items-center gap-4 py-3 px-0 relative z-10 transition-all duration-200;
-  }
-  
-  .nav-item:hover {
-    @apply opacity-80;
-  }
-  
-  .nav-item.active {
-    @apply opacity-100;
-  }
-  
-  .nav-item.active .nav-icon-wrapper {
-    @apply bg-[#fbbf24] text-black;
-  }
-  
-  .nav-item.active .nav-label {
-    @apply bg-[#fbbf24] text-black;
-  }
-  
-  .nav-icon-wrapper {
-    @apply w-10 h-10 rounded-full bg-white text-black flex items-center justify-center flex-shrink-0 border-2 border-white;
-  }
-  
-  .nav-label {
-    @apply text-xl font-bold text-white px-6 py-2 rounded-r-full;
-  }
-  
-  /* Progress Bar */
-  .progress-container {
-    @apply relative w-full;
-  }
-  
-  .progress-bar {
-    @apply w-full h-8 bg-black rounded-full overflow-hidden relative;
-  }
-  
-  .progress-fill {
-    @apply h-full bg-[#fbbf24] rounded-full relative;
-  }
-  
-  .progress-start-dot {
-    @apply absolute left-0 top-1/2 -translate-y-1/2 w-20 h-20 bg-[#fbbf24] rounded-full border-4 border-white z-10;
-  }
-  
-  .progress-end-dot {
-    @apply absolute right-0 top-1/2 -translate-y-1/2 w-20 h-20 bg-black rounded-full border-4 border-white z-10;
-  }
-  
-  /* Announcement Cards */
-  .announcement-card {
-    @apply bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm;
-  }
-  
-  .announcement-header {
-    @apply bg-black text-white px-6 py-3 text-sm font-medium;
-  }
-  
-  .announcement-content {
-    @apply p-6;
-  }
-  
-  /* Subway Line Colors */
-  .subway-blue { @apply bg-[#0039A6]; }
+
+  /* ──────────────────────────────────────────
+     METRO / MAP LINE COLORS  (used as accents)
+     ────────────────────────────────────────── */
+  .subway-blue   { @apply bg-[#0039A6]; }
   .subway-orange { @apply bg-[#FF6319]; }
-  .subway-red { @apply bg-[#EE352E]; }
-  .subway-green { @apply bg-[#00933C]; }
+  .subway-red    { @apply bg-[#EE352E]; }
+  .subway-green  { @apply bg-[#00933C]; }
   .subway-yellow { @apply bg-[#FCCC0A]; }
-  
-  /* Landing Page Styles */
-  .landing-container {
-    @apply min-h-screen flex flex-col items-center justify-center relative overflow-hidden;
+
+  /* ──────────────────────────────────────────
+     NEO CARDS — flat, hard borders, hard shadow
+     ────────────────────────────────────────── */
+  .neo-card {
+    @apply bg-white rounded-2xl p-5 border-[3px] border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
   }
-  
-  .subway-lines-container {
+  .neo-card-yellow {
+    @apply bg-[#fbbf24] rounded-2xl p-5 border-[3px] border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+  }
+  .neo-card-dark {
+    @apply bg-black text-white rounded-2xl p-5 border-[3px] border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+  }
+  .neo-card-flush {
+    @apply bg-white rounded-2xl border-[3px] border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-hidden;
+  }
+
+  /* ──────────────────────────────────────────
+     GAME BUTTONS — pressable, springy
+     ────────────────────────────────────────── */
+  .btn-game {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 font-bold text-sm
+           border-[3px] border-black rounded-xl
+           shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]
+           transition-[transform,box-shadow] duration-100 ease-out
+           select-none cursor-pointer;
+  }
+  .btn-game:active {
+    @apply translate-x-[3px] translate-y-[3px] shadow-[1px_1px_0px_0px_rgba(0,0,0,1)];
+  }
+
+  .btn-game-primary { @apply btn-game bg-[#fbbf24] text-black; }
+  .btn-game-dark    { @apply btn-game bg-black text-white; }
+  .btn-game-ghost   { @apply btn-game bg-white text-black; }
+
+  /* Legacy buttons still used in admin */
+  .btn-primary   { @apply btn-game-primary text-base px-6 py-3; }
+  .btn-secondary { @apply btn-game-ghost text-base px-6 py-3; }
+  .btn-dark      { @apply btn-game-dark text-base px-6 py-3; }
+
+  /* ──────────────────────────────────────────
+     PILLS / BADGES
+     ────────────────────────────────────────── */
+  .pill {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide;
+  }
+  .pill-yellow { @apply pill bg-[#fbbf24] text-black; }
+  .pill-dark   { @apply pill bg-black text-white; }
+  .pill-green  { @apply pill bg-emerald-400 text-black; }
+  .pill-red    { @apply pill bg-red-500 text-white; }
+  .pill-gray   { @apply pill bg-gray-200 text-gray-700; }
+
+  /* Legacy aliases */
+  .badge-team       { @apply pill-dark; }
+  .badge-role       { @apply pill; }
+  .badge-role-admin { @apply pill-red; }
+  .badge-role-user  { @apply pill-gray; }
+
+  /* ──────────────────────────────────────────
+     APP SHELL — bottom tab bar (mobile) + sidebar (desktop)
+     ────────────────────────────────────────── */
+  .app-shell {
+    @apply min-h-screen bg-[#f3f4f6];
+  }
+
+  /* Top bar (mobile) */
+  .mobile-topbar {
+    @apply lg:hidden sticky top-0 z-40 bg-white border-b-[3px] border-black
+           px-4 h-14 flex items-center justify-between;
+  }
+  /* Floating variant — sits on top of fullscreen content (e.g. map) */
+  .mobile-topbar-floating {
+    @apply fixed inset-x-0 top-0 bg-white/85 backdrop-blur-md border-b-0;
+    /* keep the hard edge as a thin black rule */
+    box-shadow: 0 3px 0 0 rgba(0,0,0,1);
+  }
+
+  /* Bottom tab bar (mobile) */
+  .tab-bar {
+    @apply lg:hidden fixed bottom-0 inset-x-0 z-40
+           bg-white border-t-[3px] border-black
+           px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2
+           flex items-stretch justify-around gap-2;
+  }
+  .tab-bar-floating {
+    @apply bg-white/85 backdrop-blur-md;
+  }
+  .tab-item {
+    @apply flex-1 flex flex-col items-center justify-center gap-0.5
+           py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-wide text-gray-500
+           transition-transform duration-100 ease-out active:scale-95;
+  }
+  .tab-item .tab-icon {
+    @apply w-6 h-6;
+  }
+  .tab-item.active {
+    @apply bg-[#fbbf24] text-black border-[2px] border-black
+           shadow-[2px_2px_0px_0px_rgba(0,0,0,1)];
+  }
+
+  /* Desktop sidebar */
+  .desktop-sidebar {
+    @apply hidden lg:flex fixed left-0 top-0 bottom-0 z-30 w-72
+           bg-[#1a1a1a] text-white flex-col;
+  }
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl
+           font-bold text-base text-white/80
+           transition-colors duration-150;
+  }
+  .nav-item:hover { @apply bg-white/10 text-white; }
+  .nav-item.active { @apply bg-[#fbbf24] text-black; }
+  .nav-item .nav-icon { @apply w-5 h-5 flex-shrink-0; }
+
+  /* ──────────────────────────────────────────
+     MAP — fullscreen Pokemon-Go style
+     ────────────────────────────────────────── */
+  .map-canvas {
+    @apply absolute inset-0 bg-gray-200;
+    isolation: isolate; /* contain Leaflet's internal z-index stack */
+  }
+  /* Anchor overlays so they sit above tab bar (z-40) but below modals (z-50) */
+  .map-overlay { @apply absolute z-30 pointer-events-none; }
+  .map-overlay > * { pointer-events: auto; }
+
+  /* Floating top alert banner — leave room for the FAB cluster on the right */
+  .map-alert {
+    @apply absolute top-3 lg:top-6 left-3 right-[4.25rem] lg:left-6 lg:right-auto lg:max-w-md z-30 pointer-events-none;
+    top: max(env(safe-area-inset-top), 0.75rem);
+  }
+  .map-alert > * { pointer-events: auto; }
+
+  /* Floating action buttons (FAB cluster) — top-right on mobile,
+     top-left on desktop to avoid the side panel */
+  .map-fab {
+    @apply absolute top-3 lg:top-6 right-3 lg:right-auto lg:left-6 z-30
+           flex flex-col gap-2 pointer-events-none;
+    top: max(env(safe-area-inset-top), 0.75rem);
+  }
+  .map-fab > * { pointer-events: auto; }
+  .fab {
+    @apply w-11 h-11 rounded-full bg-white border-[3px] border-black
+           shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]
+           flex items-center justify-center text-black font-black
+           transition-[transform,box-shadow] duration-100 ease-out select-none cursor-pointer;
+  }
+  .fab:active {
+    @apply translate-x-[2px] translate-y-[2px] shadow-[1px_1px_0px_0px_rgba(0,0,0,1)];
+  }
+
+  /* Map legend chip */
+  .map-legend {
+    @apply absolute z-30 bottom-[5.5rem] left-3 lg:bottom-6 lg:left-6
+           bg-white/90 backdrop-blur-md rounded-full border-[2px] border-black
+           shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]
+           px-3 py-1.5 flex items-center gap-3 text-[11px] font-bold;
+  }
+
+  /* Bottom sheet (mobile) / side panel (desktop) */
+  .map-sheet {
+    @apply absolute z-30 left-0 right-0 bottom-0
+           lg:left-auto lg:right-6 lg:bottom-6 lg:top-auto lg:w-80
+           pointer-events-none;
+  }
+  .map-sheet-inner {
+    @apply pointer-events-auto
+           bg-white border-t-[3px] lg:border-[3px] border-black
+           rounded-t-3xl lg:rounded-2xl
+           shadow-[0_-4px_0_0_rgba(0,0,0,1)] lg:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]
+           flex flex-col overflow-hidden
+           transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)];
+    /* Reserve room above the mobile tab bar */
+    margin-bottom: calc(env(safe-area-inset-bottom) + 4.5rem);
+    /* Short by design — map should stay visible */
+    max-height: 45dvh;
+  }
+  @media (min-width: 1024px) {
+    .map-sheet-inner { margin-bottom: 0; max-height: 60vh; height: auto; }
+  }
+  /* Collapsed: only the handle + header peek above the tab bar */
+  .map-sheet[data-state="collapsed"] .map-sheet-inner {
+    transform: translateY(calc(100% - 4.25rem));
+  }
+  @media (min-width: 1024px) {
+    .map-sheet[data-state="collapsed"] .map-sheet-inner { transform: none; }
+  }
+  .map-sheet-handle {
+    @apply lg:hidden w-12 h-1.5 bg-gray-300 rounded-full mx-auto my-2.5;
+  }
+  .map-sheet-header {
+    @apply px-4 pb-3 lg:pt-4 lg:pb-3 flex items-center justify-between
+           cursor-pointer select-none;
+  }
+
+  /* Inline-expanding zone row */
+  .zone-row { @apply relative; }
+  .zone-row-button {
+    @apply w-full px-4 py-3 flex items-center gap-3
+           cursor-pointer hover:bg-gray-50 active:bg-gray-100 transition-colors;
+  }
+  .zone-row.open .zone-row-button { @apply bg-gray-50; }
+  .zone-row-chevron {
+    @apply transition-transform duration-200 ease-out;
+  }
+  .zone-row.open .zone-row-chevron { transform: rotate(180deg); }
+  .zone-row-detail {
+    @apply hidden bg-gray-50 border-t border-gray-200 px-4 py-3 text-sm;
+  }
+  .zone-row.open .zone-row-detail { @apply block; }
+
+  /* ──────────────────────────────────────────
+     HOME HERO — Switch / Pokemon-Go style trainer card
+     ────────────────────────────────────────── */
+  .home-hero {
+    @apply relative -mx-4 md:-mx-6 lg:-mx-10 -mt-4 lg:-mt-10
+           overflow-hidden flex flex-col
+           border-b-[3px] border-black;
+    height: 50dvh;
+    min-height: 380px;
+    padding: calc(env(safe-area-inset-top) + 1.5rem) 1.5rem 1.5rem;
+  }
+  @media (min-width: 768px) { .home-hero { padding: 2rem; } }
+  @media (min-width: 1024px) {
+    .home-hero {
+      border-radius: 0;
+      height: 420px;
+      min-height: 420px;
+    }
+  }
+
+  /* Subtle metro/grid pattern in the background */
+  .hero-grid {
     @apply absolute inset-0 pointer-events-none;
+    background-image:
+      linear-gradient(to right, rgba(0,0,0,0.10) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0,0,0,0.10) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
   }
-  
-  .subway-line {
+
+  .hero-eyebrow {
+    @apply text-[10px] uppercase tracking-[0.25em] font-black text-black/60;
+  }
+  .hero-name {
+    @apply text-3xl md:text-4xl font-black tracking-tight text-black leading-[0.95];
+  }
+
+  /* Big "trainer" avatar in the centre */
+  .hero-avatar-wrap {
+    @apply relative inline-block;
+  }
+  /* Decorative pulsing ring lives on the wrapper so the inner can clip */
+  .hero-avatar-wrap::before {
+    content: '';
+    @apply absolute -inset-3 rounded-[1.8rem] border-[3px] border-black/30 pointer-events-none;
+    animation: heroPulse 2.4s ease-out infinite;
+  }
+  .hero-avatar {
+    @apply relative w-32 h-32 md:w-40 md:h-40 rounded-[1.5rem]
+           bg-black text-white border-[4px] border-black
+           flex items-center justify-center
+           font-black text-6xl md:text-7xl overflow-hidden;
+    box-shadow: 6px 6px 0 0 rgba(0,0,0,0.85);
+  }
+  .hero-avatar img {
+    @apply absolute inset-0 w-full h-full object-cover;
+  }
+
+  /* Teammate avatars fan out from behind the main hero avatar */
+  .team-row {
+    @apply relative flex items-center justify-center;
+  }
+  .team-row .hero-avatar-wrap { z-index: 5; }
+
+  .teammate {
+    @apply absolute top-1/2 left-1/2 w-14 h-14 md:w-16 md:h-16;
+    z-index: var(--tm-z, 1);
+    /* start point: tucked behind the main avatar */
+    transform: translate(-50%, -50%) scale(0.55);
+    opacity: 0;
+    animation: teammateFanOut 600ms cubic-bezier(0.34,1.56,0.64,1) both;
+    animation-delay: var(--tm-delay, 0ms);
+    pointer-events: none;
+  }
+
+  /* Inner chip handles the continuous bob — composed with the outer
+     fan-out because they live on different elements. */
+  .teammate-inner {
+    @apply w-full h-full rounded-full border-[3px] border-black overflow-hidden
+           bg-white text-black flex items-center justify-center
+           font-black text-base md:text-lg;
+    box-shadow: 2px 2px 0 0 rgba(0,0,0,1);
+    animation: teammateBob 3.6s ease-in-out infinite;
+    animation-delay: var(--tm-bob-delay, 0ms);
+  }
+  .teammate-inner img { @apply w-full h-full object-cover; }
+
+  @keyframes teammateFanOut {
+    0% {
+      transform: translate(-50%, -50%) scale(0.55);
+      opacity: 0;
+    }
+    60% { opacity: 1; }
+    100% {
+      transform: translate(
+        calc(-50% + var(--tm-x, 0rem)),
+        calc(-50% + var(--tm-y, 0rem))
+      ) scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes teammateBob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  @keyframes heroPulse {
+    0%   { opacity: 0.6; transform: scale(1);    }
+    70%  { opacity: 0;   transform: scale(1.18); }
+    100% { opacity: 0;   transform: scale(1.18); }
+  }
+
+  /* Trainer stats card sits at the bottom of the hero */
+  .hero-card {
+    @apply relative bg-white border-[3px] border-black rounded-2xl
+           shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]
+           flex items-stretch overflow-hidden;
+  }
+  .hero-stat {
+    @apply flex-1 px-2 py-2.5 text-center;
+  }
+  .hero-stat + .hero-stat {
+    @apply border-l-[3px] border-black;
+  }
+  .hero-stat-label {
+    @apply text-[9px] uppercase tracking-[0.18em] font-black text-gray-500;
+  }
+  .hero-stat-value {
+    @apply text-xl md:text-2xl font-black tabular-nums leading-none mt-1 text-black;
+  }
+
+  /* ──────────────────────────────────────────
+     ZONE ALERT — Pokemon Go style "you're in a zone!" hero
+     ────────────────────────────────────────── */
+  .zone-alert {
+    @apply relative overflow-hidden rounded-2xl border-[3px] border-black
+           shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] bg-white;
+  }
+  .zone-alert-header {
+    @apply relative bg-black text-white px-5 py-4 flex items-center gap-3;
+  }
+  .alert-dot {
+    @apply w-3 h-3 rounded-full bg-[#fbbf24] flex-shrink-0;
+    box-shadow: 0 0 0 0 #fbbf24;
+    animation: alertPulse 1.6s ease-out infinite;
+  }
+  .alert-stripes {
+    background-image: repeating-linear-gradient(
+      45deg,
+      #fbbf24 0px, #fbbf24 12px,
+      #000 12px, #000 24px
+    );
+  }
+
+  /* ──────────────────────────────────────────
+     METRO LINE — animated stop-dot accent
+     ────────────────────────────────────────── */
+  .metro-line {
     @apply absolute rounded-full;
   }
-  
-  /* Neo-brutalist Cards */
-  .neo-card {
-    @apply bg-white rounded-2xl p-6 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+  .metro-stop {
+    @apply absolute rounded-full bg-white border-[3px] border-black;
   }
 
-  .neo-card-yellow {
-    @apply bg-[#fbbf24] rounded-2xl p-6 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
+  /* ──────────────────────────────────────────
+     FORM CONTROLS
+     ────────────────────────────────────────── */
+  .form-label   { @apply block text-xs font-bold uppercase tracking-wide text-gray-700 mb-2; }
+  .form-input   { @apply w-full px-4 py-3 border-[2px] border-black rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#fbbf24]; }
+  .filter-label { @apply form-label; }
+  .filter-input { @apply form-input; }
+  .sort-link    { @apply flex items-center gap-2 hover:text-black; }
+
+  /* ──────────────────────────────────────────
+     LANDING / SPLASH SCREEN
+     ────────────────────────────────────────── */
+  .splash {
+    @apply min-h-[100dvh] w-full flex flex-col relative overflow-hidden bg-white;
+  }
+  .splash-bg {
+    @apply absolute inset-0 pointer-events-none;
+  }
+  .splash-content {
+    @apply relative z-10 flex-1 flex flex-col items-center justify-center px-6 py-12 text-center;
+  }
+  .splash-title {
+    @apply text-[clamp(2.25rem,9vw,4.5rem)] font-black tracking-tight leading-[0.95] text-black;
+  }
+  .splash-sub {
+    @apply mt-4 text-base md:text-lg text-gray-700 max-w-md leading-snug;
+  }
+  .splash-cta {
+    @apply mt-10 w-full max-w-xs flex items-center justify-center gap-3
+           text-lg font-black uppercase tracking-wider
+           py-4 px-6 rounded-2xl
+           bg-[#fbbf24] text-black border-[3px] border-black
+           shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]
+           transition-[transform,box-shadow] duration-100 ease-out
+           active:translate-x-[3px] active:translate-y-[3px] active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)];
+  }
+  .splash-footer {
+    @apply relative z-10 px-6 pb-8 text-center text-xs uppercase tracking-[0.2em] text-gray-500;
   }
 
-  .neo-card-dark {
-    @apply bg-black text-white rounded-2xl p-6 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)];
-  }
-
-  /* Like neo-card but no padding, for cards with internal sections (e.g. tables) */
-  .neo-card-flush {
-    @apply bg-white rounded-2xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-hidden;
-  }
-
-  /* Filter Form */
-  .filter-label {
-    @apply block text-sm font-bold text-gray-700 mb-2;
-  }
-
-  .filter-input {
-    @apply w-full px-4 py-3 border-2 border-black rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#fbbf24];
-  }
-
-  /* Badges */
-  .badge-team {
-    @apply inline-flex items-center px-4 py-2 rounded-full bg-black text-white text-sm font-bold;
-  }
-
-  .badge-role {
-    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase;
-  }
-
-  .badge-role-admin {
-    @apply bg-red-500 text-white;
-  }
-
-  .badge-role-user {
-    @apply bg-gray-200 text-gray-600;
-  }
-
-  /* Dark Button */
-  .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-black text-white font-bold rounded-lg hover:bg-gray-800 transition-colors cursor-pointer;
-  }
-
-  /* Table sort link */
-  .sort-link {
-    @apply flex items-center gap-2 hover:text-black;
-  }
-
-  /* Landing Card */
-  .landing-card {
-    @apply bg-white border-4 border-black relative z-10 max-w-3xl w-full mx-4;
-  }
-  
-  .landing-card-header {
-    @apply border-b-4 border-black p-8 flex items-center gap-6;
-  }
-  
-  .landing-logo {
-    @apply w-20 h-20 flex-shrink-0;
-  }
-  
-  .landing-card-content {
-    @apply p-8;
-  }
-  
-  .landing-button {
-    @apply w-full border-t-4 border-black py-6 px-8 flex items-center justify-center gap-3 text-2xl font-bold text-black hover:bg-gray-50 transition-colors;
-  }
-  
-  /* Button Styles */
-  .btn-primary {
-    @apply inline-flex items-center justify-center px-8 py-4 bg-[#fbbf24] text-black font-bold text-lg rounded-lg hover:bg-[#f59e0b] transition-colors;
-  }
-  
-  .btn-secondary {
-    @apply inline-flex items-center justify-center px-6 py-3 bg-white text-black font-semibold border-2 border-black rounded-lg hover:bg-gray-100 transition-colors;
-  }
-  
-  /* Utility Classes */
-  .text-balance {
-    text-wrap: balance;
-  }
+  /* Utility */
+  .text-balance { text-wrap: balance; }
 }
 
-/* ==========================================
+/* ──────────────────────────────────────────
    PAGY PAGINATION
-   ========================================== */
-
+   ────────────────────────────────────────── */
 nav.pagy.series-nav {
   display: flex;
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
 }
-
 nav.pagy.series-nav a {
   display: inline-flex;
   align-items: center;
@@ -248,28 +490,19 @@ nav.pagy.series-nav a {
   transition: background 0.1s;
   border-radius: 6px;
 }
-
-nav.pagy.series-nav a:not([aria-disabled]) {
-  cursor: pointer;
-}
-
-nav.pagy.series-nav a:not([aria-disabled]):hover {
-  background: #f3f4f6;
-}
-
+nav.pagy.series-nav a:not([aria-disabled]) { cursor: pointer; }
+nav.pagy.series-nav a:not([aria-disabled]):hover { background: #f3f4f6; }
 nav.pagy.series-nav a[aria-current="page"] {
   background: black;
   color: white;
   border-color: black;
   cursor: default;
 }
-
 nav.pagy.series-nav a[aria-disabled="true"]:not([role="separator"]) {
   color: #9ca3af;
   border-color: #e5e7eb;
   cursor: not-allowed;
 }
-
 nav.pagy.series-nav a[role="separator"] {
   border: none;
   background: transparent;
@@ -279,24 +512,73 @@ nav.pagy.series-nav a[role="separator"] {
   cursor: default;
 }
 
-/* ==========================================
-   HACK CLUB LOGO ANIMATION
-   ========================================== */
+/* ──────────────────────────────────────────
+   ANIMATIONS — snappy, springy, game-like
+   ────────────────────────────────────────── */
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-
-.logo-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* Scroll indicator animation */
-@keyframes bounce {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(10px); }
+  50%      { transform: translateY(-8px); }
+}
+.logo-float { animation: float 3.2s ease-in-out infinite; }
+
+@keyframes alertPulse {
+  0%   { box-shadow: 0 0 0 0    rgba(251,191,36,0.7); }
+  70%  { box-shadow: 0 0 0 14px rgba(251,191,36,0);   }
+  100% { box-shadow: 0 0 0 0    rgba(251,191,36,0);   }
 }
 
-.scroll-indicator {
-  animation: bounce 2s ease-in-out infinite;
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.85); }
+  60%  { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.pop-in { animation: popIn 350ms cubic-bezier(0.34,1.56,0.64,1) both; }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.slide-up    { animation: slideUp 450ms cubic-bezier(0.22,1,0.36,1) both; }
+.slide-up-1  { animation: slideUp 450ms cubic-bezier(0.22,1,0.36,1) 60ms  both; }
+.slide-up-2  { animation: slideUp 450ms cubic-bezier(0.22,1,0.36,1) 120ms both; }
+.slide-up-3  { animation: slideUp 450ms cubic-bezier(0.22,1,0.36,1) 180ms both; }
+.slide-up-4  { animation: slideUp 450ms cubic-bezier(0.22,1,0.36,1) 240ms both; }
+
+/* Exit animations — keyframes reversed, easing and duration kept
+   identical to the entrance so the close feels just as snappy. */
+@keyframes slideDownOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(16px); }
+}
+.slide-down-out { animation: slideDownOut 450ms cubic-bezier(0.22,1,0.36,1) both; }
+
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+.fade-in  { animation: fadeIn  200ms ease-out both; }
+.fade-out { animation: fadeOut 200ms ease-out both; }
+
+@keyframes lineDraw {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.line-draw  { transform-origin: left center; animation: lineDraw 800ms cubic-bezier(0.22,1,0.36,1) both; }
+.line-draw-r { transform-origin: right center; animation: lineDraw 800ms cubic-bezier(0.22,1,0.36,1) both; }
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow { animation: spinSlow 12s linear infinite; }
+
+@keyframes ping-soft {
+  0%   { transform: scale(1);   opacity: 0.8; }
+  80%, 100% { transform: scale(2); opacity: 0; }
+}
+.ping-soft::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ping-soft 1.8s cubic-bezier(0,0,0.2,1) infinite;
+  z-index: -1;
 }
