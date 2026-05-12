@@ -19,7 +19,7 @@ jobs:
           bundler-cache: true
 
       - name: Scan for common Rails security vulnerabilities using static analysis
-        run: bin/brakeman --no-pager --no-update-check
+        run: bin/brakeman --no-pager
 
       - name: Scan for known security vulnerabilities in gems used
         run: bin/bundler-audit
