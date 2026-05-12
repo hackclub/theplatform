@@ -388,6 +388,44 @@
   }
 
   /* ──────────────────────────────────────────
+     LEADERBOARD
+     ────────────────────────────────────────── */
+  .lb-row {
+    @apply relative flex items-center gap-3 px-4 py-3
+           border-b-[2px] border-black/10 last:border-b-0
+           transition-colors;
+  }
+  .lb-row:hover { @apply bg-gray-50; }
+  .lb-row.is-you {
+    @apply bg-[#fffbeb];
+  }
+  .lb-rank {
+    @apply w-9 h-9 flex-shrink-0 rounded-full bg-white border-[3px] border-black
+           flex items-center justify-center font-black text-base tabular-nums
+           shadow-[2px_2px_0px_0px_rgba(0,0,0,1)];
+  }
+  .lb-rank.lb-rank-1 { @apply bg-[#fbbf24]; }
+  .lb-rank.lb-rank-2 { @apply bg-gray-200; }
+  .lb-rank.lb-rank-3 { @apply bg-[#fdba74]; }
+
+  .lb-swatch {
+    @apply w-8 h-8 flex-shrink-0 rounded-lg border-[3px] border-black
+           shadow-[2px_2px_0px_0px_rgba(0,0,0,1)];
+  }
+  .lb-name {
+    @apply font-black text-base text-black leading-tight truncate;
+  }
+  .lb-sub {
+    @apply text-xs text-gray-500 truncate;
+  }
+  .lb-points {
+    @apply font-black text-xl tabular-nums leading-none text-black;
+  }
+  .lb-points-suffix {
+    @apply text-[10px] uppercase tracking-[0.18em] font-black text-gray-500 block mt-0.5 text-right;
+  }
+
+  /* ──────────────────────────────────────────
      ZONE ALERT — Pokemon Go style "you're in a zone!" hero
      ────────────────────────────────────────── */
   .zone-alert {

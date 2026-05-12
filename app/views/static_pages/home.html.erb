@@ -410,3 +410,84 @@
   </section>
 <% end %>
 
+<%# ─────────────────────────────────────
+    LEADERBOARD — houses + your house's teams
+    ───────────────────────────────────── %>
+<section class="slide-up-3 mt-7">
+  <div class="flex items-center justify-between mb-3 px-1">
+    <h2 class="text-xl font-black tracking-tight">Leaderboard</h2>
+    <% if @house_rows&.any? %>
+      <span class="pill-gray"><%= @house_rows.size %> houses</span>
+    <% end %>
+  </div>
+
+  <% if @house_rows.blank? %>
+    <div class="neo-card-flush px-5 py-4 text-sm text-gray-500 italic">No houses yet.</div>
+  <% else %>
+    <div class="neo-card-flush overflow-hidden">
+      <% @house_rows.each_with_index do |row, i| %>
+        <%
+          rank        = i + 1
+          house       = row[:house]
+          total       = row[:total]
+          team_count  = row[:team_count]
+          is_yours    = @current_house&.id == house.id
+          rank_class  = rank <= 3 ? "lb-rank-#{rank}" : nil
+        %>
+        <div class="lb-row <%= 'is-you' if is_yours %>">
+          <div class="lb-rank <%= rank_class %>"><%= rank %></div>
+          <div class="lb-swatch" style="background: <%= house.color || '#fbbf24' %>;"></div>
+          <div class="flex-1 min-w-0">
+            <p class="lb-name"><%= house.name %><% if is_yours %><span class="ml-2 text-[10px] uppercase tracking-[0.18em] font-black text-gray-500">You</span><% end %></p>
+            <p class="lb-sub"><%= team_count %> <%= "team".pluralize(team_count) %></p>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <span class="lb-points"><%= total %></span>
+            <span class="lb-points-suffix">pts</span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+
+<% if @current_house && @team_rows&.any? %>
+  <section class="slide-up-4 mt-5 mb-3">
+    <div class="flex items-center justify-between mb-3 px-1">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-block w-3 h-3 rounded-full border-[2px] border-black flex-shrink-0"
+              style="background: <%= @current_house.color || '#fbbf24' %>;"></span>
+        <h2 class="text-xl font-black tracking-tight truncate">Your house · <%= @current_house.name %></h2>
+      </div>
+      <span class="pill-gray"><%= @team_rows.size %></span>
+    </div>
+
+    <div class="neo-card-flush overflow-hidden">
+      <% @team_rows.each_with_index do |row, i| %>
+        <%
+          rank       = i + 1
+          team       = row[:team]
+          points     = row[:points]
+          is_yours   = current_user.team_id == team.id
+          rank_class = rank <= 3 ? "lb-rank-#{rank}" : nil
+        %>
+        <div class="lb-row <%= 'is-you' if is_yours %>">
+          <div class="lb-rank <%= rank_class %>"><%= rank %></div>
+          <div class="w-9 h-9 flex-shrink-0 rounded-xl border-[3px] border-black flex items-center justify-center font-black text-base"
+               style="background: <%= @current_house.color || '#fbbf24' %>; color: #000;">
+            <%= team.number %>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="lb-name">Team #<%= team.number %><% if is_yours %><span class="ml-2 text-[10px] uppercase tracking-[0.18em] font-black text-gray-500">You</span><% end %></p>
+            <p class="lb-sub"><%= @current_house.name %></p>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <span class="lb-points"><%= points %></span>
+            <span class="lb-points-suffix">pts</span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
