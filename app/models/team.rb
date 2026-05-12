@@ -24,7 +24,7 @@ class Team < ApplicationRecord
   belongs_to :house
   has_many :users, dependent: :nullify
   has_many :location_pings, dependent: :destroy
-  has_many :zones # TODO: migrate claimed_zones
+  has_many :claimed_zones, class_name: "Zone"
 
   validates :number, presence: true, uniqueness: { scope: :house_id }
   validates :airtag_slug, uniqueness: { allow_blank: true }
@@ -34,7 +34,7 @@ class Team < ApplicationRecord
   end
 
   def points
-    users.sum(&:points)
+    Zone.claimed.where(claimed_team: self).includes(:challenge).sum { |z| z.challenge&.points.to_i }
   end
 
   def pending_zones

@@ -35,8 +35,8 @@
     </div>
     <div>
       <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Claimed by</div>
-      <% if @zone.team.present? %>
-        <div class="text-xs text-gray-400"><%= @zone.team&.name || "no team" %></div>
+      <% if @zone.claimed_team.present? %>
+        <div class="text-xs text-gray-400"><%= @zone.claimed_team&.name || "no team" %></div>
       <% else %>
         <span class="text-gray-400">—</span>
       <% end %>

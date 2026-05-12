@@ -29,7 +29,7 @@ class StaticPagesController < ApplicationController
 
     check_zone_alert
 
-    @zones = Zone.includes(:challenge, :team).map do |zone|
+    @zones = Zone.includes(:challenge, :claimed_team).map do |zone|
       coords = JSON.parse(zone.coordinates || "[]") rescue []
       challenge = zone.challenge
       {
@@ -42,11 +42,11 @@ class StaticPagesController < ApplicationController
           "points"      => challenge.points,
           "status"      => zone.status
         } : nil,
-        "team"        => zone.team.present? ? {
-          "name" => zone.team.name,
+        "team"        => zone.claimed_team.present? ? {
+          "name" => zone.claimed_team.name,
           "house" => {
-            "name" => zone.team.house.name,
-            "color" => zone.team.house.color
+            "name" => zone.claimed_team.house.name,
+            "color" => zone.claimed_team.house.color
           }
         } : nil
       }

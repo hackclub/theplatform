@@ -27,13 +27,17 @@
 class Zone < ApplicationRecord
   has_paper_trail
   belongs_to :challenge, optional: true
-  belongs_to :team, optional: true
+  belongs_to :claimed_team, foreign_key: :team_id, inverse_of: :zones, optional: true, class_name: "Team"
   has_many :submissions, dependent: :destroy
 
   attribute :status, :integer, default: 0
   enum :status, { unclaimed: 0, pending: 1, claimed: 2 }
 
   validates :coordinates, presence: true
+
+  def pending_teams
+    Team.where(id: submissions.pending.pluck(:team_id))
+  end
 
   def current_teams
     Team.where.not(airtag_slug: nil).select { |team| team.current_zone == self }

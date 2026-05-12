@@ -168,7 +168,7 @@
       // Leaflet polygons use [lat, lng] arrays
       var latlngs = zone.coordinates.map(function(c) { return [c.lat, c.lng]; });
       var status = zone.challenge ? zone.challenge.status : null;
-      var color = zone.team ? zone.team.house.color : '#111827';
+      var color = zone.claimed_team ? zone.claimed_team.house.color : '#111827';
 
       if (status === "pending") {
         color += "88"

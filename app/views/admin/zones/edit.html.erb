@@ -54,12 +54,12 @@
               [["— No team —", ""]] + @teams.map { |t|
                 [t.name, t.id]
               },
-              @zone.team_id
+              @zone.claimed_team_id
             ),
             {},
             class: "filter-input" %>
-      <% if @zone.team %>
-        <p class="mt-1 text-xs text-gray-500"><%= @zone.team&.name || "no team" %></p>
+      <% if @zone.claimed_team %>
+        <p class="mt-1 text-xs text-gray-500"><%= @zone.claimed_team&.name || "no team" %></p>
       <% end %>
     </div>
 
