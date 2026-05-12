@@ -27,7 +27,7 @@
 class Zone < ApplicationRecord
   has_paper_trail
   belongs_to :challenge, optional: true
-  belongs_to :claimed_team, foreign_key: :team_id, inverse_of: :zones, optional: true, class_name: "Team"
+  belongs_to :claimed_team, foreign_key: :team_id, inverse_of: :claimed_zones, optional: true, class_name: "Team"
   has_many :submissions, dependent: :destroy
 
   attribute :status, :integer, default: 0
