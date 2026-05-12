@@ -1,5 +1,6 @@
 class ApplicationController < ActionController::Base
   before_action :require_authentication!
+  before_action :refresh_slack_profile
 
   helper_method :current_user, :signed_in?, :current_team
 
@@ -7,6 +8,15 @@ class ApplicationController < ActionController::Base
 
   def current_user
     @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+  end
+
+  # Lazily backfill cached Slack profile (avatar + preferred name) for users
+  # who haven't logged in since these fields were added. The service skips the
+  # API call when the cache is fresh, so this only hits Slack once per day.
+  def refresh_slack_profile
+    current_user&.sync_slack_profile!
+  rescue StandardError => e
+    Rails.logger.warn("refresh_slack_profile failed: #{e.class}: #{e.message}")
   end
 
   def signed_in? = current_user.present?

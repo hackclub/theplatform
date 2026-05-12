@@ -8,6 +8,8 @@ class StaticPagesController < ApplicationController
                        .order(created_at: :desc)
       @team_general_subs = subs.group_by(&:challenge_id)
     end
+    @teammates = current_user&.team&.users&.where.not(id: current_user.id)&.order(:id)&.to_a || []
+    load_leaderboard
     check_zone_alert
   end
 
@@ -54,6 +56,29 @@ class StaticPagesController < ApplicationController
   end
 
   private
+
+  def load_leaderboard
+    points_by_team = Zone.claimed
+                         .joins(:challenge)
+                         .group(:team_id)
+                         .sum("challenges.points")
+
+    teams_by_house = Team.includes(:house).group_by(&:house_id)
+    team_points    = Hash.new(0).merge(points_by_team)
+
+    @house_rows = House.order(:name).map do |house|
+      teams = teams_by_house[house.id] || []
+      total = teams.sum { |t| team_points[t.id] }
+      { house: house, total: total, team_count: teams.size }
+    end.sort_by { |row| [ -row[:total], row[:house].name ] }
+
+    @current_house = current_user&.house
+    if @current_house
+      house_teams = teams_by_house[@current_house.id] || []
+      @team_rows = house_teams.map { |t| { team: t, points: team_points[t.id] } }
+                              .sort_by { |row| [ -row[:points], row[:team].number ] }
+    end
+  end
 
   def check_zone_alert
     @zone_alert = current_user.team&.current_zone

@@ -1,67 +1,111 @@
-<% if @zone_alert %>
-  <div class="mb-4 neo-card-yellow px-5 py-4 flex items-start gap-3">
-    <span class="font-bold text-black flex-shrink-0">[!]</span>
-    <p class="text-black font-medium">Your team's AirTag is inside "<strong><%= @zone_alert.name %></strong>" — an unclaimed zone. Head there to claim it!</p>
-  </div>
-<% end %>
+<% content_for :fullscreen, true %>
+<% content_for :title, "Map · Hack Club: The Game" %>
 
-<div class="flex flex-col lg:h-[calc(100vh-6rem)]">
-  <div class="mb-6 flex-shrink-0">
-    <h1 class="text-4xl font-bold text-black">Map</h1>
-    <p class="text-gray-600 mt-2">Explore the scavenger hunt locations across Manhattan</p>
-  </div>
+<%# ─────────────────────────────────────────
+    FULLSCREEN MAP — Pokemon Go-style
+    ───────────────────────────────────────── %>
+<div class="absolute inset-0">
+  <%# The map canvas itself — fills everything %>
+  <div id="map" class="map-canvas"></div>
 
-  <div class="flex flex-col flex-1 lg:flex-row gap-6 min-h-0">
-    <!-- Map -->
-    <div class="flex-1 neo-card-flush lg:min-h-0">
-      <div id="map" class="w-full max-md:min-h-[250px] md:min-h-[500px] lg:h-full"></div>
-    </div>
-
-    <!-- Right panel -->
-    <div class="w-full lg:w-80 flex flex-col gap-4 min-h-0">
-
-      <% if @zones.any? %>
-        <div class="neo-card-flush flex flex-col flex-1 min-h-0">
-          <div class="px-4 py-3 border-b-2 border-black bg-black text-white flex items-center justify-between flex-shrink-0">
-            <span class="font-bold text-sm uppercase tracking-wide">Zones</span>
-            <span class="text-sm font-bold opacity-70"><%= @zones.count %></span>
+  <%# Floating zone-alert (top) %>
+  <% if @zone_alert %>
+    <div class="map-alert pop-in">
+      <div class="rounded-2xl border-[3px] border-black bg-[#fbbf24] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+        <div class="alert-stripes h-1.5 rounded-t-[12px]"></div>
+        <div class="px-4 py-3 flex items-center gap-3">
+          <div class="alert-dot relative flex-shrink-0"></div>
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] uppercase tracking-[0.2em] font-black text-black/70">You're inside</p>
+            <p class="font-black text-black truncate leading-tight"><%= @zone_alert.name %></p>
           </div>
-          <ul class="divide-y divide-gray-100 overflow-y-auto h-32 lg:h-auto lg:flex-1">
-            <% @zones.each do |zone| %>
-              <% status = zone["challenge"]&.fetch("status", nil) %>
-              <% dot_class = status == "pending" ? "bg-[#fbbf24]" : status == "claimed" ? "bg-black" : "bg-gray-300" %>
-              <li
-                data-zone-id="<%= zone["id"] %>"
-                onclick="selectZone('<%= zone["id"] %>')"
-                class="px-4 py-2.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors"
-              >
-                <span class="w-2 h-2 rounded-full flex-shrink-0 <%= dot_class %>"></span>
-                <span class="font-semibold text-black text-sm truncate"><%= zone["name"].presence || "Zone #{zone["id"]}" %></span>
-              </li>
-            <% end %>
-          </ul>
+          <%= link_to root_path, class: "btn-game-dark text-xs px-3 py-1.5 flex-shrink-0" do %>
+            Claim
+          <% end %>
         </div>
-      <% end %>
-
-      <div id="zone-no-selection" class="neo-card-flush flex-shrink-0 px-4 py-3 text-sm text-gray-400">
-        No zone selected
       </div>
-      <div id="zone-detail" class="neo-card-flush flex-shrink-0 hidden">
-        <div class="px-4 py-3 border-b-2 border-black bg-black text-white flex items-center justify-between">
-          <span id="zone-detail-name" class="font-bold text-sm truncate"></span>
-          <button onclick="deselectZone()" class="text-white/60 hover:text-white flex-shrink-0 ml-2" aria-label="Close">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
+    </div>
+  <% end %>
+
+  <%# Floating action cluster — recenter + zoom %>
+  <div class="map-fab">
+    <button type="button" onclick="recenterMap()" class="fab" aria-label="Recenter map">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m4-4H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+    </button>
+    <button type="button" onclick="zoomBy(1)" class="fab" aria-label="Zoom in">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+    <button type="button" onclick="zoomBy(-1)" class="fab" aria-label="Zoom out">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/>
+      </svg>
+    </button>
+  </div>
+
+  <%# Legend chip (desktop only — mobile bottom is busy with the sheet) %>
+  <div class="map-legend hidden lg:flex">
+    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-gray-300"></span>Open</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#fbbf24]"></span>Pending</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-black"></span>Claimed</span>
+  </div>
+
+  <%# Bottom sheet / side panel %>
+  <div id="map-sheet" class="map-sheet" data-state="collapsed">
+    <div class="map-sheet-inner">
+      <div class="map-sheet-handle" onclick="toggleSheet()"></div>
+
+      <%# Header (also tap-toggles the sheet on mobile) %>
+      <div class="map-sheet-header" onclick="toggleSheet()">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="sheet-icon" class="w-5 h-5 inline-flex items-center justify-center text-black">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+          </span>
+          <span id="sheet-title" class="font-black text-base tracking-tight truncate">Zones</span>
+          <span class="pill-yellow border-[2px] border-black text-[10px]"><%= @zones.count %></span>
         </div>
-        <div id="zone-detail-body" class="px-4 py-3 text-sm"></div>
+        <button type="button" id="sheet-toggle-btn"
+                onclick="event.stopPropagation(); toggleSheet();"
+                class="lg:hidden w-8 h-8 rounded-full border-[2px] border-black bg-white flex items-center justify-center"
+                aria-label="Toggle zone list">
+          <svg id="sheet-toggle-icon" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+          </svg>
+        </button>
+      </div>
+
+      <%# Zone list — selected row expands inline to show details %>
+      <div id="zone-list-wrap" class="border-t-[2px] border-black/10 overflow-hidden flex-1 flex flex-col min-h-0">
+        <ul id="zone-list" class="divide-y divide-gray-100 overflow-y-auto flex-1">
+          <% @zones.each do |zone| %>
+            <% status = zone["challenge"]&.fetch("status", nil) %>
+            <% dot_class = status == "pending" ? "bg-[#fbbf24]" : status == "claimed" ? "bg-black" : "bg-gray-300" %>
+            <li data-zone-id="<%= zone["id"] %>" class="zone-row">
+              <button type="button"
+                      onclick="toggleZone('<%= zone["id"] %>')"
+                      class="zone-row-button">
+                <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 <%= dot_class %>"></span>
+                <span class="font-bold text-black text-sm truncate flex-1 text-left"><%= zone["name"].presence || "Zone #{zone["id"]}" %></span>
+                <% if zone["challenge"] && zone["challenge"]["points"] %>
+                  <span class="text-[10px] font-bold text-gray-500 tabular-nums"><%= zone["challenge"]["points"] %>pt</span>
+                <% end %>
+                <svg class="zone-row-chevron w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <div class="zone-row-detail" data-zone-detail="<%= zone["id"] %>"></div>
+            </li>
+          <% end %>
+        </ul>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Leaflet CSS & JS (no API key needed) -->
+<!-- Leaflet CSS & JS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -77,124 +121,215 @@
     var polyIndex = {};
     var selectedId = null;
     var gMap;
+    var defaultCenter = [40.7549, -73.9840];
+    var defaultZoom = 13;
 
-    function selectZone(id) {
+    // ── Sheet expand/collapse ──
+    // When the sheet covers part of the map, we shift the map so the
+    // currently-visible geo center stays at the visible (unobstructed) center.
+    var appliedSheetOffset = 0;
+    var COLLAPSED_PEEK_PX = 68; // ~4.25rem — the bit that peeks above the tab bar
+
+    function isMobileLayout() {
+      return window.matchMedia('(max-width: 1023px)').matches;
+    }
+
+    function adjustMapForSheet(animate) {
+      if (!gMap) return;
+      if (!isMobileLayout()) {
+        if (appliedSheetOffset !== 0) {
+          gMap.panBy([0, -appliedSheetOffset], { animate: false });
+          appliedSheetOffset = 0;
+        }
+        return;
+      }
+      var sheet = document.getElementById('map-sheet');
+      var inner = sheet && sheet.querySelector('.map-sheet-inner');
+      if (!inner) return;
+      var expanded = sheet.dataset.state === 'expanded';
+      var coveredHeight = expanded ? inner.offsetHeight : COLLAPSED_PEEK_PX;
+      var targetOffset = Math.max(0, (coveredHeight - COLLAPSED_PEEK_PX) / 2);
+      var delta = targetOffset - appliedSheetOffset;
+      if (Math.abs(delta) > 1) {
+        gMap.panBy([0, delta], { animate: animate !== false, duration: 0.3 });
+        appliedSheetOffset = targetOffset;
+      }
+    }
+
+    // Pan to a latlng such that it lands at the visible center (above the sheet).
+    function panToVisible(latlng) {
+      if (!gMap) return;
+      if (!appliedSheetOffset) {
+        gMap.panTo(latlng);
+        return;
+      }
+      var pt = gMap.project(latlng, gMap.getZoom());
+      var newCenter = gMap.unproject(pt.add([0, appliedSheetOffset]), gMap.getZoom());
+      gMap.panTo(newCenter);
+    }
+
+    function setSheetState(state) {
+      var sheet = document.getElementById('map-sheet');
+      sheet.dataset.state = state;
+      var icon = document.getElementById('sheet-toggle-icon');
+      if (icon) icon.style.transform = state === 'expanded' ? 'rotate(180deg)' : 'rotate(0deg)';
+      adjustMapForSheet(true);
+    }
+    function toggleSheet() {
+      var sheet = document.getElementById('map-sheet');
+      setSheetState(sheet.dataset.state === 'expanded' ? 'collapsed' : 'expanded');
+    }
+    window.toggleSheet = toggleSheet;
+
+    function expandSheet() { setSheetState('expanded'); }
+
+    // ── Selection ──
+    function renderDetail(zone) {
+      if (!zone) return '';
+      if (!zone.challenge) {
+        return '<p class="text-gray-400 italic">No challenge linked to this zone.</p>';
+      }
+      var c = zone.challenge;
+      var statusLabel = { unclaimed: 'Open', pending: 'In progress', claimed: 'Claimed' }[c.status] || c.status;
+      var statusClass = c.status === 'pending'
+        ? 'pill-yellow'
+        : c.status === 'claimed'
+        ? 'pill-dark'
+        : 'pill-gray';
+      var html  = '<p class="font-black text-black leading-snug">' + c.title + '</p>';
+          html += '<div class="flex flex-row gap-2 items-center mt-1.5">'
+                + '<span class="' + statusClass + '">' + statusLabel + '</span>'
+                + '<span class="text-gray-500 font-mono text-xs">' + c.points + ' pts</span>'
+                + '</div>';
+          html += '<div class="text-sm text-gray-700 mt-2">' + c.description + '</div>';
+      if (c.team) html += '<p class="text-xs text-gray-500 mt-2">Claimed by <strong>' + c.team + '</strong></p>';
+      return html;
+    }
+
+    function closeAllRows() {
+      document.querySelectorAll('.zone-row.open').forEach(function(el) {
+        el.classList.remove('open');
+      });
+    }
+
+    function selectZoneInternal(id, opts) {
+      opts = opts || {};
       id = String(id);
       var zone = zoneIndex[id];
       if (!zone) return;
 
-      document.querySelectorAll('[data-zone-id]').forEach(function(el) {
-        el.classList.toggle('bg-gray-100', el.dataset.zoneId === id);
-      });
+      // Toggle row state
+      var row = document.querySelector('.zone-row[data-zone-id="' + id + '"]');
+      var detailEl = document.querySelector('[data-zone-detail="' + id + '"]');
+      var wasOpen = row && row.classList.contains('open');
 
-      var nameEl = document.getElementById('zone-detail-name');
-      var bodyEl = document.getElementById('zone-detail-body');
-      nameEl.textContent = zone.name || ('Zone ' + zone.id);
+      closeAllRows();
 
-      var html = '';
-      if (zone.challenge) {
-        var c = zone.challenge;
-        var statusLabel = { unclaimed: 'Available', pending: 'In Progress', claimed: 'Claimed' }[c.status] || c.status;
-        var statusClass = c.status === 'pending'
-          ? 'bg-[#fbbf24] text-black'
-          : c.status === 'claimed'
-          ? 'bg-black text-white'
-          : 'bg-gray-200 text-gray-600';
-        html += '<p class="font-bold text-black leading-snug">' + c.title + '</p><div class="flex flex-row gap-2 items-center"><span class="px-2 py-0.5 rounded text-xs font-bold ' + statusClass + '">' + statusLabel + '</span><span class="text-gray-400 font-mono text-xs">' + c.points + ' pts</span></div>';
-        html += '<div class="flex items-center gap-2 mt-2"><div>' + c.description + '</div></div>';
-        if (c.team) html += '<p class="text-xs text-gray-500 mt-2">Claimed by <strong>' + c.team + '</strong></p>';
+      if (!wasOpen || opts.forceOpen) {
+        if (detailEl) detailEl.innerHTML = renderDetail(zone);
+        if (row) {
+          row.classList.add('open');
+          // Scroll the row into view inside the list
+          if (row.scrollIntoView) {
+            row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+        selectedId = id;
+
+        // Pan map (accounting for the sheet covering the bottom on mobile)
+        if (gMap && zone.coordinates && zone.coordinates.length > 0) {
+          var lat = zone.coordinates.reduce(function(s, c) { return s + c.lat; }, 0) / zone.coordinates.length;
+          var lng = zone.coordinates.reduce(function(s, c) { return s + c.lng; }, 0) / zone.coordinates.length;
+          panToVisible([lat, lng]);
+        }
       } else {
-        html = '<p class="text-gray-400">No challenge linked to this zone.</p>';
-      }
-      bodyEl.innerHTML = html;
-      document.getElementById('zone-no-selection').classList.add('hidden');
-      document.getElementById('zone-detail').classList.remove('hidden');
-
-      // Pan to zone centroid
-      if (gMap && zone.coordinates && zone.coordinates.length > 0) {
-        var lat = zone.coordinates.reduce(function(s, c) { return s + c.lat; }, 0) / zone.coordinates.length;
-        var lng = zone.coordinates.reduce(function(s, c) { return s + c.lng; }, 0) / zone.coordinates.length;
-        gMap.panTo([lat, lng]);
+        selectedId = null;
       }
 
-      // Highlight selected polygon, restore previous
+      // Polygon highlight
+      Object.keys(polyIndex).forEach(function(pid) {
+        polyIndex[pid].setStyle({ weight: 2, opacity: 0.9, fillOpacity: 0.15 });
+      });
       if (selectedId && polyIndex[selectedId]) {
-        var prev = polyIndex[selectedId];
-        prev.setStyle({ weight: 2, opacity: 0.9, fillOpacity: 0.15 });
-      }
-      selectedId = id;
-      if (polyIndex[id]) {
-        polyIndex[id].setStyle({ weight: 4, opacity: 1, fillOpacity: 0.35 });
+        polyIndex[selectedId].setStyle({ weight: 4, opacity: 1, fillOpacity: 0.35 });
       }
     }
 
-    window.selectZone = selectZone;
+    // From the list — toggle behaviour
+    window.toggleZone = function(id) { selectZoneInternal(id); };
+
+    // From the map polygon — force-open and reveal the sheet
+    function selectZoneFromMap(id) {
+      expandSheet();
+      selectZoneInternal(id, { forceOpen: true });
+    }
 
     window.deselectZone = function() {
-      document.querySelectorAll('[data-zone-id]').forEach(function(el) {
-        el.classList.remove('bg-gray-100');
+      closeAllRows();
+      Object.keys(polyIndex).forEach(function(pid) {
+        polyIndex[pid].setStyle({ weight: 2, opacity: 0.9, fillOpacity: 0.15 });
       });
-      document.getElementById('zone-detail').classList.add('hidden');
-      document.getElementById('zone-no-selection').classList.remove('hidden');
-      if (selectedId && polyIndex[selectedId]) {
-        polyIndex[selectedId].setStyle({ weight: 2, opacity: 0.9, fillOpacity: 0.15 });
-      }
       selectedId = null;
     };
 
-    // Init Leaflet map
-    gMap = L.map('map').setView([40.7549, -73.9840], 13);
+    window.recenterMap = function() {
+      if (!gMap) return;
+      // Account for sheet offset so the city center lands at the visible center
+      var target = defaultCenter;
+      if (appliedSheetOffset) {
+        var pt = gMap.project(target, defaultZoom);
+        target = gMap.unproject(pt.add([0, appliedSheetOffset]), defaultZoom);
+      }
+      gMap.flyTo(target, defaultZoom, { duration: 0.6 });
+    };
+    window.zoomBy = function(delta) {
+      if (gMap) gMap.setZoom(gMap.getZoom() + delta);
+    };
 
-    // OSM tile layer — free, no API key
+    // ── Init Leaflet ──
+    // No built-in zoom control — users pinch/scroll; we provide our own FAB.
+    gMap = L.map('map', { zoomControl: false, attributionControl: false })
+            .setView(defaultCenter, defaultZoom);
+
+    L.control.attribution({ position: 'bottomright', prefix: false })
+      .addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>')
+      .addTo(gMap);
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19
     }).addTo(gMap);
 
-    // Location markers
     markers.forEach(function(m) {
       var marker = L.marker([m.lat, m.lng]).addTo(gMap);
-      if (m.label) {
-        marker.bindPopup('<div style="font-size:13px">' + m.label + '</div>');
-      }
+      if (m.label) marker.bindPopup('<div style="font-size:13px">' + m.label + '</div>');
     });
-
-    // Zone polygons
-    var statusColors = { unclaimed: '#111827', pending: '#f59e0b', claimed: '#6b7280' };
 
     zones.forEach(function(zone) {
       if (!zone.coordinates || zone.coordinates.length === 0) return;
-
-      // Leaflet polygons use [lat, lng] arrays
       var latlngs = zone.coordinates.map(function(c) { return [c.lat, c.lng]; });
       var status = zone.challenge ? zone.challenge.status : null;
       var color = zone.claimed_team ? zone.claimed_team.house.color : '#111827';
-
-      if (status === "pending") {
-        color += "88"
-      }
+      if (status === "pending") color += "88";
 
       var poly = L.polygon(latlngs, {
-        color: color,
-        opacity: 0.9,
-        weight: 2,
-        fillColor: color,
-        fillOpacity: 0.15
+        color: color, opacity: 0.9, weight: 2,
+        fillColor: color, fillOpacity: 0.15
       }).addTo(gMap);
 
       polyIndex[String(zone.id)] = poly;
-
-      // Click on polygon -> select zone
       poly.on('click', function(e) {
         L.DomEvent.stopPropagation(e);
-        selectZone(String(zone.id));
+        selectZoneFromMap(String(zone.id));
       });
     });
 
-    // Click on map background -> deselect
-    gMap.on('click', function() {
-      deselectZone();
-    });
+    gMap.on('click', function() { deselectZone(); });
 
+    // Ensure Leaflet sizes correctly after layout settles
+    setTimeout(function() { gMap.invalidateSize(); }, 50);
+    window.addEventListener('resize', function() {
+      gMap.invalidateSize();
+      adjustMapForSheet(false);
+    });
   })();
 </script>

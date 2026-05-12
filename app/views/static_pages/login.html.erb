@@ -1,88 +1,71 @@
-<!-- Landing Page with Subway Lines Background -->
-<div class="landing-container bg-white">
-  <!-- Animated Subway Lines Background -->
-  <div class="subway-lines-container">
-    <!-- Top horizontal lines -->
-    <div class="subway-line subway-red h-6 w-96 -top-4 left-0 rounded-full"></div>
-    <div class="subway-line subway-blue h-6 w-80 top-4 left-0 rounded-full"></div>
-    
-    <!-- Top right lines -->
-    <div class="subway-line subway-green h-48 w-6 top-0 right-1/3 rounded-full"></div>
-    <div class="subway-line subway-yellow h-48 w-6 top-0 right-1/3 translate-x-8 rounded-full"></div>
-    
-    <!-- Curved lines (using borders) -->
-    <div class="absolute top-24 right-0 w-32 h-32 border-l-8 border-t-8 border-red-600 rounded-tl-3xl"></div>
-    <div class="absolute top-32 right-0 w-24 h-24 border-l-8 border-t-8 border-blue-600 rounded-tl-3xl"></div>
-    
-    <!-- Bottom curved lines -->
-    <div class="absolute bottom-24 left-1/4 w-64 h-48 border-r-8 border-b-8 border-green-600 rounded-br-3xl"></div>
-    <div class="absolute bottom-32 left-1/4 w-56 h-40 border-r-8 border-b-8 border-yellow-400 rounded-br-3xl"></div>
-    
-    <!-- Right side vertical lines -->
-    <div class="absolute top-1/2 right-0 w-6 h-64 bg-red-600 rounded-full"></div>
-    <div class="absolute top-1/2 right-2 w-6 h-64 bg-blue-600 rounded-full"></div>
+<div class="splash">
+
+  <%# ── Animated metro accents ── %>
+  <div class="splash-bg" aria-hidden="true">
+    <%# Top-left horizontal lines %>
+    <div class="metro-line subway-red    h-3 w-[70%] top-[10%] left-0 line-draw"   style="animation-delay:.10s"></div>
+    <div class="metro-line subway-yellow h-3 w-[50%] top-[14%] left-0 line-draw"   style="animation-delay:.25s"></div>
+    <div class="metro-stop w-4 h-4 top-[10%] left-0 -translate-y-1/2"></div>
+
+    <%# Bottom-right horizontal lines %>
+    <div class="metro-line subway-blue  h-3 w-[60%] bottom-[16%] right-0 line-draw-r" style="animation-delay:.35s"></div>
+    <div class="metro-line subway-green h-3 w-[45%] bottom-[20%] right-0 line-draw-r" style="animation-delay:.50s"></div>
+    <div class="metro-stop w-4 h-4 bottom-[16%] right-0 translate-y-1/2"></div>
+
+    <%# Right vertical accent %>
+    <div class="metro-line subway-orange w-3 h-[40%] top-[28%] right-[8%] origin-top"
+         style="animation: lineDraw 800ms cubic-bezier(0.22,1,0.36,1) .65s both; transform-origin: top center;"></div>
+
+    <%# Slow-spinning subway token, very subtle %>
+    <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full border-[3px] border-black/5 spin-slow"></div>
+    <div class="absolute -left-32 bottom-24 w-96 h-96 rounded-full border-[3px] border-black/5 spin-slow" style="animation-duration: 18s; animation-direction: reverse;"></div>
   </div>
 
-  <!-- Main Content Card -->
-  <div class="landing-card">
-    <!-- Header with Logo -->
-    <div class="landing-card-header">
-      <!-- Hack Club Logo -->
-      <svg class="landing-logo logo-float" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Letter H stylized -->
-        <path d="M20 10 L20 90 M20 50 L50 50 M50 10 L50 90" stroke="black" stroke-width="12" stroke-linecap="round"/>
-        <!-- Up arrow -->
-        <path d="M65 40 L80 20 L95 40" stroke="black" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- Down arrow -->
-        <path d="M65 60 L80 80 L95 60" stroke="black" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <%# ── Main splash content ── %>
+  <div class="splash-content">
+    <div class="pop-in mb-6">
+      <svg class="h-24 md:h-28 w-auto logo-float" viewBox="0 0 29 35" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M14.8721 5.71582V11.2314L10.4102 6.98535V14.1064C10.9678 13.6082 11.3436 13.5488 12.4551 13.2529C14.2155 12.7843 15.5544 12.5615 16.7686 12.5615C18.1309 12.5616 19.3656 12.7918 20.4717 13.2529C21.5912 13.714 22.5087 14.4187 23.2236 15.3672C23.8307 16.1708 24.201 17.0011 24.3359 17.8574C24.4708 18.7006 24.5381 20.0843 24.5381 22.0078V23.8418H24.5391V28.0146L29 23.7686V29.2842L22.959 35H20.3857L14.1279 28.7764V23.8418L18.6504 27.9023V21.5527C18.6504 20.3936 18.4476 19.4584 18.043 18.7471C17.5169 17.7458 16.5183 17.2451 15.0479 17.2451C13.5237 17.2452 12.3632 17.7459 11.5674 18.7471C10.7852 19.7352 10.4102 21.1519 10.4102 22.9961V34.6553H4.64746V6.98535L0 11.1582V6.22363L6.25684 0H8.83008L14.8721 5.71582Z" fill="black"/>
       </svg>
-      
-      <div>
-        <h1 class="text-5xl md:text-6xl font-bold text-black mb-0 tracking-tight">hack club: the game</h1>
+    </div>
+
+    <div class="slide-up-1">
+      <div class="pill-dark mb-4 inline-flex">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#fbbf24] mr-1.5"></span>
+        Manhattan · Live
       </div>
     </div>
-    
-    <!-- Description -->
-    <div class="landing-card-content">
-      <p class="text-xl md:text-2xl text-black font-medium">
-        Build projects, then compete in a scavenger hunt adventure game across Manhattan
+
+    <h1 class="splash-title slide-up-2">
+      Hack&nbsp;Club:<br/>The&nbsp;Game
+    </h1>
+
+    <p class="splash-sub slide-up-3 text-balance">
+      Claim territory. Run challenges. Win the city.
+    </p>
+
+    <div class="slide-up-4 w-full flex flex-col items-center">
+      <%= button_to '/auth/hack_club',
+            method: :post,
+            class: "splash-cta",
+            data: { turbo: false } do %>
+        <span>Sign in to play</span>
+        <svg class="w-6 h-6" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+        </svg>
+      <% end %>
+
+      <p class="mt-5 text-xs text-gray-500 max-w-xs">
+        Roster-only. Sign in with your Hack&nbsp;Club account.
       </p>
     </div>
-    
-    <!-- Enter Button -->
-    <%= button_to '/auth/hack_club', method: :post, class: "landing-button", data: { turbo: false } do %>
-      <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-      </svg>
-      <span>Enter the Platform</span>
-    <% end %>
   </div>
-  
-  <!-- Scroll Indicator -->
-  <div class="absolute bottom-8 scroll-indicator">
-    <svg class="w-8 h-8 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
-    </svg>
+
+  <div class="splash-footer">
+    <span class="inline-flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-black"></span>
+      hctg · v1
+      <span class="w-2 h-2 rounded-full bg-[#fbbf24]"></span>
+    </span>
   </div>
 </div>
-
-<style>
-  /* Additional subway line animations */
-  @keyframes slideIn {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(0); }
-  }
-  
-  @keyframes slideDown {
-    from { transform: translateY(-100%); }
-    to { transform: translateY(0); }
-  }
-  
-  .subway-line {
-    animation: slideIn 1s ease-out forwards;
-  }
-  
-  .subway-line:nth-child(2) { animation-delay: 0.1s; }
-  .subway-line:nth-child(3) { animation-delay: 0.2s; }
-  .subway-line:nth-child(4) { animation-delay: 0.3s; }
-</style>

@@ -44,12 +44,13 @@ class User < ApplicationRecord
     hca_id = auth.uid
     raise "Missing HCA user ID from authentication" if hca_id.blank?
 
-    find_or_create_by!(hca_id:) do |user|
-      user.email = auth.info.email
-      user.name = auth.info.name
-      user.hca_access_token = auth.credentials.token
-      user.slack_id = auth.info.slack_id
-    end
+    user = find_or_initialize_by(hca_id:)
+    user.email            = auth.info.email           if auth.info.email.present?
+    user.name             = auth.info.name            if auth.info.name.present?
+    user.hca_access_token = auth.credentials.token    if auth.credentials&.token.present?
+    user.slack_id         = auth.info.slack_id        if auth.info.slack_id.present?
+    user.save!
+    user
   end
 
   def hca_profile(access_token) = HCAService.new(access_token).me
@@ -64,5 +65,23 @@ class User < ApplicationRecord
 
   def house
     team&.house
+  end
+
+  # ── Display helpers ───────────────────────────────────────────
+  # What we should call the user — their Slack display name when set,
+  # otherwise the OAuth-provided full name.
+  def display_name
+    preferred_name.presence || name.presence || "Player"
+  end
+
+  # First character of the display name, for the letter-avatar fallback.
+  def display_initial
+    display_name.to_s.first&.upcase || "?"
+  end
+
+  # Refresh cached Slack profile (avatar + preferred name). Safe to call
+  # on every request — only hits Slack when the cache is stale.
+  def sync_slack_profile!(force: false)
+    SlackProfileService.new(self).sync(force: force)
   end
 end
