@@ -8,7 +8,7 @@ class StaticPagesController < ApplicationController
                        .order(created_at: :desc)
       @team_general_subs = subs.group_by(&:challenge_id)
     end
-    @teammates = current_user&.team&.users&.where.not(id: current_user.id)&.order(:id)&.to_a || []
+    @teammates = current_user&.team&.users&.where&.not(id: current_user.id)&.order(:id)&.to_a || []
     load_leaderboard
     check_zone_alert
   end
