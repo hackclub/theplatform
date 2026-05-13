@@ -1,4 +1,10 @@
 Rails.application.routes.draw do
+  namespace :api do
+    namespace :internal do
+      post :authorize, to: "authorizations#create"
+    end
+  end
+
   delete "/logout", to: "sessions#destroy", as: :logout
   get "/login", to: "static_pages#login", as: :login
   root "static_pages#home", as: :root
