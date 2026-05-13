@@ -7,6 +7,12 @@ class SessionsController < ApplicationController
     auth = request.env["omniauth.auth"]
 
     user = User.find_or_create_from_omniauth(auth)
+
+    unless user.game_authorized?
+      redirect_to login_path, alert: "Your account hasn't been authorized to access the platform yet."
+      return
+    end
+
     user.sync_slack_profile!
     session[:user_id] = user.id
 
