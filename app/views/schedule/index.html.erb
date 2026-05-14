@@ -1,0 +1,511 @@
+<% content_for :fullscreen, "" %>
+<% content_for :head do %>
+  <style>
+    .schedule-grid::-webkit-scrollbar { display: none; }
+    .schedule-grid { scrollbar-width: none; -ms-overflow-style: none; }
+
+    .event-block {
+      position: absolute;
+      left: 56px;
+      right: 4px;
+      border-radius: 8px;
+      padding: 5px 9px;
+      border: none;
+      overflow: hidden;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+    }
+    .event-block .event-title {
+      font-weight: 800;
+      font-size: 0.83rem;
+      line-height: 1.25;
+      color: #000;
+      white-space: normal;
+      word-break: break-word;
+    }
+    .event-block .event-time {
+      font-size: 0.7rem;
+      color: rgba(0,0,0,0.6);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .event-block.compact .event-title { font-size: 0.76rem; }
+    .event-block.compact .event-time  { display: none; }
+
+    .time-cursor {
+      position: absolute;
+      left: 44px;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .time-cursor-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      flex-shrink: 0;
+      margin-left: -5px;
+    }
+    .time-cursor-line {
+      flex: 1;
+      height: 2px;
+      background: #ef4444;
+    }
+    .time-cursor-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #ef4444;
+      background: white;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1.5px solid #ef4444;
+      white-space: nowrap;
+    }
+
+    .hour-label {
+      position: absolute;
+      left: 0;
+      width: 50px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #9ca3af;
+      text-align: right;
+      padding-right: 7px;
+      transform: translateY(-50%);
+      pointer-events: none;
+      user-select: none;
+    }
+    .hour-line {
+      position: absolute;
+      left: 54px;
+      right: 0;
+      height: 1px;
+      background: #e5e7eb;
+    }
+    .hour-line.midnight { background: #d1d5db; }
+
+    .event-location {
+      font-size: 0.67rem;
+      color: rgba(0,0,0,0.5);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+
+    .nav-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2.5px solid black;
+      background: white;
+      box-shadow: 2px 2px 0 black;
+      transition: transform 0.1s, box-shadow 0.1s;
+      color: black;
+      flex-shrink: 0;
+    }
+    .nav-arrow:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 black;
+    }
+    .nav-arrow[aria-disabled="true"] {
+      opacity: 0.3;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    .countdown-banner {
+      background: black;
+      color: white;
+      border-radius: 12px;
+      border: 2.5px solid black;
+      box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .all-day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid rgba(0,0,0,0.2);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: white;
+      box-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+    }
+  </style>
+<% end %>
+
+<div class="flex flex-col h-full px-2 pt-3 pb-2">
+
+<%# ─── Page header ─── %>
+<div class="mb-2 flex-none sticky top-3 z-10 bg-white px-5 pt-4 pb-3 rounded-2xl" style="border: 2.5px solid black; box-shadow: 3px 3px 0 black;">
+  <div class="flex items-center gap-2 mb-3">
+    <%= link_to schedule_path(date: (@date - 1).iso8601), class: "nav-arrow", aria: { disabled: @at_start } do %>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+    <% end %>
+
+    <div class="flex-1 text-center">
+      <h1 class="text-xl font-black leading-tight">
+        <%= @date.strftime("%A, %B %-d") %>
+      </h1>
+      <% if @is_today %>
+        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Today</p>
+      <% end %>
+    </div>
+
+    <%= link_to schedule_path(date: (@date + 1).iso8601), class: "nav-arrow", aria: { disabled: @at_end } do %>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+      </svg>
+    <% end %>
+
+    <% unless @is_today %>
+      <%= link_to "Today", schedule_path, class: "text-xs font-bold px-3 py-2 rounded-lg border-2 border-black bg-white shadow-[2px_2px_0_black] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all" %>
+    <% end %>
+  </div>
+
+  <%# All-day events %>
+  <% if @all_day_events.any? %>
+    <div class="flex flex-wrap gap-2 mb-3">
+      <% @all_day_events.each do |event| %>
+        <% if event.maps_url %>
+          <a href="<%= event.maps_url %>" target="_blank" rel="noopener" class="all-day-pill" style="background-color: <%= event.color %>;">
+            <%= event.title %>
+            <svg class="w-3 h-3 opacity-80 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </a>
+        <% else %>
+          <span class="all-day-pill" style="background-color: <%= event.color %>;">
+            <%= event.title %>
+          </span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# Countdown banner (today only) %>
+  <% if @is_today && @next_event %>
+    <%
+      now_ts         = Time.current.to_i * 1000
+      next_start_ts  = @next_event.start_time.to_i * 1000
+      is_in_progress = @next_event.start_time <= Time.current
+    %>
+    <div class="countdown-banner">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background-color: <%= @next_event.color %>;">
+        <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+        </svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-xs text-white/60 font-bold uppercase tracking-wide"><%= is_in_progress ? "Now" : "Up next" %></p>
+        <p class="text-sm font-black text-white truncate"><%= @next_event.title %></p>
+      </div>
+      <div class="text-right flex-shrink-0">
+        <% if is_in_progress %>
+          <span class="text-sm font-black text-[#fbbf24]">Now</span>
+        <% else %>
+          <span id="next-event-countdown"
+                class="text-sm font-black text-[#fbbf24] tabular-nums"
+                data-target="<%= next_start_ts %>">
+            <%
+              diff_s = @next_event.start_time - Time.current
+              if diff_s >= 3600
+                h = (diff_s / 3600).floor
+                m = ((diff_s % 3600) / 60).floor
+                "#{h}h #{m}m"
+              elsif diff_s >= 60
+                m = (diff_s / 60).floor
+                "#{m}m"
+              else
+                "< 1m"
+              end
+            %>
+          </span>
+        <% end %>
+      </div>
+    </div>
+  <% elsif @is_today && @timed_events.none? && !@calendar_configured %>
+    <div class="countdown-banner">
+      <svg class="w-5 h-5 text-yellow-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+      </svg>
+      <p class="text-sm text-white">
+        Set <code class="text-[#fbbf24] font-mono text-xs">GOOGLE_CALENDAR_ID</code> and
+        <code class="text-[#fbbf24] font-mono text-xs">GOOGLE_CALENDAR_API_KEY</code> to load schedule.
+      </p>
+    </div>
+  <% end %>
+</div>
+
+<%# ─── Calendar grid ─── %>
+<div id="schedule-grid"
+     class="schedule-grid relative rounded-2xl overflow-y-auto border-[2.5px] border-black shadow-[3px_3px_0_black] bg-white flex-1 min-h-0">
+
+  <div class="relative select-none" style="height: <%= ScheduleHelper::DAY_HEIGHT %>px;">
+
+    <%# Hour lines & labels %>
+    <% 24.times do |h| %>
+      <div class="hour-line <%= h == 0 ? 'midnight' : '' %>" style="top: <%= h * ScheduleHelper::HOUR_PX %>px;"></div>
+      <% unless h == 0 %>
+        <span class="hour-label" style="top: <%= h * ScheduleHelper::HOUR_PX %>px;">
+          <%= h < 12 ? "#{h}am" : h == 12 ? "12pm" : "#{h - 12}pm" %>
+        </span>
+      <% end %>
+    <% end %>
+    <div class="hour-line" style="top: <%= ScheduleHelper::DAY_HEIGHT %>px;"></div>
+
+    <%# Timed events %>
+    <% @timed_events.each do |event| %>
+      <%
+        compact = event.height_px < 52
+        style   = "top: #{event.top_px}px; height: #{event.height_px}px; background-color: #{event.color};"
+      %>
+      <div class="event-block <%= compact ? 'compact' : '' %>"
+           style="<%= style %>"
+           onclick="openEventModal(this)"
+           data-title="<%= html_escape(event.title) %>"
+           data-time="<%= html_escape(fmt_event_time(event)) %>"
+           data-location="<%= html_escape(event.location.to_s) %>"
+           data-maps-url="<%= event.maps_url.to_s %>"
+           data-description="<%= html_escape(event.description.to_s) %>"
+           data-start-ts="<%= event.start_time.to_i * 1000 %>"
+           data-end-ts="<%= event.end_time.to_i * 1000 %>"
+           data-color="<%= event.color %>">
+        <p class="event-title"><%= event.title %></p>
+        <% unless compact %>
+          <p class="event-time"><%= fmt_event_time(event) %></p>
+          <% if event.location %>
+            <p class="event-location"><%= event.location.split(",").first.strip.truncate(28) %></p>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# Current time cursor (shown + positioned by JS) %>
+    <% if @is_today %>
+      <div id="time-cursor" class="time-cursor" style="display: none; top: 0;">
+        <div class="time-cursor-dot"></div>
+        <div class="time-cursor-line"></div>
+        <span id="current-time-label" class="time-cursor-label"></span>
+      </div>
+    <% end %>
+
+  </div>
+</div>
+
+<%# ─── Empty state (inside flex column, above grid) ─── %>
+<% if @timed_events.empty? && @all_day_events.empty? && @calendar_configured %>
+  <div class="flex-1 flex flex-col items-center justify-center text-gray-400 rounded-2xl border-[2.5px] border-black bg-white shadow-[3px_3px_0_black]">
+    <svg class="w-10 h-10 mb-2 text-gray-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+    </svg>
+    <p class="font-bold text-sm">No events scheduled</p>
+  </div>
+<% end %>
+
+</div><%# end flex column wrapper %>
+
+<%# ─── Event modal ─── %>
+<div id="event-modal" class="hidden fixed inset-0 z-50"
+     onclick="if(event.target===this){closeEventModal()}">
+  <div id="event-modal-backdrop" class="absolute inset-0 bg-black/50" onclick="closeEventModal()"></div>
+  <div id="event-modal-panel"
+       class="absolute inset-x-0 bottom-0 bg-white rounded-t-3xl border-t-[3px] border-black p-5 pb-10 max-h-[85vh] overflow-y-auto">
+    <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+
+    <%# Color bar + title %>
+    <div class="flex items-start gap-3 mb-4">
+      <div id="event-modal-dot" class="w-4 h-4 rounded-full flex-shrink-0 mt-1"></div>
+      <h2 id="event-modal-title" class="text-xl font-black leading-tight"></h2>
+    </div>
+
+    <%# Time %>
+    <p id="event-modal-time" class="text-sm font-bold text-gray-500 mb-3"></p>
+
+    <%# Description %>
+    <div id="event-modal-description-wrap" class="hidden mb-4">
+      <p id="event-modal-description" class="text-sm text-gray-700 leading-relaxed whitespace-pre-line"></p>
+    </div>
+
+    <%# Countdown %>
+    <div id="event-modal-countdown-wrap"
+         class="bg-[#fbbf24] rounded-2xl border-[3px] border-black shadow-[3px_3px_0_black] px-4 py-3 mb-4">
+      <p id="event-modal-countdown-label" class="text-xs font-bold text-black/60 uppercase tracking-wide mb-0.5">Starts in</p>
+      <p id="event-modal-countdown" class="text-3xl font-black tabular-nums text-black leading-none"></p>
+    </div>
+
+    <%# Navigate to location %>
+    <div id="event-modal-location-wrap" class="hidden mb-4">
+      <a id="event-modal-maps-link" href="#" target="_blank" rel="noopener"
+         class="btn-game-dark w-full flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span id="event-modal-location" class="truncate"></span>
+      </a>
+    </div>
+
+    <button type="button" onclick="closeEventModal()"
+            class="w-full text-xs uppercase tracking-widest font-bold text-gray-400 py-2">
+      Close
+    </button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var HOUR_PX    = <%= ScheduleHelper::HOUR_PX %>;
+  var modal      = document.getElementById('event-modal');
+  var panel      = document.getElementById('event-modal-panel');
+  var backdrop   = document.getElementById('event-modal-backdrop');
+  var modalOpen  = false;
+  var cdInterval = null;
+
+  /* ── time cursor ── */
+  function minFromMidnight(d) { return d.getHours() * 60 + d.getMinutes(); }
+
+  function updateCursor() {
+    var cursor = document.getElementById('time-cursor');
+    if (!cursor) return;
+    var now = new Date();
+    cursor.style.top     = (minFromMidnight(now) * HOUR_PX / 60) + 'px';
+    cursor.style.display = 'flex';
+    var label = document.getElementById('current-time-label');
+    if (label) label.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function updateBannerCountdown() {
+    var el = document.getElementById('next-event-countdown');
+    if (!el) return;
+    var diff = parseInt(el.dataset.target, 10) - Date.now();
+    if (diff <= 0) { el.textContent = 'Now'; return; }
+    var h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+    if (h > 0)      el.textContent = h + 'h ' + m + 'm';
+    else if (m > 0) el.textContent = m + 'm ' + s + 's';
+    else            el.textContent = s + 's';
+  }
+
+  function scrollToNow() {
+    var grid = document.getElementById('schedule-grid');
+    if (!grid) return;
+    var top = minFromMidnight(new Date()) * HOUR_PX / 60;
+    grid.scrollTop = Math.max(0, top - grid.clientHeight / 3);
+  }
+
+  updateCursor();
+  updateBannerCountdown();
+  scrollToNow();
+  setInterval(updateCursor, 30000);
+  setInterval(updateBannerCountdown, 1000);
+
+
+  /* ── modal countdown ── */
+  function fmtDiff(ms) {
+    if (ms <= 0) return '0s';
+    var h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
+    if (h > 0) return h + 'h ' + m + 'm ' + s + 's';
+    if (m > 0) return m + 'm ' + s + 's';
+    return s + 's';
+  }
+
+  function tickModalCountdown() {
+    var cdEl    = document.getElementById('event-modal-countdown');
+    var lblEl   = document.getElementById('event-modal-countdown-label');
+    var wrapEl  = document.getElementById('event-modal-countdown-wrap');
+    var now     = Date.now();
+    var startTs = parseInt(modal.dataset.startTs, 10);
+    var endTs   = parseInt(modal.dataset.endTs, 10);
+    if (now >= endTs) {
+      wrapEl.style.display = 'none';
+    } else if (now >= startTs) {
+      wrapEl.style.display = '';
+      lblEl.textContent = 'Ends in';
+      cdEl.textContent  = fmtDiff(endTs - now);
+    } else {
+      wrapEl.style.display = '';
+      lblEl.textContent = 'Starts in';
+      cdEl.textContent  = fmtDiff(startTs - now);
+    }
+  }
+
+  /* ── open / close ── */
+  window.openEventModal = function (el) {
+    var d = el.dataset;
+    document.getElementById('event-modal-title').textContent = d.title;
+    document.getElementById('event-modal-time').textContent  = d.time;
+    document.getElementById('event-modal-dot').style.backgroundColor = d.color;
+
+    var locWrap = document.getElementById('event-modal-location-wrap');
+    if (d.location) {
+      locWrap.classList.remove('hidden');
+      document.getElementById('event-modal-location').textContent  = d.location;
+      document.getElementById('event-modal-maps-link').href         = d.mapsUrl || '#';
+    } else {
+      locWrap.classList.add('hidden');
+    }
+
+    var descWrap = document.getElementById('event-modal-description-wrap');
+    if (d.description) {
+      descWrap.classList.remove('hidden');
+      document.getElementById('event-modal-description').textContent = d.description;
+    } else {
+      descWrap.classList.add('hidden');
+    }
+
+    modal.dataset.startTs = d.startTs;
+    modal.dataset.endTs   = d.endTs;
+    tickModalCountdown();
+    cdInterval = setInterval(tickModalCountdown, 1000);
+
+    modalOpen = true;
+    modal.classList.remove('hidden');
+    panel.classList.remove('slide-down-out');
+    backdrop.classList.remove('fade-out');
+    void panel.offsetWidth;
+    panel.classList.add('slide-up');
+    backdrop.classList.add('fade-in');
+  };
+
+  window.closeEventModal = function () {
+    if (!modalOpen) return;
+    modalOpen = false;
+    clearInterval(cdInterval);
+    panel.classList.remove('slide-up');
+    backdrop.classList.remove('fade-in');
+    void panel.offsetWidth;
+    panel.classList.add('slide-down-out');
+    backdrop.classList.add('fade-out');
+    panel.addEventListener('animationend', function done() {
+      panel.removeEventListener('animationend', done);
+      if (modalOpen) return;
+      modal.classList.add('hidden');
+    });
+  };
+})();
+</script>

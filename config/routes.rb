@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   root "static_pages#home", as: :root
   post "/auth/hack_club", as: :hack_club_auth
   get "/map", to: "static_pages#map"
+  get "/schedule", to: "schedule#index", as: :schedule
   resources :submissions, only: [ :create ]
   resources :users,  only: [:show]
   resources :houses, only: [:show]
