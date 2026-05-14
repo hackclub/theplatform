@@ -8,6 +8,9 @@ class Admin::TeamsController < Admin::BaseController
 
   def show
     @pings = @team.location_pings.order(:pinged_at)
+    @submissions = Submission.where(team: @team)
+                             .includes(:challenge, :zone, :user)
+                             .order(created_at: :desc)
   end
 
   def new

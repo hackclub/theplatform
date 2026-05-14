@@ -65,6 +65,7 @@
                   <% if claimed.any? %>
                     <span class="badge-role bg-white text-black"><%= claimed.count %> claimed</span>
                   <% end %>
+                  <%= link_to "Profile", team_path(team), class: "px-2 py-0.5 border border-white text-white text-xs font-bold rounded hover:bg-white hover:text-black transition-colors" %>
                   <%= link_to "History", admin_team_path(team), class: "px-2 py-0.5 border border-white text-white text-xs font-bold rounded hover:bg-white hover:text-black transition-colors" %>
                   <%= link_to "Edit", edit_admin_team_path(team), class: "px-2 py-0.5 border border-white text-white text-xs font-bold rounded hover:bg-white hover:text-black transition-colors" %>
                   <%= button_to "Delete", admin_team_path(team), method: :delete,
@@ -79,7 +80,7 @@
                   <p class="text-xs text-gray-400">No members yet.</p>
                 <% else %>
                   <% team.users.each do |member| %>
-                    <%= link_to admin_root_path(anchor: "user-#{member.id}"), class: "flex items-center gap-1.5 bg-white border border-gray-200 rounded-full pl-1 pr-3 py-1 hover:border-black transition-colors" do %>
+                    <%= link_to user_path(member), class: "flex items-center gap-1.5 bg-white border border-gray-200 rounded-full pl-1 pr-3 py-1 hover:border-black transition-colors" do %>
                       <div class="w-5 h-5 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                         <%= member.name&.first&.upcase || '?' %>
                       </div>

@@ -38,17 +38,19 @@ class User < ApplicationRecord
 
   belongs_to :team, optional: true
   has_many :challenges, foreign_key: :user_id, dependent: :nullify
+  has_many :submissions, dependent: :nullify
 
   scope :admins, -> { where(role: "admin") }
 
-  validates :hca_id, presence: true, uniqueness: true
+  validates :hca_id, uniqueness: { allow_nil: true }
   encrypts :hca_access_token
 
   def self.find_or_create_from_omniauth(auth)
     hca_id = auth.uid
     raise "Missing HCA user ID from authentication" if hca_id.blank?
 
-    user = find_or_initialize_by(hca_id:)
+    user = find_by(hca_id:) || find_by(email: auth.info.email) || new
+    user.hca_id           = hca_id
     user.email            = auth.info.email           if auth.info.email.present?
     user.name             = auth.info.name            if auth.info.name.present?
     user.hca_access_token = auth.credentials.token    if auth.credentials&.token.present?

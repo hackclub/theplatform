@@ -11,8 +11,17 @@ Rails.application.routes.draw do
   post "/auth/hack_club", as: :hack_club_auth
   get "/map", to: "static_pages#map"
   resources :submissions, only: [ :create ]
+  resources :users,  only: [:show]
+  resources :houses, only: [:show]
+  resources :teams,  only: [:show]
+
   namespace :admin do
     root to: "users#index"
+    resources :users, only: [] do
+      collection do
+        post :import
+      end
+    end
     resources :challenges
     resources :houses
     resources :teams

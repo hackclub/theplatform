@@ -1,4 +1,43 @@
 class Admin::UsersController < Admin::BaseController
+  def import
+    unless params[:csv_file].present?
+      redirect_to admin_root_path, alert: "No file selected." and return
+    end
+
+    require "csv"
+    created = 0
+    skipped = 0
+    row_errors = []
+
+    CSV.parse(params[:csv_file].read, headers: true, header_converters: :symbol).each do |row|
+      email       = row[:email]&.strip
+      house_name  = row[:house]&.strip
+      team_number = row[:team_number]&.strip&.to_i
+
+      unless email.present? && house_name.present? && team_number.nonzero?
+        row_errors << "Incomplete row: #{row.to_h}"
+        next
+      end
+
+      if User.exists?(email: email)
+        skipped += 1
+        next
+      end
+
+      house = House.find_or_create_by!(name: house_name)
+      team  = Team.find_or_create_by!(house: house, number: team_number)
+      User.create!(email: email, team: team)
+      created += 1
+    end
+
+    notice = "Imported #{created} #{"user".pluralize(created)}"
+    notice += ", skipped #{skipped} existing" if skipped > 0
+    notice += " (#{row_errors.count} rows had errors)" if row_errors.any?
+    redirect_to admin_root_path, notice: notice
+  rescue CSV::MalformedCSVError => e
+    redirect_to admin_root_path, alert: "Invalid CSV: #{e.message}"
+  end
+
   def index
     @users = User.includes(team: :house).all
 

@@ -1,0 +1,93 @@
+<div class="flex items-center justify-between mb-6">
+  <div class="flex items-center gap-3 min-w-0">
+    <span class="w-5 h-5 rounded-full border-[3px] border-black flex-shrink-0"
+          style="background: <%= @house.color.presence || '#fbbf24' %>;"></span>
+    <h1 class="text-2xl font-black text-black truncate"><%= @house.name %></h1>
+  </div>
+  <%= link_to "←", :back, class: "btn-game-ghost text-sm px-3 py-2 flex-shrink-0" %>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-3 gap-3 mb-5">
+  <div class="neo-card text-center">
+    <div class="text-3xl font-black text-black"><%= @teams.count %></div>
+    <div class="text-xs text-gray-500 font-medium mt-0.5">Teams</div>
+  </div>
+  <div class="neo-card text-center">
+    <div class="text-3xl font-black text-black"><%= @teams.sum { |t| t.users.count } %></div>
+    <div class="text-xs text-gray-500 font-medium mt-0.5">Members</div>
+  </div>
+  <div class="neo-card-dark text-center">
+    <div class="text-3xl font-black text-[#fbbf24]"><%= @house.points %></div>
+    <div class="text-xs text-white font-medium mt-0.5">Points</div>
+  </div>
+</div>
+
+<!-- Teams + members -->
+<div class="neo-card-flush mb-5">
+  <div class="px-5 py-3 border-b-2 border-black bg-black">
+    <p class="text-xs font-bold uppercase tracking-widest text-white/70">Teams & Members</p>
+  </div>
+  <% if @teams.empty? %>
+    <p class="px-5 py-8 text-center text-gray-400 text-sm">No teams yet.</p>
+  <% else %>
+    <% @teams.each do |team| %>
+      <div class="border-b-2 border-gray-100 last:border-0">
+        <div class="px-5 py-3 bg-gray-50 flex items-center justify-between">
+          <%= link_to team_path(team), class: "font-black text-black hover:underline text-sm" do %>
+            Team #<%= team.number %>
+          <% end %>
+          <span class="text-xs text-gray-400"><%= team.users.count %> <%= "member".pluralize(team.users.count) %></span>
+        </div>
+        <% if team.users.any? %>
+          <div class="divide-y divide-gray-100">
+            <% team.users.each do |member| %>
+              <%= link_to user_path(member), class: "flex items-center gap-3 px-5 py-3 hover:bg-gray-50 transition-colors" do %>
+                <div class="w-7 h-7 rounded-full bg-[#fbbf24] border-[2px] border-black flex items-center justify-center text-black font-bold text-xs flex-shrink-0">
+                  <%= member.display_initial %>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <span class="font-medium text-black text-sm truncate block"><%= member.display_name %></span>
+                  <% if current_user.admin? %>
+                    <span class="text-xs text-gray-400 font-mono truncate block"><%= member.email %></span>
+                  <% end %>
+                </div>
+                <% if member.role == "admin" %>
+                  <span class="badge-role badge-role-admin text-xs flex-shrink-0">Admin</span>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>
+
+<!-- Submissions -->
+<div class="neo-card-flush">
+  <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
+    <p class="text-xs font-bold uppercase tracking-widest text-white/70">Submissions</p>
+    <span class="text-white/50 text-xs"><%= @submissions.count %></span>
+  </div>
+  <% if @submissions.empty? %>
+    <p class="px-5 py-8 text-center text-gray-400 text-sm">No submissions yet.</p>
+  <% else %>
+    <div class="divide-y divide-gray-100">
+      <% @submissions.each do |sub| %>
+        <% status_classes = { "pending" => "pill-yellow", "approved" => "pill-green", "rejected" => "bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5 rounded-full" } %>
+        <div class="px-5 py-3 flex items-center gap-3">
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold text-black text-sm truncate"><%= sub.effective_challenge&.title || "—" %></p>
+            <p class="text-xs text-gray-400">
+              <%= link_to sub.user.display_name, user_path(sub.user), class: "hover:underline" %> ·
+              <%= link_to sub.team.name, team_path(sub.team), class: "hover:underline" %> ·
+              <%= time_ago_in_words(sub.created_at) %> ago
+            </p>
+          </div>
+          <span class="<%= status_classes[sub.status] %> flex-shrink-0"><%= sub.status.capitalize %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

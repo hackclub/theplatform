@@ -105,12 +105,12 @@
         <% @users.each do |user| %>
           <tr id="user-<%= user.id %>" class="hover:bg-gray-50 transition-colors">
             <td class="px-6 py-4">
-              <div class="flex items-center gap-3">
+              <%= link_to user_path(user), class: "flex items-center gap-3 hover:opacity-75 transition-opacity" do %>
                 <div class="w-10 h-10 rounded-full bg-[#fbbf24] flex items-center justify-center text-black font-bold text-sm">
                   <%= user.name&.first&.upcase || '?' %>
                 </div>
-                <span class="font-semibold text-black"><%= user.name %></span>
-              </div>
+                <span class="font-semibold text-black underline"><%= user.name.presence || user.email %></span>
+              <% end %>
             </td>
             <td class="px-6 py-4 text-gray-600 font-mono text-sm"><%= user.email %></td>
             <td class="px-6 py-4">
@@ -154,6 +154,15 @@
         </svg>
         Export to CSV
       </button>
+      <%= form_with url: import_admin_users_path, method: :post, multipart: true, class: "w-full" do |f| %>
+        <label class="btn-dark w-full rounded-xl cursor-pointer flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 11l3 3m0 0l3-3m-3 3V8"/>
+          </svg>
+          Import Users from CSV
+          <%= f.file_field :csv_file, accept: ".csv", class: "hidden", onchange: "this.form.submit()" %>
+        </label>
+      <% end %>
     </div>
   </div>
 
@@ -163,7 +172,7 @@
       <% Team.includes(:house, :users).sort_by { |t| -t.users.count }.first(10).each do |team| %>
         <% next if team.users.empty? %>
         <div class="flex items-center justify-between">
-          <span class="font-medium"><%= team.house.name %> <%= number_to_words(team.number) %></span>
+          <%= link_to team_path(team), class: "font-medium hover:underline" do %><%= team.house.name %> <%= number_to_words(team.number) %><% end %>
           <span class="badge-team"><%= team.users.count %> members</span>
         </div>
       <% end %>

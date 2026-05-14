@@ -1,0 +1,113 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-black text-black"><%= @user.display_name %></h1>
+  <%= link_to "←", :back, class: "btn-game-ghost text-sm px-3 py-2" %>
+</div>
+
+<!-- Profile card -->
+<div class="neo-card-flush mb-5">
+  <div class="px-5 py-5 flex items-center gap-4">
+    <div class="w-16 h-16 rounded-2xl bg-[#fbbf24] border-[3px] border-black flex items-center justify-center text-black font-black text-2xl flex-shrink-0">
+      <% if @user.avatar_url.present? %>
+        <%= image_tag @user.avatar_url, alt: "", class: "w-full h-full object-cover rounded-2xl" %>
+      <% else %>
+        <%= @user.display_initial %>
+      <% end %>
+    </div>
+    <div class="flex-1 min-w-0">
+      <p class="font-black text-black text-lg truncate"><%= @user.display_name %></p>
+      <% if current_user.admin? %>
+        <p class="text-sm text-gray-500 font-medium truncate"><%= @user.name %></p>
+        <p class="text-sm text-gray-400 font-mono truncate"><%= @user.email %></p>
+      <% end %>
+    </div>
+    <div class="flex flex-col items-end gap-2 flex-shrink-0">
+      <% if @user.role == "admin" %>
+        <span class="badge-role badge-role-admin">Admin</span>
+      <% end %>
+      <% if @user.slack_id.present? %>
+        <%= link_to "https://hackclub.enterprise.slack.com/team/#{@user.slack_id}",
+              target: "_blank", rel: "noopener",
+              class: "flex items-center gap-1.5 text-xs font-bold text-[#4a154b] bg-[#f4ede4] border-2 border-[#4a154b] rounded-lg px-3 py-1.5 hover:bg-black hover:text-white transition-colors" do %>
+          <svg class="w-3 h-3 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/>
+          </svg>
+          Message
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="border-t-2 border-gray-100 grid grid-cols-2 divide-x-2 divide-gray-100">
+    <div class="px-5 py-4">
+      <p class="text-xs font-bold uppercase tracking-wide text-gray-400 mb-1">House</p>
+      <% if @user.house %>
+        <%= link_to house_path(@user.house), class: "font-black text-black hover:underline" do %>
+          <%= @user.house.name %>
+        <% end %>
+      <% else %>
+        <span class="text-gray-400 font-medium">—</span>
+      <% end %>
+    </div>
+    <div class="px-5 py-4">
+      <p class="text-xs font-bold uppercase tracking-wide text-gray-400 mb-1">Team</p>
+      <% if @user.team %>
+        <%= link_to team_path(@user.team), class: "font-black text-black hover:underline" do %>
+          #<%= @user.team.number %>
+        <% end %>
+      <% else %>
+        <span class="text-gray-400 font-medium">—</span>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Teammates -->
+<% if @teammates.any? %>
+  <div class="neo-card-flush mb-5">
+    <div class="px-5 py-3 border-b-2 border-black bg-black">
+      <p class="text-xs font-bold uppercase tracking-widest text-white/70">Teammates · <%= @teammates.count %></p>
+    </div>
+    <div class="divide-y divide-gray-100">
+      <% @teammates.each do |mate| %>
+        <%= link_to user_path(mate), class: "flex items-center gap-3 px-5 py-3 hover:bg-gray-50 transition-colors" do %>
+          <div class="w-8 h-8 rounded-full bg-[#fbbf24] border-[2px] border-black flex items-center justify-center text-black font-bold text-xs flex-shrink-0">
+            <%= mate.display_initial %>
+          </div>
+          <div class="flex-1 min-w-0">
+            <span class="font-semibold text-black truncate block"><%= mate.display_name %></span>
+            <% if current_user.admin? %>
+              <span class="text-xs text-gray-400 font-mono truncate block"><%= mate.email %></span>
+            <% end %>
+          </div>
+          <% if mate.role == "admin" %>
+            <span class="badge-role badge-role-admin text-xs flex-shrink-0">Admin</span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<!-- Submissions -->
+<div class="neo-card-flush">
+  <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
+    <p class="text-xs font-bold uppercase tracking-widest text-white/70">Submissions</p>
+    <span class="text-white/50 text-xs"><%= @submissions.count %></span>
+  </div>
+  <% if @submissions.empty? %>
+    <p class="px-5 py-8 text-center text-gray-400 text-sm">No submissions yet.</p>
+  <% else %>
+    <div class="divide-y divide-gray-100">
+      <% @submissions.each do |sub| %>
+        <% status_classes = { "pending" => "pill-yellow", "approved" => "pill-green", "rejected" => "bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5 rounded-full" } %>
+        <div class="px-5 py-3 flex items-center gap-3">
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold text-black text-sm truncate"><%= sub.effective_challenge&.title || "—" %></p>
+            <p class="text-xs text-gray-400"><%= sub.team.name %> · <%= time_ago_in_words(sub.created_at) %> ago</p>
+          </div>
+          <span class="<%= status_classes[sub.status] %> flex-shrink-0"><%= sub.status.capitalize %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

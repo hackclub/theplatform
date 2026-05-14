@@ -1,0 +1,128 @@
+<div class="flex items-center justify-between mb-6">
+  <div class="min-w-0">
+    <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-0.5">
+      <%= link_to @team.house.name, house_path(@team.house), class: "hover:underline" %>
+    </p>
+    <h1 class="text-2xl font-black text-black">Team #<%= @team.number %></h1>
+  </div>
+  <%= link_to "←", :back, class: "btn-game-ghost text-sm px-3 py-2 flex-shrink-0" %>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-2 gap-3 mb-5">
+  <div class="neo-card text-center">
+    <div class="text-3xl font-black text-black"><%= @team.users.count %></div>
+    <div class="text-xs text-gray-500 font-medium mt-0.5">Members</div>
+  </div>
+  <div class="neo-card-dark text-center">
+    <div class="text-3xl font-black text-[#fbbf24]"><%= @team.points %></div>
+    <div class="text-xs text-white font-medium mt-0.5">Points</div>
+  </div>
+</div>
+
+<!-- Members -->
+<div class="neo-card-flush mb-5">
+  <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
+    <p class="text-xs font-bold uppercase tracking-widest text-white/70">Members</p>
+    <span class="text-white/50 text-xs"><%= @team.users.count %></span>
+  </div>
+  <% if @team.users.empty? %>
+    <p class="px-5 py-8 text-center text-gray-400 text-sm">No members yet.</p>
+  <% else %>
+    <div class="divide-y divide-gray-100">
+      <% @team.users.each do |member| %>
+        <%= link_to user_path(member), class: "flex items-center gap-3 px-5 py-3 hover:bg-gray-50 transition-colors" do %>
+          <div class="w-8 h-8 rounded-full bg-[#fbbf24] border-[2px] border-black flex items-center justify-center text-black font-bold text-xs flex-shrink-0">
+            <%= member.display_initial %>
+          </div>
+          <div class="flex-1 min-w-0">
+            <span class="font-semibold text-black truncate block"><%= member.display_name %></span>
+            <% if current_user.admin? %>
+              <span class="text-xs text-gray-400 font-mono truncate block"><%= member.email %></span>
+            <% end %>
+          </div>
+          <% if member.role == "admin" %>
+            <span class="badge-role badge-role-admin text-xs flex-shrink-0">Admin</span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<!-- Submissions -->
+<div class="neo-card-flush mb-5">
+  <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
+    <p class="text-xs font-bold uppercase tracking-widest text-white/70">Submissions</p>
+    <span class="text-white/50 text-xs"><%= @submissions.count %></span>
+  </div>
+  <% if @submissions.empty? %>
+    <p class="px-5 py-8 text-center text-gray-400 text-sm">No submissions yet.</p>
+  <% else %>
+    <div class="divide-y divide-gray-100">
+      <% @submissions.each do |sub| %>
+        <% status_classes = { "pending" => "pill-yellow", "approved" => "pill-green", "rejected" => "bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5 rounded-full" } %>
+        <div class="px-5 py-3 flex items-center gap-3">
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold text-black text-sm truncate"><%= sub.effective_challenge&.title || "—" %></p>
+            <p class="text-xs text-gray-400">
+              <%= link_to sub.user.display_name, user_path(sub.user), class: "hover:underline" %> ·
+              <%= time_ago_in_words(sub.created_at) %> ago
+            </p>
+          </div>
+          <span class="<%= status_classes[sub.status] %> flex-shrink-0"><%= sub.status.capitalize %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<% if current_user.admin? && @pings.any? %>
+  <div class="neo-card-flush">
+    <div class="px-5 py-3 border-b-2 border-black bg-black">
+      <p class="text-xs font-bold uppercase tracking-widest text-white/70">AirTag History · <%= @pings.count %> pings</p>
+    </div>
+    <div id="airtag-map" class="w-full" style="height: 400px;"></div>
+  </div>
+
+  <script>
+    (function() {
+      var pings = <%= raw @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601 } }.to_json %>;
+
+      function initAirtagMap() {
+        var bounds = new google.maps.LatLngBounds();
+        pings.forEach(function(p) { bounds.extend({ lat: p.lat, lng: p.lng }); });
+
+        var map = new google.maps.Map(document.getElementById('airtag-map'), {
+          center: bounds.getCenter(),
+          zoom: 14
+        });
+        map.fitBounds(bounds);
+
+        var path = pings.map(function(p) { return { lat: p.lat, lng: p.lng }; });
+        new google.maps.Polyline({
+          path: path,
+          map: map,
+          strokeColor: '#111827',
+          strokeOpacity: 0.9,
+          strokeWeight: 2
+        });
+
+        var infoWindow = new google.maps.InfoWindow();
+        pings.forEach(function(p) {
+          var marker = new google.maps.Marker({
+            position: { lat: p.lat, lng: p.lng },
+            map: map
+          });
+          marker.addListener('click', function() {
+            infoWindow.setContent('<div style="font-size:13px">' + new Date(p.time).toLocaleString() + '</div>');
+            infoWindow.open(map, marker);
+          });
+        });
+      }
+
+      window.initAirtagMap = initAirtagMap;
+    })();
+  </script>
+  <script src="//maps.google.com/maps/api/js?key=AIzaSyBTabBLCPScXsPs7PaKFbgQFBIWxNa0iWQ&callback=initAirtagMap" async defer></script>
+<% end %>
