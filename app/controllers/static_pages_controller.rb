@@ -22,10 +22,13 @@ class StaticPagesController < ApplicationController
 
     @markers = Team.all.map do |team|
       ping = team.last_location_ping
+      house_color = team.house.color.slice(1..)
       {
         lat: ping.latitude,
         lng: ping.longitude,
-        label: "#{team.name} (#{helpers.distance_of_time_in_words(ping.created_at, Time.now)} ago)"
+        label: "#{team.name} (#{helpers.distance_of_time_in_words(ping.created_at, Time.now)} ago)",
+        avatarUrl: team.avatar_url,
+        backgroundUrl: "https://placehold.co/500/#{house_color}/#{house_color}"
       }
     end
 

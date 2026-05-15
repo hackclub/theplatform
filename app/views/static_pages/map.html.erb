@@ -300,7 +300,15 @@
     }).addTo(gMap);
 
     markers.forEach(function(m) {
-      var marker = L.marker([m.lat, m.lng]).addTo(gMap);
+      var icon = L.icon({
+        iconUrl: m.avatarUrl,
+        shadowUrl: m.backgroundUrl,
+        iconSize: [30, 30],
+        shadowSize: [35, 35],
+        className: "rounded-full",
+        shadowAnchor: [18, 18]
+      });
+      var marker = L.marker([m.lat, m.lng], { icon }).addTo(gMap);
       if (m.label) marker.bindPopup('<div style="font-size:13px">' + m.label + '</div>');
     });
 

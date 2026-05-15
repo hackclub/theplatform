@@ -26,6 +26,8 @@ class Team < ApplicationRecord
   has_many :location_pings, dependent: :destroy
   has_many :claimed_zones, class_name: "Zone"
 
+  has_one_attached :avatar
+
   validates :number, presence: true, uniqueness: { scope: :house_id }
   validates :airtag_slug, uniqueness: { allow_blank: true }
 
@@ -53,5 +55,10 @@ class Team < ApplicationRecord
     return unless ping
 
     Zone.from_location_ping(ping)
+  end
+
+  def avatar_url
+    house_color = house.color.slice(1..)
+    avatar.present? ? Rails.application.routes.url_helpers.rails_blob_path(avatar, only_path: true) : "https://placehold.co/500/#{house_color}/white?text=#{team.number}"
   end
 end

@@ -1,10 +1,14 @@
-<div class="flex items-center justify-between mb-6">
-  <div class="min-w-0">
-    <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-0.5">
-      <%= link_to @team.house.name, house_path(@team.house), class: "hover:underline" %>
-    </p>
-    <h1 class="text-2xl font-black text-black">Team #<%= @team.number %></h1>
+<div class="flex items-center justify-between w-full mb-6">
+  <div class="flex items-center gap-3">
+    <%= image_tag @team.avatar_url, alt: "#{@team.name} Avatar", class: "h-12 w-12 rounded-full" %>
+    <div class="min-w-0">
+      <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-0.5">
+        <%= link_to @team.house.name, house_path(@team.house), class: "hover:underline" %>
+      </p>
+      <h1 class="text-2xl font-black text-black">Team #<%= @team.number %></h1>
+    </div>
   </div>
+
   <%= link_to "←", :back, class: "btn-game-ghost text-sm px-3 py-2 flex-shrink-0" %>
 </div>
 

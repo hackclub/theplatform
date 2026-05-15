@@ -48,23 +48,32 @@
           <% house.teams.order(:number).each do |team| %>
             <% pending = team.pending_zones %>
             <% claimed = team.claimed_zones %>
-            <div id="team-<%= team.id %>" class="neo-card-flush flex flex-col">
+            <div id="team-<%= team.id %>" class="neo-card-flush flex flex-col gap-2">
               <!-- Team header -->
-              <div class="bg-black text-white px-5 py-4 flex items-center justify-between">
-                <div>
-                  <span class="font-bold text-lg">Team <%= team.number %></span>
-                  <% if team.airtag_slug.present? %>
-                    <span class="ml-2 font-mono text-xs text-white/60"><%= team.airtag_slug %></span>
-                  <% end %>
+              <div class="bg-black text-white px-5 py-4 flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <%= image_tag team.avatar_url, alt: "#{team.name} Avatar", class: "h-10 w-10 rounded-full" %>
+                    <div class="flex flex-col">
+                      <span class="font-bold text-lg">Team <%= team.number %></span>
+                      <% if team.airtag_slug.present? %>
+                        <span class="font-mono text-xs text-white/60"><%= team.airtag_slug %></span>
+                      <% end %>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <span class="badge-role bg-gray-600 text-white"><%= team.points %> pts</span>
+                    <% if pending.any? %>
+                      <span class="badge-role bg-[#fbbf24] text-black"><%= pending.count %> pending</span>
+                    <% end %>
+                    <% if claimed.any? %>
+                      <span class="badge-role bg-white text-black"><%= claimed.count %> claimed</span>
+                    <% end %>
+                  </div>
                 </div>
+
                 <div class="flex items-center gap-2">
-                  <span class="badge-role bg-gray-600 text-white"><%= team.points %> pts</span>
-                  <% if pending.any? %>
-                    <span class="badge-role bg-[#fbbf24] text-black"><%= pending.count %> pending</span>
-                  <% end %>
-                  <% if claimed.any? %>
-                    <span class="badge-role bg-white text-black"><%= claimed.count %> claimed</span>
-                  <% end %>
                   <%= link_to "Profile", team_path(team), class: "px-2 py-0.5 border border-white text-white text-xs font-bold rounded hover:bg-white hover:text-black transition-colors" %>
                   <%= link_to "History", admin_team_path(team), class: "px-2 py-0.5 border border-white text-white text-xs font-bold rounded hover:bg-white hover:text-black transition-colors" %>
                   <%= link_to "Edit", edit_admin_team_path(team), class: "px-2 py-0.5 border border-white text-white text-xs font-bold rounded hover:bg-white hover:text-black transition-colors" %>
