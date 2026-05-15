@@ -43,9 +43,13 @@ class Team < ApplicationRecord
                .distinct.includes(:challenge)
   end
 
-  def current_zone
+  def last_location_ping
     return unless airtag_slug.present?
-    ping = location_pings.order(:pinged_at).last
+    location_pings.order(:pinged_at).last
+  end
+
+  def current_zone
+    ping = last_location_ping
     return unless ping
 
     Zone.from_location_ping(ping)

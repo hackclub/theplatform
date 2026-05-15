@@ -20,12 +20,12 @@ class StaticPagesController < ApplicationController
   def map
     @challenges = Challenge.includes(:zones).order(:title)
 
-    locations = MapDataService.new.fetch_locations
-    @markers = locations.map do |loc|
+    @markers = Team.all.map do |team|
+      ping = team.last_location_ping
       {
-        lat: loc[:latitude] || loc[:lat],
-        lng: loc[:longitude] || loc[:lng],
-        label: [ loc[:label], loc[:timestamp] ].compact.join(" ")
+        lat: ping.latitude,
+        lng: ping.longitude,
+        label: "#{team.name} (#{helpers.distance_of_time_in_words(ping.created_at, Time.now)} ago)"
       }
     end
 
