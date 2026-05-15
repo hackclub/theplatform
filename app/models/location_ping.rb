@@ -5,15 +5,18 @@
 #  id         :bigint           not null, primary key
 #  latitude   :decimal(10, 7)   not null
 #  longitude  :decimal(10, 7)   not null
+#  method     :string           default("airtag"), not null
 #  pinged_at  :datetime         not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  team_id    :integer          not null
+#  user_id    :bigint
 #
 # Indexes
 #
 #  index_location_pings_on_team_id                (team_id)
 #  index_location_pings_on_team_id_and_pinged_at  (team_id,pinged_at) UNIQUE
+#  index_location_pings_on_user_id                (user_id)
 #
 # Foreign Keys
 #
@@ -21,7 +24,10 @@
 #
 class LocationPing < ApplicationRecord
   belongs_to :team
+  belongs_to :user, optional: true
   validates :latitude, :longitude, :pinged_at, presence: true
+
+  enum :method, { airtag: "airtag", browser: "browser" }
 
   after_create_commit do
     last_ping = team.location_pings.order(:pinged_at).last(2).first

@@ -22,6 +22,8 @@ class StaticPagesController < ApplicationController
 
     @markers = Team.all.map do |team|
       ping = team.last_location_ping
+      next if ping.nil?
+
       house_color = team.house.color.slice(1..)
       {
         lat: ping.latitude,

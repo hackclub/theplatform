@@ -12,9 +12,10 @@ Rails.application.routes.draw do
   get "/map", to: "static_pages#map"
   get "/schedule", to: "schedule#index", as: :schedule
   resources :submissions, only: [ :create ]
-  resources :users,  only: [:show]
-  resources :houses, only: [:show]
-  resources :teams,  only: [:show]
+  resources :users,  only: [ :show ]
+  resources :houses, only: [ :show ]
+  resources :teams,  only: [ :show ]
+  resource :location_pings, only: [ :create ]
 
   namespace :admin do
     root to: "users#index"

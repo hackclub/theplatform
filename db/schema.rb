@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_13_154414) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_15_233311) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -80,11 +80,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_13_154414) do
     t.datetime "created_at", null: false
     t.decimal "latitude", precision: 10, scale: 7, null: false
     t.decimal "longitude", precision: 10, scale: 7, null: false
+    t.string "method", default: "airtag", null: false
     t.datetime "pinged_at", null: false
     t.integer "team_id", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id"
     t.index ["team_id", "pinged_at"], name: "index_location_pings_on_team_id_and_pinged_at", unique: true
     t.index ["team_id"], name: "index_location_pings_on_team_id"
+    t.index ["user_id"], name: "index_location_pings_on_user_id"
   end
 
   create_table "notifications", force: :cascade do |t|
