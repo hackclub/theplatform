@@ -22,7 +22,7 @@ class Admin::ZonesController < Admin::BaseController
 
   def edit
     @challenges = Challenge.order(:title)
-    @teams = Team.includes(:house).order(:name)
+    @teams = Team.includes(:house).order(:number)
   end
 
   def map_editor

@@ -54,7 +54,7 @@
               [["— No team —", ""]] + @teams.map { |t|
                 [t.name, t.id]
               },
-              @zone.claimed_team_id
+              @zone.team_id
             ),
             {},
             class: "filter-input" %>
