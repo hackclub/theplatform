@@ -120,7 +120,7 @@
 
     var polyIndex = {};
     var selectedId = null;
-    var gMap;
+    var map;
     var defaultCenter = [40.7549, -73.9840];
     var defaultZoom = 13;
 
@@ -135,10 +135,10 @@
     }
 
     function adjustMapForSheet(animate) {
-      if (!gMap) return;
+      if (!map) return;
       if (!isMobileLayout()) {
         if (appliedSheetOffset !== 0) {
-          gMap.panBy([0, -appliedSheetOffset], { animate: false });
+          map.panBy([0, -appliedSheetOffset], { animate: false });
           appliedSheetOffset = 0;
         }
         return;
@@ -151,21 +151,21 @@
       var targetOffset = Math.max(0, (coveredHeight - COLLAPSED_PEEK_PX) / 2);
       var delta = targetOffset - appliedSheetOffset;
       if (Math.abs(delta) > 1) {
-        gMap.panBy([0, delta], { animate: animate !== false, duration: 0.3 });
+        map.panBy([0, delta], { animate: animate !== false, duration: 0.3 });
         appliedSheetOffset = targetOffset;
       }
     }
 
     // Pan to a latlng such that it lands at the visible center (above the sheet).
     function panToVisible(latlng) {
-      if (!gMap) return;
+      if (!map) return;
       if (!appliedSheetOffset) {
-        gMap.panTo(latlng);
+        map.panTo(latlng);
         return;
       }
-      var pt = gMap.project(latlng, gMap.getZoom());
-      var newCenter = gMap.unproject(pt.add([0, appliedSheetOffset]), gMap.getZoom());
-      gMap.panTo(newCenter);
+      var pt = map.project(latlng, map.getZoom());
+      var newCenter = map.unproject(pt.add([0, appliedSheetOffset]), map.getZoom());
+      map.panTo(newCenter);
     }
 
     function setSheetState(state) {
@@ -237,7 +237,7 @@
         selectedId = id;
 
         // Pan map (accounting for the sheet covering the bottom on mobile)
-        if (gMap && zone.coordinates && zone.coordinates.length > 0) {
+        if (map && zone.coordinates && zone.coordinates.length > 0) {
           var lat = zone.coordinates.reduce(function(s, c) { return s + c.lat; }, 0) / zone.coordinates.length;
           var lng = zone.coordinates.reduce(function(s, c) { return s + c.lng; }, 0) / zone.coordinates.length;
           panToVisible([lat, lng]);
@@ -273,31 +273,31 @@
     };
 
     window.recenterMap = function() {
-      if (!gMap) return;
+      if (!map) return;
       // Account for sheet offset so the city center lands at the visible center
       var target = defaultCenter;
       if (appliedSheetOffset) {
-        var pt = gMap.project(target, defaultZoom);
-        target = gMap.unproject(pt.add([0, appliedSheetOffset]), defaultZoom);
+        var pt = map.project(target, defaultZoom);
+        target = map.unproject(pt.add([0, appliedSheetOffset]), defaultZoom);
       }
-      gMap.flyTo(target, defaultZoom, { duration: 0.6 });
+      map.flyTo(target, defaultZoom, { duration: 0.6 });
     };
     window.zoomBy = function(delta) {
-      if (gMap) gMap.setZoom(gMap.getZoom() + delta);
+      if (map) map.setZoom(map.getZoom() + delta);
     };
 
     // ── Init Leaflet ──
     // No built-in zoom control — users pinch/scroll; we provide our own FAB.
-    gMap = L.map('map', { zoomControl: false, attributionControl: false })
+    map = L.map('map', { zoomControl: false, attributionControl: false })
             .setView(defaultCenter, defaultZoom);
 
     L.control.attribution({ position: 'bottomright', prefix: false })
       .addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>')
-      .addTo(gMap);
+      .addTo(map);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19
-    }).addTo(gMap);
+    }).addTo(map);
 
     markers.forEach(function(m) {
       var icon = L.icon({
@@ -308,7 +308,7 @@
         className: "rounded-full",
         shadowAnchor: [18, 18]
       });
-      var marker = L.marker([m.lat, m.lng], { icon }).addTo(gMap);
+      var marker = L.marker([m.lat, m.lng], { icon }).addTo(map);
       if (m.label) marker.bindPopup('<div style="font-size:13px">' + m.label + '</div>');
     });
 
@@ -322,7 +322,7 @@
       var poly = L.polygon(latlngs, {
         color: color, opacity: 0.9, weight: 2,
         fillColor: color, fillOpacity: 0.15
-      }).addTo(gMap);
+      }).addTo(map);
 
       polyIndex[String(zone.id)] = poly;
       poly.on('click', function(e) {
@@ -331,12 +331,12 @@
       });
     });
 
-    gMap.on('click', function() { deselectZone(); });
+    map.on('click', function() { deselectZone(); });
 
     // Ensure Leaflet sizes correctly after layout settles
-    setTimeout(function() { gMap.invalidateSize(); }, 50);
+    setTimeout(function() { map.invalidateSize(); }, 50);
     window.addEventListener('resize', function() {
-      gMap.invalidateSize();
+      map.invalidateSize();
       adjustMapForSheet(false);
     });
   })();

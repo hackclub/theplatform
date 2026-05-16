@@ -182,7 +182,7 @@
   var COLORS = ['#111827','#dc2626','#2563eb','#16a34a','#9333ea','#ea580c','#0891b2','#be185d'];
 
   // ── STATE ─────────────────────────────────────────────────────────────────
-  var gMap;
+  var map;
   var polyIndex   = {};  // { id(str): L.Polygon }
   var zoneStore   = {};  // { id(str): {id, name, coordinates, external_id, color} }
   var selectedId  = null;
@@ -200,11 +200,11 @@
   var snapMarkers    = [];
 
   // ── INIT ──────────────────────────────────────────────────────────────────
-  gMap = L.map('map', { center: [40.7549, -73.9840], zoom: 13 });
+  map = L.map('map', { center: [40.7549, -73.9840], zoom: 13 });
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19
-  }).addTo(gMap);
+  }).addTo(map);
 
   // Tooltip style
   var ts = document.createElement('style');
@@ -225,7 +225,7 @@
 
   // ── GEOMETRY HELPERS ──────────────────────────────────────────────────────
   function toPx(p) {
-    return gMap.latLngToContainerPoint(L.latLng(p.lat, p.lng));
+    return map.latLngToContainerPoint(L.latLng(p.lat, p.lng));
   }
 
   function segIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
@@ -254,7 +254,7 @@
         var hit = segIntersect(a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y);
         if (hit && hit.t < bestT) {
           bestT = hit.t;
-          var ll = gMap.containerPointToLatLng(L.point(hit.px, hit.py));
+          var ll = map.containerPointToLatLng(L.point(hit.px, hit.py));
           best = { lat: parseFloat(ll.lat.toFixed(6)), lng: parseFloat(ll.lng.toFixed(6)) };
         }
       }
@@ -268,7 +268,7 @@
         var hit2 = segIntersect(a.x, a.y, b.x, b.y, c2.x, c2.y, d2.x, d2.y);
         if (hit2 && hit2.t < bestT) {
           bestT = hit2.t;
-          var ll2 = gMap.containerPointToLatLng(L.point(hit2.px, hit2.py));
+          var ll2 = map.containerPointToLatLng(L.point(hit2.px, hit2.py));
           best = { lat: parseFloat(ll2.lat.toFixed(6)), lng: parseFloat(ll2.lng.toFixed(6)) };
         }
       }
@@ -296,10 +296,10 @@
   function findSnap(latlng, radius) {
     radius = radius || SNAP_PX;
     var pts = allSnapPts();
-    var clickPx = gMap.latLngToContainerPoint(latlng);
+    var clickPx = map.latLngToContainerPoint(latlng);
     var best = null, bestDist = Infinity;
     for (var i = 0; i < pts.length; i++) {
-      var ptPx = gMap.latLngToContainerPoint(L.latLng(pts[i].lat, pts[i].lng));
+      var ptPx = map.latLngToContainerPoint(L.latLng(pts[i].lat, pts[i].lng));
       var dx = clickPx.x - ptPx.x, dy = clickPx.y - ptPx.y;
       var d = Math.sqrt(dx*dx + dy*dy);
       if (d < radius && d < bestDist) { bestDist = d; best = pts[i]; }
@@ -316,13 +316,13 @@
   }
 
   function renderSnapMarkers() {
-    snapMarkers.forEach(function(m) { gMap.removeLayer(m); });
+    snapMarkers.forEach(function(m) { map.removeLayer(m); });
     snapMarkers = [];
     if (!drawingActive) return;
     allSnapPts().forEach(function(pt) {
       var m = L.marker([pt.lat, pt.lng], {
         icon: mkSnapIcon('#22c55e', '#22c55e'), zIndexOffset: 600
-      }).addTo(gMap);
+      }).addTo(map);
       (function(cap) {
         m.on('click', function(e) { L.DomEvent.stopPropagation(e); handleMapClick(L.latLng(cap.lat, cap.lng)); });
       })(pt);
@@ -352,7 +352,7 @@
       fillColor: color,
       fillOpacity: 0.15,
       weight: 2
-    }).addTo(gMap);
+    }).addTo(map);
 
     poly.bindTooltip(zoneData.name || 'Unnamed', { sticky: false, className: 'zt' });
 
@@ -380,7 +380,7 @@
       if (coords && coords.length > 0) {
         var lat = coords.reduce(function(s, c) { return s + c.lat; }, 0) / coords.length;
         var lng = coords.reduce(function(s, c) { return s + c.lng; }, 0) / coords.length;
-        gMap.panTo([lat, lng]);
+        map.panTo([lat, lng]);
       }
     }
     document.getElementById('zone-external-id-input').value = zoneStore[id].external_id || '';
@@ -410,7 +410,7 @@
     drawingActive  = true;
     drawingPath    = [];
     drawingMarkers = [];
-    gMap.getContainer().style.cursor = 'crosshair';
+    map.getContainer().style.cursor = 'crosshair';
     setStatus('Click to place vertices. Click near the first vertex to close. Esc to cancel.');
     document.getElementById('btn-draw').classList.add('hidden');
     document.getElementById('btn-cancel-draw').classList.remove('hidden');
@@ -420,13 +420,13 @@
   function cancelDrawing() {
     drawingActive = false;
     drawingPath   = [];
-    drawingMarkers.forEach(function(m) { gMap.removeLayer(m); });
+    drawingMarkers.forEach(function(m) { map.removeLayer(m); });
     drawingMarkers = [];
-    if (drawingLine)  { gMap.removeLayer(drawingLine);  drawingLine  = null; }
-    if (previewLine)  { gMap.removeLayer(previewLine);  previewLine  = null; }
-    snapMarkers.forEach(function(m) { gMap.removeLayer(m); });
+    if (drawingLine)  { map.removeLayer(drawingLine);  drawingLine  = null; }
+    if (previewLine)  { map.removeLayer(previewLine);  previewLine  = null; }
+    snapMarkers.forEach(function(m) { map.removeLayer(m); });
     snapMarkers = [];
-    gMap.getContainer().style.cursor = '';
+    map.getContainer().style.cursor = '';
     document.getElementById('btn-draw').classList.remove('hidden');
     document.getElementById('btn-undo').classList.add('hidden');
     document.getElementById('btn-cancel-draw').classList.add('hidden');
@@ -437,7 +437,7 @@
     if (!drawingActive || drawingPath.length === 0) return;
     drawingPath.pop();
     var m = drawingMarkers.pop();
-    if (m) gMap.removeLayer(m);
+    if (m) map.removeLayer(m);
     redrawDrawingLine();
     renderSnapMarkers();
     if (drawingPath.length === 0) {
@@ -447,12 +447,12 @@
   }
 
   function redrawDrawingLine() {
-    if (drawingLine) { gMap.removeLayer(drawingLine); drawingLine = null; }
+    if (drawingLine) { map.removeLayer(drawingLine); drawingLine = null; }
     if (drawingPath.length < 2) return;
     var color = COLORS[Object.keys(zoneStore).length % COLORS.length];
     drawingLine = L.polyline(drawingPath.map(function(p) { return [p.lat, p.lng]; }), {
       color: color, weight: 2, dashArray: '6 4', opacity: 0.9
-    }).addTo(gMap);
+    }).addTo(map);
   }
 
   function handleMapClick(latlng) {
@@ -464,8 +464,8 @@
     // Check close polygon
     if (drawingPath.length >= 2) {
       var first   = drawingPath[0];
-      var firstPx = gMap.latLngToContainerPoint(L.latLng(first.lat, first.lng));
-      var clickPx = gMap.latLngToContainerPoint(latlng);
+      var firstPx = map.latLngToContainerPoint(L.latLng(first.lat, first.lng));
+      var clickPx = map.latLngToContainerPoint(latlng);
       var dx = clickPx.x - firstPx.x, dy = clickPx.y - firstPx.y;
       if (Math.sqrt(dx*dx + dy*dy) < CLOSE_PX) {
         finalizePolygon();
@@ -484,7 +484,7 @@
     var markerColor = isSnapped ? '#22c55e' : '#ef4444';
     var m = L.marker([pt.lat, pt.lng], {
       icon: mkSnapIcon(markerColor, markerColor), zIndexOffset: 500
-    }).addTo(gMap);
+    }).addTo(map);
     drawingMarkers.push(m);
     drawingPath.push(pt);
 
@@ -512,7 +512,7 @@
     return inside;
   }
 
-  gMap.on('click', function(e) {
+  map.on('click', function(e) {
     if (drawingActive) { handleMapClick(e.latlng); return; }
 
     // Find all zones whose polygon contains the click point
@@ -529,8 +529,8 @@
     selectZone(hits[(currentIdx + 1) % hits.length]);
   });
 
-  gMap.on('mousemove', function(e) {
-    if (previewLine) { gMap.removeLayer(previewLine); previewLine = null; }
+  map.on('mousemove', function(e) {
+    if (previewLine) { map.removeLayer(previewLine); previewLine = null; }
     if (!drawingActive || drawingPath.length === 0) return;
     var snap   = findSnap(e.latlng);
     var target = snap ? { lat: snap.lat, lng: snap.lng } : { lat: e.latlng.lat, lng: e.latlng.lng };
@@ -540,11 +540,11 @@
     var color  = hit ? '#fbbf24' : COLORS[Object.keys(zoneStore).length % COLORS.length];
     previewLine = L.polyline([[last.lat, last.lng], [end.lat, end.lng]], {
       color: color, weight: 2, dashArray: '4 3', opacity: 0.6
-    }).addTo(gMap);
+    }).addTo(map);
   });
 
-  gMap.on('mouseout', function() {
-    if (previewLine) { gMap.removeLayer(previewLine); previewLine = null; }
+  map.on('mouseout', function() {
+    if (previewLine) { map.removeLayer(previewLine); previewLine = null; }
   });
 
   function finalizePolygon() {
@@ -631,7 +631,7 @@
 
     var isNew = parseInt(id, 10) < 0;
     if (isNew) {
-      gMap.removeLayer(polyIndex[id]);
+      map.removeLayer(polyIndex[id]);
       delete polyIndex[id];
       delete zoneStore[id];
       deselectZone();
@@ -645,7 +645,7 @@
     })
     .then(function(r) {
       if (r.ok || r.status === 204) {
-        gMap.removeLayer(polyIndex[id]);
+        map.removeLayer(polyIndex[id]);
         delete polyIndex[id];
         delete zoneStore[id];
         deselectZone();
