@@ -3017,10 +3017,6 @@ button, [role="button"], a.btn-game, .btn-game {
   height: 100%;
 }
 
-.max-h-1 {
-  max-height: 0.25rem;
-}
-
 .max-h-48 {
   max-height: 12rem;
 }
@@ -4306,6 +4302,11 @@ button, [role="button"], a.btn-game, .btn-game {
 .text-yellow-800 {
   --tw-text-opacity: 1;
   color: rgb(133 77 14 / var(--tw-text-opacity, 1));
+}
+
+.text-red-50 {
+  --tw-text-opacity: 1;
+  color: rgb(254 242 242 / var(--tw-text-opacity, 1));
 }
 
 .underline {

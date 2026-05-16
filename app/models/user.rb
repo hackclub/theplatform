@@ -39,6 +39,7 @@ class User < ApplicationRecord
   belongs_to :team, optional: true
   has_many :challenges, foreign_key: :user_id, dependent: :nullify
   has_many :submissions, dependent: :nullify
+  has_many :location_pings
 
   scope :admins, -> { where(role: "admin") }
 
@@ -93,5 +94,9 @@ class User < ApplicationRecord
   # on every request — only hits Slack when the cache is stale.
   def sync_slack_profile!(force: false)
     SlackProfileService.new(self).sync(force: force)
+  end
+
+  def far_from_team?
+    location_pings.last&.far_from_team?
   end
 end

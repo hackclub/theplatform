@@ -160,6 +160,10 @@
                 <div>
                   <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">Submitter</p>
                   <p class="font-medium text-black"><%= submission.user.name %></p>
+                  <% if submission.user.far_from_team? %>
+                    <p class="text-sm text-red-500 mb-1">⚠️ Far from team</p>
+                  <% end %>
+
                   <p class="text-xs text-gray-400"><%= submission.team.name %></p>
                 </div>
                 <div>
@@ -270,6 +274,10 @@
               </td>
               <td class="px-4 py-3">
                 <p class="text-sm font-medium text-black"><%= sub.user.name %></p>
+                <% if sub.user.far_from_team? %>
+                  <p class="text-sm text-red-500 mb-1">⚠️ Far from team</p>
+                <% end %>
+
                 <p class="text-xs text-gray-400"><%= sub.team.name %></p>
               </td>
               <td class="px-4 py-3 whitespace-nowrap">

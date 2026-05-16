@@ -18,6 +18,8 @@
 #  index_notifications_on_user_id     (user_id)
 #
 class Notification < ApplicationRecord
+  ALERTS_CHANNEL_ID = "C0B547FKYHE"
+
   belongs_to :user, required: true
   belongs_to :notifiable, polymorphic: true, required: true
 
@@ -41,15 +43,19 @@ class Notification < ApplicationRecord
     update!(read: true)
   end
 
+  def self.send_slack_message(channel, message)
+    client = Slack::Web::Client.new
+    client.chat_postMessage(channel:, text: message)
+  end
+
   private
 
   def notify_slack
     return if user.slack_id.nil?
 
-    client = Slack::Web::Client.new
-
     message_with_link = "#{message}\n#{"<#{link}|See more on the platform>" if link.present?}"
-    client.chat_postMessage(channel: user.slack_id, text: message_with_link)
+
+    Notification.send_slack_message(user.slack_id, message_with_link)
   end
 
   def unique_notification

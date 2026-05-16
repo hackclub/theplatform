@@ -3,6 +3,12 @@
   <%= link_to "←", :back, class: "btn-game-ghost text-sm px-3 py-2" %>
 </div>
 
+<% if current_user.admin? && @user.far_from_team? %>
+  <div class="neo-card-flush mb-5 p-5">
+    <p>⚠️ <%= @user.display_name %> is far from their team AirTag!</p>
+  </div>
+<% end %>
+
 <!-- Profile card -->
 <div class="neo-card-flush mb-5">
   <div class="px-5 py-5 flex items-center gap-4">
@@ -89,7 +95,7 @@
 <% end %>
 
 <!-- Submissions -->
-<div class="neo-card-flush">
+<div class="neo-card-flush mb-5">
   <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
     <p class="text-xs font-bold uppercase tracking-widest text-white/70">Submissions</p>
     <span class="text-white/50 text-xs"><%= @submissions.count %></span>
@@ -111,3 +117,43 @@
     </div>
   <% end %>
 </div>
+
+<% if current_user.admin? && @pings.any? %>
+  <div class="neo-card-flush">
+    <div class="px-5 py-3 border-b-2 border-black bg-black">
+      <p class="text-xs font-bold uppercase tracking-widest text-white/70">AirTag History · <%= @pings.count %> pings</p>
+    </div>
+    <div id="airtag-map" class="w-full" style="height: 400px;"></div>
+  </div>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function() {
+      var pings = <%= raw @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601 } }.to_json %>;
+
+      var map = L.map('airtag-map');
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }).addTo(map);
+
+      var latLngs = pings.map(function(p) { return [p.lat, p.lng]; });
+
+      L.polyline(latLngs, {
+        color: '#111827',
+        opacity: 0.9,
+        weight: 2
+      }).addTo(map);
+
+      pings.forEach(function(p) {
+        L.marker([p.lat, p.lng])
+          .addTo(map)
+          .bindPopup('<div style="font-size:13px">' + new Date(p.time).toLocaleString() + '</div>');
+      });
+      var bounds = L.latLngBounds(latLngs);
+      map.fitBounds(bounds, { padding: [20, 20] });
+    })();
+  </script>
+<% end %>

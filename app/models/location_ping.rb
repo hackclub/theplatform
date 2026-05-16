@@ -43,12 +43,20 @@ class LocationPing < ApplicationRecord
         end
       end
     elsif browser?
-      last_airtag_ping = team.location_pings.airtag.order(:pinged_at).last
-      distance_from_airtag = Math.sqrt(((latitude - last_airtag_ping.latitude) ** 2) + ((longitude - last_airtag_ping.longitude) ** 2))
-
-      if distance_from_airtag >= WARNING_BROWSER_AIRTAG_DISTANCE
-        # send notif
+      last_ping = user.location_pings.order(:pinged_at).last(2).first
+      if far_from_team? && !last_ping&.far_from_team?
+        message = ":siren-real: <#{Rails.application.routes.url_helpers.user_url(user)}|#{user.name}> (#{team.name}) is far from the team AirTag"
+        Notification.send_slack_message(Notification::ALERTS_CHANNEL_ID, message)
       end
     end
+  end
+
+  def far_from_team?
+    return false if airtag?
+
+    last_airtag_ping = team.location_pings.airtag.where("pinged_at <= '#{created_at.iso8601}'").order(:pinged_at).last
+    distance_from_airtag = Math.sqrt(((latitude - last_airtag_ping.latitude) ** 2) + ((longitude - last_airtag_ping.longitude) ** 2))
+
+    distance_from_airtag >= WARNING_BROWSER_AIRTAG_DISTANCE
   end
 end
