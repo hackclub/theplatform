@@ -23,6 +23,8 @@
 #  fk_rails_...  (team_id => teams.id)
 #
 class LocationPing < ApplicationRecord
+  WARNING_BROWSER_AIRTAG_DISTANCE = 0.01
+
   belongs_to :team
   belongs_to :user, optional: true
   validates :latitude, :longitude, :pinged_at, presence: true
@@ -30,13 +32,22 @@ class LocationPing < ApplicationRecord
   enum :method, { airtag: "airtag", browser: "browser" }
 
   after_create_commit do
-    last_ping = team.location_pings.order(:pinged_at).last(2).first
-    last_zone = Zone.from_location_ping(last_ping)
-    current_zone = Zone.from_location_ping(self)
+    if airtag?
+      last_ping = team.location_pings.airtag.order(:pinged_at).last(2).first
+      last_zone = Zone.from_location_ping(last_ping)
+      current_zone = Zone.from_location_ping(self)
 
-    if current_zone.present? && current_zone != last_zone
-      team.users.each do |user|
-        Notification.create!(user:, notifiable: self, message: "You've entered a new zone: #{current_zone.name}! This zone is *#{current_zone.status}*.", link: Rails.application.routes.url_helpers.map_url)
+      if current_zone.present? && current_zone != last_zone
+        team.users.each do |user|
+          Notification.create!(user:, notifiable: self, message: "You've entered a new zone: #{current_zone.name}! This zone is *#{current_zone.status}*.", link: Rails.application.routes.url_helpers.map_url)
+        end
+      end
+    elsif browser?
+      last_airtag_ping = team.location_pings.airtag.order(:pinged_at).last
+      distance_from_airtag = Math.sqrt(((latitude - last_airtag_ping.latitude) ** 2) + ((longitude - last_airtag_ping.longitude) ** 2))
+
+      if distance_from_airtag >= WARNING_BROWSER_AIRTAG_DISTANCE
+        # send notif
       end
     end
   end

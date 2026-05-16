@@ -45,9 +45,20 @@ class Team < ApplicationRecord
                .distinct.includes(:challenge)
   end
 
+  def average_location
+    last_airtag_ping = location_pings.airtag.order(:pinged_at).last
+    recent_browser_pings = location_pings.browser.where("pinged_at > #{5.minutes.ago.iso8601}")
+    pings = [ *last_airtag_ping, *recent_browser_pings ]
+
+    average_latitude = pings.reduce(0) { |acc, p| acc + p.latitude } / pings.size
+    average_longitude = pings.reduce(0) { |acc, p| acc + p.longitude } / pings.size
+
+    [ average_latitude, average_longitude ]
+  end
+
   def last_location_ping
     return unless airtag_slug.present?
-    location_pings.order(:pinged_at).last
+    location_pings.airtag.order(:pinged_at).last
   end
 
   def current_zone

@@ -2,7 +2,7 @@
 
 class MapDataService
   CACHE_KEY = "map_locations_data"
-  CACHE_EXPIRATION = 5.minutes
+  CACHE_EXPIRATION = 1.minute
   BASE_URL = ENV.fetch("MAP_API_URL", "https://api.example.com/locations")
 
   def initialize
