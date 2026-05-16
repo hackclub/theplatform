@@ -1,4 +1,4 @@
 # Development services
 web: ./bin/rails server
 # Uncomment the line below to enable automatic Tailwind CSS compilation in development
-# css: npm run build:css:watch
+css: npm run build:css:watch

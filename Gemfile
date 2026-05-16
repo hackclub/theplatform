@@ -78,3 +78,5 @@ gem "gmaps4rails", "~> 2.0"
 gem "aws-sdk-s3", "~> 1.185", require: false
 
 gem "slack-ruby-client"
+
+gem "exifr", "~> 1.5"
