@@ -4304,11 +4304,6 @@ button, [role="button"], a.btn-game, .btn-game {
   color: rgb(133 77 14 / var(--tw-text-opacity, 1));
 }
 
-.text-red-50 {
-  --tw-text-opacity: 1;
-  color: rgb(254 242 242 / var(--tw-text-opacity, 1));
-}
-
 .underline {
   text-decoration-line: underline;
 }

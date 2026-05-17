@@ -84,7 +84,7 @@
       <div class="hero-stat">
         <p class="hero-stat-label">Zone</p>
         <p class="hero-stat-value text-base md:text-lg">
-          <%= @zone_alert ? 'LIVE' : '—' %>
+          <%= @zone_alert ? @zone_alert.name : '—' %>
         </p>
       </div>
     </div>
