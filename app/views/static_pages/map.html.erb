@@ -19,8 +19,11 @@
             <p class="text-[10px] uppercase tracking-[0.2em] font-black text-black/70">You're inside</p>
             <p class="font-black text-black truncate leading-tight"><%= @zone_alert.name %></p>
           </div>
+
+          <% if @zone_alert.unclaimed? %>
           <%= link_to root_path, class: "btn-game-dark text-xs px-3 py-1.5 flex-shrink-0" do %>
             Claim
+          <% end %>
           <% end %>
         </div>
       </div>
