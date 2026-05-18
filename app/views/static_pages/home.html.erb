@@ -157,7 +157,7 @@
         <span class="alert-dot relative"></span>
         <div class="min-w-0 flex-1">
           <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24]">
-            <%= @zone_alert.unclaimed? ? "Zone Detected" : @zone_alert.pending? ? "Contested Zone" : "Claimed Zone" %>
+            <%= @zone_alert.unclaimed? ? "Zone Detected" : @zone_alert.pending? ? "Pending Zone" : "Claimed Zone" %>
           </p>
           <h2 class="text-white text-xl md:text-2xl font-black leading-tight truncate">
             <%= @zone_alert.name %>
@@ -235,7 +235,7 @@
                 <p class="text-sm text-red-700"><%= @zone_team_rejected_sub.rejection_reason %></p>
               </div>
             <% else %>
-              <p class="text-sm font-medium text-gray-700 mb-3">Still contested — challenge for this zone.</p>
+              <p class="text-sm font-medium text-gray-700 mb-3">Still pending — challenge for this zone.</p>
             <% end %>
             <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
                     class="btn-game-primary w-full text-base">

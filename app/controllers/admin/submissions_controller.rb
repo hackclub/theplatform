@@ -82,7 +82,7 @@ class Admin::SubmissionsController < Admin::BaseController
       if @submission.zone_id?
         zone      = @submission.zone
         remaining = Submission.pending.where(zone_id: zone.id).where.not(id: @submission.id).exists?
-        zone.update!(status: :unclaimed, team_id: nil) unless remaining
+        zone.update!(status: :unclaimed) unless remaining
       end
     end
 

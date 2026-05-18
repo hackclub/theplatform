@@ -50,6 +50,10 @@ class Submission < ApplicationRecord
   validate  :must_have_zone_or_challenge
   validate  :one_pending_per_team_per_target, on: :create
 
+  after_update_commit if: -> { status_previously_changed?(to: :rejected) } do
+    Notification.create!(user:, notifiable: self, message: "Your submission for \"#{effective_challenge.title}\" (#{zone.name}) was rejected: \n>#{rejection_reason}", link: Rails.application.routes.url_helpers.root_url)
+  end
+
   def effective_challenge
     challenge || zone&.challenge
   end
