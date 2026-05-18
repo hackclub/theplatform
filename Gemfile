@@ -74,7 +74,7 @@ gem "paper_trail"
 gem "pagy"
 gem "importmap-rails", "~> 2.2"
 
-gem "aws-sdk-s3", "~> 1.185", require: false
+gem "aws-sdk-s3", "~> 1.222", require: false
 
 gem "slack-ruby-client"
 
