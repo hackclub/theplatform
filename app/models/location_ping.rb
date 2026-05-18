@@ -55,6 +55,8 @@ class LocationPing < ApplicationRecord
     return false if airtag?
 
     last_airtag_ping = team.location_pings.airtag.where("pinged_at <= '#{created_at.iso8601}'").order(:pinged_at).last
+    return false if last_airtag_ping.nil?
+
     distance_from_airtag = Math.sqrt(((latitude - last_airtag_ping.latitude) ** 2) + ((longitude - last_airtag_ping.longitude) ** 2))
 
     distance_from_airtag >= WARNING_BROWSER_AIRTAG_DISTANCE
