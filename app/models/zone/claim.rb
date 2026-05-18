@@ -31,6 +31,12 @@ class Zone
 
     scope :active, -> { where(stealing_claim_id: nil) }
 
+    after_create_commit do
+      team.users.each do |user|
+        Notification.create!(user:, notifiable: self, message: "Your team has claimed #{zone.name}! #{zone.name} will now award your team #{zone.effective_points_per_hour} pts/hr.", link: Rails.application.routes.url_helpers.root_url)
+      end
+    end
+
     def claim_start
       submission.reviewed_at
     end
@@ -44,7 +50,8 @@ class Zone
     end
 
     def points
-      ((duration_seconds / 3600) * submission.effective_challenge.points_per_hour).round
+      zone_claims = zone.claims.order(created_at: :asc)
+      ((duration_seconds / 3600) * zone.effective_points_per_hour(claim_index: zone_claims.index(self))).round
     end
 
     private

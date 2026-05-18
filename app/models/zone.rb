@@ -32,6 +32,13 @@ class Zone < ApplicationRecord
 
   validates :coordinates, presence: true
 
+  def effective_points_per_hour(claim_index: nil)
+    initial = challenge.points_per_hour
+    index = claim_index || claims.size - 1
+
+    (initial * (0.8 ** index)).to_i
+  end
+
   def pending_teams
     Team.where(id: submissions.pending.pluck(:team_id))
   end

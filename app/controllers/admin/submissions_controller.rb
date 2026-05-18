@@ -45,7 +45,8 @@ class Admin::SubmissionsController < Admin::BaseController
 
     ActiveRecord::Base.transaction do
       @submission.update!(status: :approved, reviewed_at: Time.current, reviewed_by_user: current_user)
-      zone.update!(status: :claimed, team: @submission.team)
+      zone.update!(status: :claimed)
+      zone.claims.create!(team: @submission.team, submission: @submission)
       Submission.pending
                 .where(zone_id: zone.id)
                 .where.not(id: @submission.id)
