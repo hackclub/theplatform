@@ -32,7 +32,7 @@ class StaticPagesController < ApplicationController
         avatarUrl: team.avatar_url,
         backgroundUrl: "https://placehold.co/500/#{house_color}/#{house_color}"
       }
-    end
+    end.compact
 
     check_zone_alert
 
