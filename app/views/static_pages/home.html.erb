@@ -267,17 +267,17 @@
           <% end %>
           <div class="flex-1 min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Claimed</p>
-            <% if @zone_first_submission %>
-              <p class="font-black text-black leading-tight truncate"><%= @zone_first_submission.team.name %></p>
+            <% if @zone_claiming_submission %>
+              <p class="font-black text-black leading-tight truncate"><%= @zone_claiming_submission.team.name %></p>
               <p class="text-xs text-gray-500 truncate">
-                via <%= @zone_first_submission.user.name %> · <%= time_ago_in_words(@zone_first_submission.created_at) %> ago
+                via <%= @zone_claiming_submission.user.name %> · <%= time_ago_in_words(@zone_claiming_submission.created_at) %> ago
               </p>
             <% else %>
               <p class="text-sm text-gray-600">This zone has been claimed.</p>
             <% end %>
           </div>
-          <% if @zone_first_submission&.media&.attached? %>
-            <%= link_to url_for(@zone_first_submission.media),
+          <% if @zone_claiming_submission&.media&.attached? %>
+            <%= link_to url_for(@zone_claiming_submission.media),
                   target: "_blank", rel: "noopener",
                   class: "btn-game-ghost text-xs px-3 py-1.5 flex-shrink-0" do %>
               View
