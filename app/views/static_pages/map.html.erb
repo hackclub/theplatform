@@ -92,8 +92,8 @@
                       class="zone-row-button">
                 <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 <%= dot_class %>"></span>
                 <span class="font-bold text-black text-sm truncate flex-1 text-left"><%= zone["name"].presence || "Zone #{zone["id"]}" %></span>
-                <% if zone["challenge"] && zone["challenge"]["points_per_hour"] %>
-                  <span class="text-[10px] font-bold text-gray-500 tabular-nums"><%= zone["challenge"]["points_per_hour"] %>pts/hr</span>
+                <% if zone["challenge"] && zone["challenge"]["value"] %>
+                  <span class="text-[10px] font-bold text-gray-500 tabular-nums"><%= zone["challenge"]["value"] %>pts/hr</span>
                 <% end %>
                 <svg class="zone-row-chevron w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -202,7 +202,7 @@
       var html  = '<p class="font-black text-black leading-snug">' + c.title + '</p>';
           html += '<div class="flex flex-row gap-2 items-center mt-1.5">'
                 + '<span class="' + statusClass + '">' + statusLabel + '</span>'
-                + '<span class="text-gray-500 font-mono text-xs">' + c.points_per_hour + ' pts/hr</span>'
+                + '<span class="text-gray-500 font-mono text-xs">' + c.value + ' pts/hr</span>'
                 + '</div>';
           html += '<div class="text-sm text-gray-700 mt-2">' + c.description + '</div>';
       if (c.team) html += '<p class="text-xs text-gray-500 mt-2">Claimed by <strong>' + c.team + '</strong></p>';

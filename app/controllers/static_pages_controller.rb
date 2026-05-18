@@ -47,7 +47,7 @@ class StaticPagesController < ApplicationController
         "challenge"   => challenge ? {
           "title"       => challenge.title,
           "description" => challenge.description.to_s,
-          "points_per_hour"      => challenge.points_per_hour
+          "value"      => challenge.value
         } : nil,
         "status"      => zone.status,
         "current_claim" => last_claim ? {
@@ -83,10 +83,13 @@ class StaticPagesController < ApplicationController
     return unless @zone_alert
 
     if @zone_alert.claimed?
-      @zone_first_submission = @zone_alert.submissions.approved.order(created_at: :asc).includes(:team).first
-    elsif @zone_alert.pending?
-      @zone_first_submission  = @zone_alert.submissions.pending.order(created_at: :asc).includes(:team).first
-      @zone_team_pending_sub  = @zone_alert.submissions.pending.find_by(team_id: current_user.team_id)
+      @zone_claiming_submission = @zone_alert.claims.last.submission
+    else
+      if @zone_alert.pending?
+        @zone_first_submission  = @zone_alert.submissions.pending.order(created_at: :asc).includes(:team).first
+        @zone_team_pending_sub  = @zone_alert.submissions.pending.find_by(team_id: current_user.team_id)
+      end
+
       @zone_team_rejected_sub = @zone_alert.submissions.rejected.where(team_id: current_user.team_id).order(created_at: :desc).first
     end
   end

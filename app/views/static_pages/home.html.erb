@@ -180,13 +180,21 @@
               <p class="text-sm text-gray-600 mt-0.5 line-clamp-2"><%= truncate(ch.description.to_plain_text, length: 90) %></p>
             <% end %>
           </div>
-          <span class="pill-yellow border-[2px] border-black flex-shrink-0"><%= ch.points_per_hour %> pts/hr</span>
+          <span class="pill-yellow border-[2px] border-black flex-shrink-0"><%= ch.value %> pts/hr</span>
         </div>
       <% end %>
 
       <% if @zone_alert.unclaimed? %>
         <div class="px-5 py-4">
-          <p class="text-sm font-medium text-gray-700 mb-3">You're first here. Claim it before anyone else.</p>
+          <% if @zone_team_rejected_sub.present? %>
+            <div class="mb-3 p-3 rounded-xl border-[2px] border-red-300 bg-red-50">
+              <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-red-700 mb-0.5">Previous submission rejected</p>
+              <p class="text-sm text-red-700"><%= @zone_team_rejected_sub.rejection_reason %></p>
+            </div>
+          <% else %>
+            <p class="text-sm font-medium text-gray-700 mb-3">You're first here. Claim it before anyone else.</p>
+          <% end %>
+
           <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
                   class="btn-game-primary w-full text-base">
             <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
@@ -296,7 +304,7 @@
         <div class="px-5 py-5">
           <% if @zone_alert.challenge %>
             <div class="mb-4 p-4 rounded-xl border-[2px] border-black bg-[#fffbeb]">
-              <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500 mb-1">Challenge · <%= @zone_alert.challenge.points_per_hour %> pts/hr</p>
+              <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500 mb-1">Challenge · <%= @zone_alert.challenge.value %> pts/hr</p>
               <p class="font-black text-black"><%= @zone_alert.challenge.title %></p>
               <% if @zone_alert.challenge.description.present? %>
                 <div class="text-sm text-gray-700 mt-1"><%= @zone_alert.challenge.description %></div>
@@ -400,7 +408,7 @@
               </div>
 
               <div class="flex flex-col items-end gap-2 flex-shrink-0">
-                <span class="pill-yellow border-[2px] border-black"><%= challenge.points_per_hour %> pts/hr</span>
+                <span class="pill-yellow border-[2px] border-black"><%= challenge.value %> pts</span>
                 <% if current_user&.team && !completed && !in_review %>
                   <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.remove('hidden')"
                           class="btn-game-dark text-xs px-3 py-1.5">
@@ -412,48 +420,58 @@
           </div>
         </article>
 
-        <% if current_user&.team && !completed && !in_review %>
-          <div id="challenge-modal-<%= challenge.id %>" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
-            <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-black md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] slide-up md:pop-in">
-              <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
-                <div class="min-w-0">
-                  <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24]">Quest</p>
-                  <h3 class="font-black text-white text-lg leading-tight truncate"><%= challenge.title %></h3>
-                </div>
-                <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.add('hidden')"
-                        class="text-white/70 hover:text-white text-3xl leading-none ml-4">&times;</button>
-              </div>
-              <div class="px-5 py-5">
-                <%= form_with url: submissions_path, method: :post, multipart: true do |f| %>
-                  <%= hidden_field_tag "submission[challenge_id]", challenge.id %>
-                  <div class="mb-4">
-                    <label class="form-label">Upload Media</label>
-                    <input type="file" name="submission[media]" accept="image/*,video/*" required
-                           class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-[2px] file:border-black file:rounded-lg file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
-                    <p class="text-xs text-gray-500 mt-2">Images or video · max 25 MB.</p>
-                    <% unless challenge.individual_media? %>
-                      <p class="text-xs text-gray-500">All team members must be in frame (one may be the photographer).</p>
-                    <% end %>
-                  </div>
-                  <div class="flex gap-3">
-                    <button type="submit" class="btn-game-primary flex-1">Submit</button>
-                    <button type="button"
-                            onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.add('hidden')"
-                            class="btn-game-ghost">Cancel</button>
-                  </div>
-                <% end %>
-              </div>
-            </div>
-          </div>
-          <script>
-            document.getElementById('challenge-modal-<%= challenge.id %>').addEventListener('click', function(e) {
-              if (e.target === this) this.classList.add('hidden');
-            });
-          </script>
-        <% end %>
+        
       <% end %>
     </div>
   </section>
+
+  <% @general_challenges.each do |challenge| %>
+    <% subs          = @team_general_subs&.fetch(challenge.id, []) || [] %>
+    <% approved_sub  = subs.find(&:approved?) %>
+    <% pending_sub   = subs.find(&:pending?) %>
+    <% completed     = !!approved_sub %>
+    <% in_review     = !!pending_sub %>
+
+    <% if current_user&.team && !completed && !in_review %>
+      <div id="challenge-modal-<%= challenge.id %>" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-black md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] slide-up md:pop-in">
+          <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
+            <div class="min-w-0">
+              <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24]">Quest</p>
+              <h3 class="font-black text-white text-lg leading-tight truncate"><%= challenge.title %></h3>
+            </div>
+            <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.add('hidden')"
+                    class="text-white/70 hover:text-white text-3xl leading-none ml-4">&times;</button>
+          </div>
+          <div class="px-5 py-5">
+            <%= form_with url: submissions_path, method: :post, multipart: true do |f| %>
+              <%= hidden_field_tag "submission[challenge_id]", challenge.id %>
+              <div class="mb-4">
+                <label class="form-label">Upload Media</label>
+                <input type="file" name="submission[media]" accept="image/*,video/*" required
+                        class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-[2px] file:border-black file:rounded-lg file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
+                <p class="text-xs text-gray-500 mt-2">Images or video · max 25 MB.</p>
+                <% unless challenge.individual_media? %>
+                  <p class="text-xs text-gray-500">All team members must be in frame (one may be the photographer).</p>
+                <% end %>
+              </div>
+              <div class="flex gap-3">
+                <button type="submit" class="btn-game-primary flex-1">Submit</button>
+                <button type="button"
+                        onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.add('hidden')"
+                        class="btn-game-ghost">Cancel</button>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      <script>
+        document.getElementById('challenge-modal-<%= challenge.id %>').addEventListener('click', function(e) {
+          if (e.target === this) this.classList.add('hidden');
+        });
+      </script>
+    <% end %>
+  <% end%>
 <% end %>
 
 <%# ─────────────────────────────────────

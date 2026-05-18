@@ -6,7 +6,7 @@ class Admin::SettingsController < Admin::BaseController
       {
         title:           c.title,
         description:     c.description.body&.to_html.to_s,
-        points_per_hour:          c.points_per_hour,
+        value:          c.value,
         general:         c.general,
         must_keep_item:  c.must_keep_item,
         individual_media: c.individual_media,
@@ -76,7 +76,7 @@ class Admin::SettingsController < Admin::BaseController
       is_new    = challenge.new_record?
 
       unchanged = !is_new &&
-        challenge.points_per_hour          == (c_data["points_per_hour"] || 100).to_i &&
+        challenge.value          == (c_data["value"] || 100).to_i &&
         challenge.general         == !!c_data["general"] &&
         challenge.must_keep_item  == !!c_data["must_keep_item"] &&
         challenge.individual_media == !!c_data["individual_media"]
@@ -87,7 +87,7 @@ class Admin::SettingsController < Admin::BaseController
         next
       end
 
-      challenge.points_per_hour           = c_data["points_per_hour"] || 100
+      challenge.value           = c_data["value"] || 100
       challenge.general          = !!c_data["general"]
       challenge.must_keep_item   = !!c_data["must_keep_item"]
       challenge.individual_media = !!c_data["individual_media"]

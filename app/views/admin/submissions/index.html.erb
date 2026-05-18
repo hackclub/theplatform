@@ -151,7 +151,7 @@
                   <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">Challenge</p>
                   <% if (ch = submission.effective_challenge) %>
                     <p class="font-medium text-black"><%= ch.title %></p>
-                    <p class="text-xs text-gray-400"><%= ch.points_per_hour %> pts</p>
+                    <p class="text-xs text-gray-400"><%= ch.value %> pts</p>
                     <p class="text-xs text-gray-500 mt-0.5"><%= truncate(ch.description.to_plain_text, length: 80) if ch.description.present? %></p>
                   <% else %>
                     <p class="font-medium text-black">—</p>

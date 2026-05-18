@@ -28,12 +28,12 @@ class Zone < ApplicationRecord
   has_many :claims, class_name: "Zone::Claim"
 
   attribute :status, :integer, default: 0
-  enum :status, { unclaimed: 0, pending: 1, claimed: 2 }
+  enum :status, { unclaimed: 0, pending: 1, claimed: 2, challenged: 3 }
 
   validates :coordinates, presence: true
 
   def effective_points_per_hour(claim_index: nil)
-    initial = challenge.points_per_hour
+    initial = challenge.value
     index = claim_index || claims.size - 1
 
     (initial * (0.8 ** index)).to_i

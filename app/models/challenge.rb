@@ -8,9 +8,9 @@
 #  individual_media :boolean          default(FALSE), not null
 #  last_synced_at   :datetime
 #  must_keep_item   :boolean          default(FALSE), not null
-#  points_per_hour  :integer          default(100), not null
 #  status           :integer          default(0), not null
 #  title            :string           not null
+#  value            :integer          default(100), not null
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #  user_id          :bigint
@@ -35,5 +35,5 @@ class Challenge < ApplicationRecord
   scope :zone_based, -> { where(general: false) }
 
   validates :title, presence: true
-  validates :points_per_hour, numericality: { only_integer: true, greater_than: 0 }
+  validates :value, numericality: { only_integer: true, greater_than: 0 }
 end

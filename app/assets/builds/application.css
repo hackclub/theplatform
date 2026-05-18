@@ -1541,8 +1541,8 @@ button, [role="button"], a.btn-game, .btn-game {
 @media (min-width: 1024px) {
   .map-alert {
     top: 1.5rem;
-    left: auto;
-    right: 1.5rem;
+    left: 1.5rem;
+    right: auto;
     max-width: 28rem;
   }
 }

@@ -50,12 +50,20 @@ class Submission < ApplicationRecord
   validate  :must_have_zone_or_challenge
   validate  :one_pending_per_team_per_target, on: :create
 
+  scope :general, -> { where(zone_id: nil) }
+
   after_update_commit if: -> { status_previously_changed?(to: :approved) } do
-    Notification.create!(user:, notifiable: self, message: "Your submission for \"#{effective_challenge.title}\" (#{zone.name}) was approved!", link: Rails.application.routes.url_helpers.root_url)
+    Notification.create!(user:, notifiable: self, message: "Your submission for \"#{effective_challenge.title}\" was approved!", link: Rails.application.routes.url_helpers.root_url)
+
+    if zone_id.nil?
+      team.users.each do |user|
+        Notification.create!(user:, notifiable: self, message: "Your team has been awarded #{effective_challenge.value} points for completing \"#{effective_challenge.title}\"!")
+      end
+    end
   end
 
   after_update_commit if: -> { status_previously_changed?(to: :rejected) } do
-    Notification.create!(user:, notifiable: self, message: "Your submission for \"#{effective_challenge.title}\" (#{zone.name}) was rejected: \n>#{rejection_reason}", link: Rails.application.routes.url_helpers.root_url)
+    Notification.create!(user:, notifiable: self, message: "Your submission for \"#{effective_challenge.title}\" was rejected: \n>#{rejection_reason}", link: Rails.application.routes.url_helpers.root_url)
   end
 
   def effective_challenge
