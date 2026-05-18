@@ -62,8 +62,8 @@
                 <span class="badge-role <%= status_classes[zone.status] %>"><%= zone.status.capitalize %></span>
               </td>
               <td class="px-6 py-4 text-sm text-gray-600">
-                <% if zone.claimed_team.present? %>
-                  <div class="text-xs text-gray-400"><%= zone.claimed_team&.name || "no team" %></div>
+                <% if zone.claims.last.present? %>
+                  <div class="text-xs text-gray-400"><%= zone.claims.last.team.name || "no team" %></div>
                 <% else %>
                   <span class="text-gray-400">—</span>
                 <% end %>

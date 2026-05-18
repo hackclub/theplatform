@@ -24,7 +24,7 @@ class Team < ApplicationRecord
   belongs_to :house
   has_many :users, dependent: :nullify
   has_many :location_pings, dependent: :destroy
-  has_many :claimed_zones, class_name: "Zone"
+  has_many :claims, class_name: "Zone::Claim"
 
   has_one_attached :avatar
 
@@ -36,7 +36,7 @@ class Team < ApplicationRecord
   end
 
   def points
-    Zone.claimed.where(claimed_team: self).includes(:challenge).sum { |z| z.challenge&.points.to_i }
+    claims.sum(&:points)
   end
 
   def pending_zones

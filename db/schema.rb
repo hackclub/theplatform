@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_15_233311) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_18_164840) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -59,7 +59,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_15_233311) do
     t.boolean "individual_media", default: false, null: false
     t.datetime "last_synced_at"
     t.boolean "must_keep_item", default: false, null: false
-    t.integer "points", default: 100, null: false
+    t.integer "points_per_hour", default: 100, null: false
     t.integer "status", default: 0, null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
@@ -167,6 +167,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_15_233311) do
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
+  create_table "zone_claims", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "stealing_claim_id"
+    t.bigint "submission_id", null: false
+    t.bigint "team_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "zone_id", null: false
+    t.index ["stealing_claim_id"], name: "index_zone_claims_on_stealing_claim_id"
+    t.index ["submission_id"], name: "index_zone_claims_on_submission_id"
+    t.index ["team_id"], name: "index_zone_claims_on_team_id"
+    t.index ["zone_id"], name: "index_zone_claims_on_zone_id"
+  end
+
   create_table "zones", force: :cascade do |t|
     t.bigint "challenge_id"
     t.string "coordinates"
@@ -175,11 +188,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_15_233311) do
     t.datetime "last_synced_at"
     t.string "name"
     t.integer "status", default: 0, null: false
-    t.bigint "team_id"
     t.datetime "updated_at", null: false
     t.index ["challenge_id"], name: "index_zones_on_challenge_id"
     t.index ["external_id"], name: "index_zones_on_external_id", unique: true
-    t.index ["team_id"], name: "index_zones_on_team_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -194,5 +205,4 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_15_233311) do
   add_foreign_key "teams", "houses"
   add_foreign_key "users", "teams"
   add_foreign_key "zones", "challenges", on_delete: :nullify
-  add_foreign_key "zones", "teams"
 end

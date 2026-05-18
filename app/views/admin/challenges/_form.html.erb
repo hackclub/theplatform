@@ -16,7 +16,7 @@
       <%= f.check_box :general, class: "mt-0.5 w-4 h-4 border-2 border-black flex-shrink-0", id: "challenge_general" %>
       <span>
         <span class="block font-bold text-black text-sm">General challenge</span>
-        <span class="block text-xs text-gray-500 mt-0.5">Not tied to a specific zone. Any team can submit media and earn points once their submission is approved.</span>
+        <span class="block text-xs text-gray-500 mt-0.5">Not tied to a specific zone. Any team can submit media.</span>
       </span>
     </label>
   </div>
@@ -55,8 +55,8 @@
     </div>
 
     <div>
-      <label class="filter-label">Points</label>
-      <%= f.number_field :points, class: "filter-input", placeholder: "100", min: 1 %>
+      <label class="filter-label">Points/Hour</label>
+      <%= f.number_field :points_per_hour, class: "filter-input", placeholder: "100", min: 1 %>
     </div>
   </div>
 

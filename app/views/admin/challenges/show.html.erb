@@ -19,8 +19,8 @@
       <div class="font-bold text-black"><%= @challenge.title %></div>
     </div>
     <div>
-      <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Points</div>
-      <div class="font-bold text-black"><%= @challenge.points %> pts</div>
+      <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Points/Hour</div>
+      <div class="font-bold text-black"><%= @challenge.points_per_hour %> pts</div>
     </div>
     <div>
       <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Type</div>
@@ -68,8 +68,8 @@
                 <span class="badge-role <%= status_classes[zone.status] %>"><%= zone.status.capitalize %></span>
               </td>
               <td class="px-4 py-3">
-                <% if zone.claimed_team.present? %>
-                  <p class="text-xs text-gray-400"><%= zone.claimed_team.name || "no team" %></p>
+                <% if zone.claims.last.present? %>
+                  <p class="text-xs text-gray-400"><%= zone.claims.last.team.name || "no team" %></p>
                 <% else %>
                   <span class="text-gray-400 text-sm">—</span>
                 <% end %>

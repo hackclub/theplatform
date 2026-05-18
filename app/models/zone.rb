@@ -11,24 +11,21 @@
 #  updated_at     :datetime         not null
 #  challenge_id   :bigint
 #  external_id    :string
-#  team_id        :bigint
 #
 # Indexes
 #
 #  index_zones_on_challenge_id  (challenge_id)
 #  index_zones_on_external_id   (external_id) UNIQUE
-#  index_zones_on_team_id       (team_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (challenge_id => challenges.id) ON DELETE => nullify
-#  fk_rails_...  (team_id => teams.id)
 #
 class Zone < ApplicationRecord
   has_paper_trail
   belongs_to :challenge, optional: true
-  belongs_to :claimed_team, foreign_key: :team_id, inverse_of: :claimed_zones, optional: true, class_name: "Team"
   has_many :submissions, dependent: :destroy
+  has_many :claims, class_name: "Zone::Claim"
 
   attribute :status, :integer, default: 0
   enum :status, { unclaimed: 0, pending: 1, claimed: 2 }

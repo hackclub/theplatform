@@ -39,6 +39,7 @@ class Submission < ApplicationRecord
   belongs_to :user
   belongs_to :team
   belongs_to :reviewed_by_user,  class_name: "User", optional: true
+  has_one :claim, class_name: "Zone::Claim"
 
   has_one_attached :media
 

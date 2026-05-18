@@ -46,23 +46,6 @@
             class: "filter-input" %>
     </div>
 
-    <div>
-      <label class="filter-label">Claimed by</label>
-      <%= f.select :team_id,
-            options_for_select(
-              # TODO: continue
-              [["— No team —", ""]] + @teams.map { |t|
-                [t.name, t.id]
-              },
-              @zone.team_id
-            ),
-            {},
-            class: "filter-input" %>
-      <% if @zone.claimed_team %>
-        <p class="mt-1 text-xs text-gray-500"><%= @zone.claimed_team&.name || "no team" %></p>
-      <% end %>
-    </div>
-
     <%= hidden_field_tag :return_to, "edit" %>
 
     <div class="flex gap-4">

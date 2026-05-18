@@ -2,7 +2,7 @@ class Admin::ZonesController < Admin::BaseController
   before_action :set_zone, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    @zones = Zone.includes(:challenge, :claimed_team).order(Arel.sql("CAST(external_id AS INTEGER) IS NULL, CAST(external_id AS INTEGER), external_id, name"))
+    @zones = Zone.includes(:challenge, :claims).order(Arel.sql("CAST(external_id AS INTEGER) IS NULL, CAST(external_id AS INTEGER), external_id, name"))
     @challenges = Challenge.order(:title)
     @users = User.order(:name)
     @pagy_zone_versions, @zone_versions = pagy(

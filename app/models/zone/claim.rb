@@ -1,0 +1,76 @@
+# == Schema Information
+#
+# Table name: zone_claims
+#
+#  id                :bigint           not null, primary key
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  stealing_claim_id :bigint
+#  submission_id     :bigint           not null
+#  team_id           :bigint           not null
+#  zone_id           :bigint           not null
+#
+# Indexes
+#
+#  index_zone_claims_on_stealing_claim_id  (stealing_claim_id)
+#  index_zone_claims_on_submission_id      (submission_id)
+#  index_zone_claims_on_team_id            (team_id)
+#  index_zone_claims_on_zone_id            (zone_id)
+#
+class Zone
+  class Claim < ApplicationRecord
+    belongs_to :zone
+    belongs_to :team
+    belongs_to :submission
+    belongs_to :stealing_claim, optional: true, class_name: "Zone::Claim"
+
+    validate :stealing_claim_is_for_same_zone
+    validate :submission_is_approved
+    validate :submission_matches_team
+    validate :submission_matches_zone
+
+    scope :active, -> { where(stealing_claim_id: nil) }
+
+    def claim_start
+      submission.reviewed_at
+    end
+
+    def claim_end
+      stealing_claim&.claim_start
+    end
+
+    def duration_seconds
+      (claim_end || Time.now) - claim_start
+    end
+
+    def points
+      ((duration_seconds / 3600) * submission.effective_challenge.points_per_hour).round
+    end
+
+    private
+
+    def stealing_claim_is_for_same_zone
+      if stealing_claim.present? && stealing_claim.zone != zone
+        errors.add(:stealing_claim, "zone must be the same zone")
+      end
+    end
+
+    def submission_is_approved
+      unless submission.approved?
+        errors.add(:submission, "must be approved")
+      end
+    end
+
+    def submission_matches_team
+      unless submission.team == team
+        errors.add(:submission, "must match team")
+      end
+    end
+
+    def submission_matches_zone
+      unless submission.zone == zone
+        errors.add(:submission, "must match zone")
+      end
+    end
+  end
+end

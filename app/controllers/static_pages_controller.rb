@@ -36,8 +36,9 @@ class StaticPagesController < ApplicationController
 
     check_zone_alert
 
-    @zones = Zone.includes(:challenge, :claimed_team).map do |zone|
+    @zones = Zone.includes(:challenge, :claims).map do |zone|
       coords = JSON.parse(zone.coordinates || "[]") rescue []
+      last_claim = zone.claims.last
       challenge = zone.challenge
       {
         "id"          => zone.external_id || zone.id.to_s,
@@ -46,14 +47,17 @@ class StaticPagesController < ApplicationController
         "challenge"   => challenge ? {
           "title"       => challenge.title,
           "description" => challenge.description.to_s,
-          "points"      => challenge.points,
-          "status"      => zone.status
+          "points_per_hour"      => challenge.points_per_hour
         } : nil,
-        "team"        => zone.claimed_team.present? ? {
-          "name" => zone.claimed_team.name,
-          "house" => {
-            "name" => zone.claimed_team.house.name,
-            "color" => zone.claimed_team.house.color
+        "status"      => zone.status,
+        "current_claim" => last_claim ? {
+          "duration_seconds" => last_claim.duration_seconds,
+          "team" => {
+            "name" => last_claim.team.name,
+            "house" => {
+              "name" => last_claim.team.house.name,
+              "color" => last_claim.team.house.color
+            }
           }
         } : nil
       }
@@ -63,24 +67,13 @@ class StaticPagesController < ApplicationController
   private
 
   def load_leaderboard
-    points_by_team = Zone.claimed
-                         .joins(:challenge)
-                         .group(:team_id)
-                         .sum("challenges.points")
-
-    teams_by_house = Team.includes(:house).group_by(&:house_id)
-    team_points    = Hash.new(0).merge(points_by_team)
-
     @house_rows = House.order(:name).map do |house|
-      teams = teams_by_house[house.id] || []
-      total = teams.sum { |t| team_points[t.id] }
-      { house: house, total: total, team_count: teams.size }
+      { house: house, total: house.points, team_count: house.teams.size }
     end.sort_by { |row| [ -row[:total], row[:house].name ] }
 
     @current_house = current_user&.house
     if @current_house
-      house_teams = teams_by_house[@current_house.id] || []
-      @team_rows = house_teams.map { |t| { team: t, points: team_points[t.id] } }
+      @team_rows = @current_house.teams.map { |t| { team: t, points: t.points } }
                               .sort_by { |row| [ -row[:points], row[:team].number ] }
     end
   end

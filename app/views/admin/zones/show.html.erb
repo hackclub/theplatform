@@ -28,15 +28,15 @@
       <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Challenge</div>
       <% if @zone.challenge %>
         <div class="font-medium text-black"><%= @zone.challenge.title %></div>
-        <div class="text-xs text-gray-400"><%= @zone.challenge.points %> pts</div>
+        <div class="text-xs text-gray-400"><%= @zone.challenge.points_per_hour %> pts/hr</div>
       <% else %>
         <span class="text-gray-400">—</span>
       <% end %>
     </div>
     <div>
       <div class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">Claimed by</div>
-      <% if @zone.claimed_team.present? %>
-        <div class="text-xs text-gray-400"><%= @zone.claimed_team&.name || "no team" %></div>
+      <% if @zone.claims.last.present? %>
+        <div class="text-xs text-gray-400"><%= @zone.claims.last.team.name || "no team" %></div>
       <% else %>
         <span class="text-gray-400">—</span>
       <% end %>
