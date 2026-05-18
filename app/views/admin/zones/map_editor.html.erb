@@ -126,6 +126,11 @@
         <button onclick="deselectZone()" class="text-white/60 hover:text-white text-lg leading-none">✕</button>
       </div>
       <div class="px-4 py-4 space-y-3">
+        <div id="zone-area-display" class="hidden">
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Area</label>
+          <p id="zone-area-value" class="text-sm font-medium text-black"></p>
+        </div>
+
         <div>
           <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Zone ID</label>
           <input id="zone-external-id-input" type="text"
@@ -277,6 +282,29 @@
     return best;
   }
 
+  function calcAreaSqMiles(coords) {
+    if (!coords || coords.length < 3) return 0;
+    var n = coords.length;
+    var area = 0;
+    for (var i = 0; i < n; i++) {
+      var j = (i + 1) % n;
+      area += coords[i].lng * coords[j].lat;
+      area -= coords[j].lng * coords[i].lat;
+    }
+    area = Math.abs(area) / 2;
+    // Convert from square degrees to square miles
+    // 1 degree lat ≈ 69.0 miles; 1 degree lng ≈ 69.0 * cos(lat) miles
+    var avgLat = coords.reduce(function(s, c) { return s + c.lat; }, 0) / n;
+    var milesPerDegLat = 69.0;
+    var milesPerDegLng = 69.0 * Math.cos(avgLat * Math.PI / 180);
+    return area * milesPerDegLat * milesPerDegLng;
+  }
+
+  function fmtArea(sqMiles) {
+    if (sqMiles < 0.01) return (sqMiles * 640).toFixed(2) + ' ac';
+    return sqMiles.toFixed(3) + ' mi²';
+  }
+
   // ── SNAP ──────────────────────────────────────────────────────────────────
   function allSnapPts() {
     var out = [], seen = {};
@@ -385,6 +413,17 @@
     }
     document.getElementById('zone-external-id-input').value = zoneStore[id].external_id || '';
     document.getElementById('zone-name-input').value = zoneStore[id].name || '';
+
+    var areaDisplay = document.getElementById('zone-area-display');
+    var areaValue   = document.getElementById('zone-area-value');
+    var coords = zoneStore[id].coordinates;
+    if (coords && coords.length >= 3) {
+      areaValue.textContent = fmtArea(calcAreaSqMiles(coords));
+      areaDisplay.classList.remove('hidden');
+    } else {
+      areaDisplay.classList.add('hidden');
+    }
+
     document.getElementById('zone-panel').classList.remove('hidden');
     document.getElementById('zone-save-feedback').classList.add('hidden');
     document.querySelectorAll('#zone-list li').forEach(function(li) {
@@ -685,13 +724,15 @@
       var z     = zoneStore[id];
       var isNew = parseInt(id, 10) < 0;
       var li    = document.createElement('li');
+      var area = calcAreaSqMiles(z.coordinates || []);
+      var areaStr = (z.coordinates && z.coordinates.length >= 3) ? fmtArea(area) : '';
       li.dataset.zoneId = id;
       li.className = 'px-4 py-2.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors' +
                      (id === selectedId ? ' bg-gray-100' : '');
       li.innerHTML =
         '<span class="w-2 h-2 rounded-full flex-shrink-0" style="background:' + (z.color || '#111827') + '"></span>' +
         '<span class="font-medium text-black text-sm truncate flex-1">' +
-          (z.name || '<span class="text-gray-400 italic">Unnamed</span>') +
+          (z.name || '<span class="text-gray-400 italic">Unnamed</span>') + (areaStr ? '<span class="text-xs text-gray-400 flex-shrink-0 ml-2">' + areaStr + '</span>' : '')
         '</span>' +
         (isNew
           ? '<span class="text-xs font-bold text-yellow-600 flex-shrink-0">UNSAVED</span>'
