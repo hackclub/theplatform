@@ -281,7 +281,7 @@ GEM
       oauth2 (>= 2.0.2, < 3)
       omniauth (~> 2.0)
     ostruct (0.6.3)
-    pagy (43.5.1)
+    pagy (43.5.4)
       json
       uri
       yaml
