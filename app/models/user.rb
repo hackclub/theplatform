@@ -42,6 +42,9 @@ class User < ApplicationRecord
   has_many :submissions, dependent: :nullify
   has_many :location_pings
 
+  has_one :captain_team, class_name: "Team", foreign_key: :captain_id, inverse_of: :captain
+  has_one :head_house, class_name: "House", foreign_key: :head_of_house_id, inverse_of: :head_of_house
+
   scope :admins, -> { where(role: "admin") }
 
   validates :hca_id, uniqueness: { allow_nil: true }

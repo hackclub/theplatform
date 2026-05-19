@@ -69,7 +69,13 @@
 <div class="neo-card-flush mb-8">
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
     <h2 class="text-xl font-bold">Pending Review Queue</h2>
-    <span class="text-white/60 text-sm"><%= @submissions.count %> pending</span>
+    <span class="text-white/60 text-sm">
+      <%= @submissions.count %> pending 
+      <% if current_user.head_house.present? %>
+        | <%= @review_all ? link_to("see only my house", admin_submissions_path(review_all: false), class: "underline") : link_to("see all", admin_submissions_path(review_all: true), class: "underline") %>
+      <% end %>
+    </span>
+
   </div>
 
   <% if @submissions.empty? %>

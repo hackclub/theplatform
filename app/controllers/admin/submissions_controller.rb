@@ -2,9 +2,15 @@ class Admin::SubmissionsController < Admin::BaseController
   before_action :set_submission, only: [ :update ]
 
   def index
+    @review_all = params[:review_all] == "true"
+
     @submissions = Submission.pending
                              .includes(:zone, :challenge, :team, :user, zone: :challenge)
                              .order(created_at: :asc)
+
+    if !@review_all && current_user.head_house.present?
+      @submissions = @submissions.where(team: current_user.head_house.teams)
+    end
 
     scope = Submission.includes(:zone, :challenge, :team, :user, :reviewed_by_user, zone: :challenge)
 
@@ -35,7 +41,7 @@ class Admin::SubmissionsController < Admin::BaseController
   end
 
   def approve_submission
-    return redirect_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
+    return redirect_back_or_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
 
     @submission.zone_id? ? approve_zone_submission : approve_general_submission
   end
@@ -78,7 +84,7 @@ class Admin::SubmissionsController < Admin::BaseController
   end
 
   def reject_submission
-    return redirect_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
+    return redirect_back_or_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
 
     reason = params[:rejection_reason].presence || "Submission rejected."
 
