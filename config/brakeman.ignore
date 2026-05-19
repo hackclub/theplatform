@@ -1,0 +1,28 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "d36e70c2713b1f9693abd8153a544a50aa2cadb4efe945fdc36546a95bd00c45",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/location_ping.rb",
+      "line": 57,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "team.location_pings.airtag.where(\"pinged_at <= '#{created_at.iso8601}'\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "LocationPing",
+        "method": "far_from_team?"
+      },
+      "user_input": "created_at.iso8601",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "created_at.iso8601 will always be an iso8601 string, so no SQL injection"
+    }
+  ],
+  "brakeman_version": "8.0.4"
+}
