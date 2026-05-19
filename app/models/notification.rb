@@ -5,11 +5,11 @@
 #  id              :bigint           not null, primary key
 #  link            :string
 #  message         :string           not null
-#  notifiable_type :string           not null
+#  notifiable_type :string
 #  read            :boolean          default(FALSE), not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
-#  notifiable_id   :bigint           not null
+#  notifiable_id   :bigint
 #  user_id         :bigint           not null
 #
 # Indexes
@@ -21,7 +21,7 @@ class Notification < ApplicationRecord
   ALERTS_CHANNEL_ID = "C0B547FKYHE"
 
   belongs_to :user, required: true
-  belongs_to :notifiable, polymorphic: true, required: true
+  belongs_to :notifiable, polymorphic: true, optional: true
 
   scope :unread, -> { where(read: false) }
 
@@ -33,7 +33,7 @@ class Notification < ApplicationRecord
     hash = self.as_json.slice("id", "message", "notifiable_type", "notifiable_id", "read", "created_at")
 
     if notifiable
-      hash["notifiable"] = self.notifiable.display_hash
+      hash["notifiable"] = self.notifiable&.display_hash
     end
 
     hash
@@ -59,7 +59,7 @@ class Notification < ApplicationRecord
   end
 
   def unique_notification
-    if Notification.where(notifiable:, message:).exists?
+    if Notification.where(notifiable:, message:, user:).exists?
       errors.add(:base, "This notification already exists")
     end
   end

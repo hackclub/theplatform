@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_18_204142) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_19_183130) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -94,8 +94,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_18_204142) do
     t.datetime "created_at", null: false
     t.string "link"
     t.string "message", null: false
-    t.bigint "notifiable_id", null: false
-    t.string "notifiable_type", null: false
+    t.bigint "notifiable_id"
+    t.string "notifiable_type"
     t.boolean "read", default: false, null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
