@@ -96,6 +96,7 @@
   .pill-green  { @apply pill bg-emerald-400 text-black; }
   .pill-red    { @apply pill bg-red-500 text-white; }
   .pill-gray   { @apply pill bg-gray-200 text-gray-700; }
+  .pill-purple { @apply pill bg-purple-600 text-white; }
 
   /* Legacy aliases */
   .badge-team       { @apply pill-dark; }

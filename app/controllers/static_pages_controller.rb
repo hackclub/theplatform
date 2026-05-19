@@ -84,13 +84,16 @@ class StaticPagesController < ApplicationController
 
     if @zone_alert.claimed?
       @zone_claiming_submission = @zone_alert.claims.last.submission
-    else
-      if @zone_alert.pending?
-        @zone_first_submission  = @zone_alert.submissions.pending.order(created_at: :asc).includes(:team).first
-        @zone_team_pending_sub  = @zone_alert.submissions.pending.find_by(team_id: current_user.team_id)
-      end
+    end
 
-      @zone_team_rejected_sub = @zone_alert.submissions.rejected.where(team_id: current_user.team_id).order(created_at: :desc).first
+    if @zone_alert.pending? || @zone_alert.challenged?
+      @zone_first_submission  = @zone_alert.submissions.pending.order(created_at: :asc).includes(:team).first
+      @zone_team_pending_sub  = @zone_alert.submissions.pending.find_by(team_id: current_user.team_id)
+    end
+
+    last_submission = @zone_alert.submissions.where(team_id: current_user.team_id).order(created_at: :desc).first
+    if last_submission.rejected?
+      @zone_team_rejected_sub = last_submission
     end
   end
 end

@@ -46,7 +46,13 @@ class Admin::SubmissionsController < Admin::BaseController
     ActiveRecord::Base.transaction do
       @submission.update!(status: :approved, reviewed_at: Time.current, reviewed_by_user: current_user)
       zone.update!(status: :claimed)
-      zone.claims.create!(team: @submission.team, submission: @submission)
+      last_claim = zone.claims.last
+      claim = zone.claims.create!(team: @submission.team, submission: @submission)
+
+      if last_claim.present?
+        last_claim.update!(stealing_claim: claim)
+      end
+
       Submission.pending
                 .where(zone_id: zone.id)
                 .where.not(id: @submission.id)
@@ -83,7 +89,8 @@ class Admin::SubmissionsController < Admin::BaseController
       if @submission.zone_id?
         zone      = @submission.zone
         remaining = Submission.pending.where(zone_id: zone.id).where.not(id: @submission.id).exists?
-        zone.update!(status: :unclaimed) unless remaining
+        zone.update!(status: :unclaimed) if zone.claims.empty? && !remaining
+        zone.update!(status: :claimed) if zone.claims.any? && !remaining
       end
     end
 

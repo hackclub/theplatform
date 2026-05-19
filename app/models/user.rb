@@ -37,6 +37,7 @@ class User < ApplicationRecord
   set_public_id_prefix :usr
 
   belongs_to :team, optional: true
+  has_one :house, through: :team
   has_many :challenges, foreign_key: :user_id, dependent: :nullify
   has_many :submissions, dependent: :nullify
   has_many :location_pings

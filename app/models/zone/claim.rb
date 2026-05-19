@@ -23,6 +23,7 @@ class Zone
     belongs_to :team
     belongs_to :submission
     belongs_to :stealing_claim, optional: true, class_name: "Zone::Claim"
+    has_one :stolen_from, class_name: "Zone::Claim", foreign_key: :stealing_claim_id, inverse_of: :stealing_claim
 
     validate :stealing_claim_is_for_same_zone
     validate :submission_is_approved
@@ -34,6 +35,12 @@ class Zone
     after_create_commit do
       team.users.each do |user|
         Notification.create!(user:, notifiable: self, message: "Your team has claimed #{zone.name}! #{zone.name} will now award your team #{zone.effective_points_per_hour} pts/hr.", link: Rails.application.routes.url_helpers.root_url)
+      end
+
+      if stolen_from.present?
+        stolen_from.team.users.each do |user|
+          Notification.create!(user:, notifiable: self, message: "#{team.name} has stolen #{zone.name} from your team!")
+        end
       end
     end
 

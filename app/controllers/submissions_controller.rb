@@ -14,7 +14,6 @@ class SubmissionsController < ApplicationController
     team = current_user.team
 
     return redirect_to root_path, alert: "You must be on a team to submit." unless team
-    return redirect_to root_path, alert: "This zone has already been claimed." if zone.claimed?
     return redirect_to root_path, alert: "Your team is not detected inside this zone." unless team.current_zone == zone
     return redirect_to root_path, alert: "Your team already has a pending submission for this zone." if Submission.pending.where(zone_id: zone.id, team_id: team.id).exists?
 
@@ -23,6 +22,7 @@ class SubmissionsController < ApplicationController
 
     if submission.save
       zone.pending! if zone.unclaimed?
+      zone.challenged! if zone.claimed?
       redirect_to root_path, notice: "Submission received! An admin will review it shortly."
     else
       redirect_to root_path, alert: submission.errors.full_messages.to_sentence
