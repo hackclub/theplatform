@@ -8,10 +8,12 @@
 #  number         :integer          not null
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
+#  captain_id     :bigint
 #  house_id       :bigint           not null
 #
 # Indexes
 #
+#  index_teams_on_captain_id           (captain_id)
 #  index_teams_on_house_id             (house_id)
 #  index_teams_on_house_id_and_number  (house_id,number) UNIQUE
 #
@@ -22,6 +24,7 @@
 class Team < ApplicationRecord
   has_paper_trail
   belongs_to :house
+  belongs_to :captain, class_name: "User", optional: true
   has_many :users, dependent: :nullify
   has_many :location_pings, dependent: :destroy
   has_many :claims, class_name: "Zone::Claim"

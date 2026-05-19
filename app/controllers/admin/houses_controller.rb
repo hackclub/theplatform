@@ -1,5 +1,6 @@
 class Admin::HousesController < Admin::BaseController
   before_action :set_house, only: [ :edit, :update, :destroy ]
+  before_action :load_form_data, only: [ :new, :edit, :create, :update ]
 
   def index
     @houses = House.includes(:teams).order(:name)
@@ -40,6 +41,10 @@ class Admin::HousesController < Admin::BaseController
   end
 
   def house_params
-    params.require(:house).permit(:name, :color)
+    params.require(:house).permit(:name, :color, :head_of_house_id)
+  end
+
+  def load_form_data
+    @users = User.admins.includes(:team).order(:name)
   end
 end

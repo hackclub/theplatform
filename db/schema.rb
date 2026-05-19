@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_19_183130) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_19_194918) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -70,9 +70,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_183130) do
   create_table "houses", force: :cascade do |t|
     t.string "color"
     t.datetime "created_at", null: false
+    t.bigint "head_of_house_id"
     t.datetime "last_synced_at"
     t.string "name", null: false
     t.datetime "updated_at", null: false
+    t.index ["head_of_house_id"], name: "index_houses_on_head_of_house_id"
     t.index ["name"], name: "index_houses_on_name", unique: true
   end
 
@@ -126,11 +128,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_183130) do
 
   create_table "teams", force: :cascade do |t|
     t.string "airtag_slug"
+    t.bigint "captain_id"
     t.datetime "created_at", null: false
     t.bigint "house_id", null: false
     t.datetime "last_synced_at"
     t.integer "number", null: false
     t.datetime "updated_at", null: false
+    t.index ["captain_id"], name: "index_teams_on_captain_id"
     t.index ["house_id", "number"], name: "index_teams_on_house_id_and_number", unique: true
     t.index ["house_id"], name: "index_teams_on_house_id"
   end

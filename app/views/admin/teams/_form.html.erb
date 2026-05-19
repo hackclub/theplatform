@@ -18,6 +18,13 @@
           class: "filter-input" %>
   </div>
 
+  <label class="filter-label">Captain</label>
+    <%= f.select :captain_id,
+          options_for_select(@captain_options.map { |u| [u.name, u.id] }, @team.captain_id),
+          { include_blank: "— Select a user —" },
+          class: "filter-input" %>
+  </div>
+
   <div>
     <label class="filter-label">Team Number</label>
     <%= f.number_field :number, class: "filter-input", placeholder: "e.g. 1", min: 1 %>

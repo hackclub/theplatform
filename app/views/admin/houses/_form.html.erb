@@ -20,6 +20,13 @@
     <%= f.text_field :color, class: "filter-input", placeholder: "#FF0000" %>
   </div>
 
+  <label class="filter-label">Head of House</label>
+    <%= f.select :head_of_house_id,
+          options_for_select(@users.map { |u| [u.name, u.id] }, @house.head_of_house_id),
+          { include_blank: "— Select a user —" },
+          class: "filter-input" %>
+  </div>
+
   <div class="flex gap-4">
     <%= f.submit @house.new_record? ? "Create House" : "Update House", class: "btn-dark" %>
     <%= link_to "Cancel", admin_houses_path, class: "px-6 py-3 border-2 border-black text-black font-bold rounded-lg hover:bg-gray-100 transition-colors" %>

@@ -52,6 +52,12 @@ class Admin::TeamsController < Admin::BaseController
   def load_form_data
     @houses = House.order(:name)
     @users = User.includes(:team).order(:name)
+
+    if @team.present?
+      @captain_options = @team.users
+    else
+      @captain_options = @users
+    end
   end
 
   def assign_users
@@ -61,6 +67,6 @@ class Admin::TeamsController < Admin::BaseController
   end
 
   def team_params
-    params.require(:team).permit(:house_id, :number, :airtag_slug, :avatar)
+    params.require(:team).permit(:house_id, :captain_id, :number, :airtag_slug, :avatar)
   end
 end

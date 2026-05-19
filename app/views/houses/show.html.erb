@@ -2,7 +2,12 @@
   <div class="flex items-center gap-3 min-w-0">
     <span class="w-5 h-5 rounded-full border-[3px] border-black flex-shrink-0"
           style="background: <%= @house.color.presence || '#fbbf24' %>;"></span>
-    <h1 class="text-2xl font-black text-black truncate"><%= @house.name %></h1>
+    <div class="flex flex-col">
+      <h1 class="text-2xl font-black text-black truncate"><%= @house.name %></h1>
+      <% if @house.head_of_house.present? %>
+        <span class="text-gray-500 text-sm">Head: <%= @house.head_of_house.name %></span>
+      <% end %>
+    </div>
   </div>
   <%= link_to "←", :back, class: "btn-game-ghost text-sm px-3 py-2 flex-shrink-0" %>
 </div>

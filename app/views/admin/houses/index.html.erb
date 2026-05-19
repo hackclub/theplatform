@@ -41,6 +41,7 @@
           <tr>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Name</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Color</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Head</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Teams</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Members</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Points</th>
@@ -52,6 +53,7 @@
             <tr class="hover:bg-gray-50 transition-colors">
               <td class="px-6 py-4 font-semibold text-black"><%= link_to house.name, house_path(house), class: "underline hover:opacity-75 transition-opacity" %></td>
               <td class="px-6 py-4 font-semibold text-black" style="color: <%= house.color %>"><%= house.color %></td>
+              <td class="px-6 py-4 text-gray-700"><%= house.head_of_house.present? ? link_to(house.head_of_house&.name, house.head_of_house, class: "underline") : "None" %></td>
               <td class="px-6 py-4 text-gray-700"><%= house.teams.count %></td>
               <td class="px-6 py-4 text-gray-700"><%= house.teams.sum { |t| t.users.count } %></td>
               <td class="px-6 py-4 text-gray-700 font-mono text-sm"><%= house.points %></td>

@@ -94,6 +94,12 @@
                         <%= member.name&.first&.upcase || '?' %>
                       </div>
                       <span class="text-xs font-medium text-black"><%= member.name %></span>
+                      <% if member.far_from_team? %>
+                        <span class="badge-role badge-role-user text-[10px] py-0">⚠️ Far from team</span>
+                      <% end %>
+                      <% if team.captain == member %>
+                        <span class="badge-role badge-role-admin text-[10px] py-0">captain</span>
+                      <% end %>
                       <% if member.admin? %>
                         <span class="badge-role badge-role-admin text-[10px] py-0">admin</span>
                       <% end %>
