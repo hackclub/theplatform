@@ -1,0 +1,12 @@
+red_house:
+  name: Red
+  color: "#FF0000"
+  head_of_house: admin_user
+
+blue_house:
+  name: Blue
+  color: "#0000FF"
+
+green_house:
+  name: Green
+  color: "#00FF00"

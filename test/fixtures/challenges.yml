@@ -1,0 +1,26 @@
+# Zone-based challenges (general: false)
+zone_challenge_hard:
+  title: Photograph the landmark
+  value: 100
+  general: false
+  must_keep_item: false
+  individual_media: false
+
+zone_challenge_easy:
+  title: Find the street sign
+  value: 10
+  general: false
+  must_keep_item: false
+
+# General challenges (general: true)
+general_challenge:
+  title: Share a hack you built
+  value: 50
+  general: true
+  must_keep_item: false
+
+must_keep_challenge:
+  title: Collect a subway map
+  value: 200
+  general: true
+  must_keep_item: true
