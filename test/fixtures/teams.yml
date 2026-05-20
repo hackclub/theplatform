@@ -1,0 +1,18 @@
+red_team_1:
+  house: red_house
+  number: 1
+  airtag_slug: Red1
+  captain: member_alice
+
+red_team_2:
+  house: red_house
+  number: 2
+
+blue_team_1:
+  house: blue_house
+  number: 1
+  airtag_slug: Blue1
+
+blue_team_2:
+  house: blue_house
+  number: 2

@@ -1,0 +1,47 @@
+# Airtag pings — all use dates in the past so far_from_team? queries work correctly.
+# The method filters on `pinged_at <= browser_ping.created_at` (which is ~now at test time).
+
+# red_team_1 AirTag inside Times Square zone (lat=40.758, lng=-73.985)
+airtag_inside_times_square:
+  team: red_team_1
+  latitude: 40.7580000
+  longitude: -73.9850000
+  method: airtag
+  pinged_at: 2026-05-01 09:00:00
+
+# red_team_1 AirTag outside any zone
+airtag_outside_zone:
+  team: red_team_1
+  latitude: 40.7550000
+  longitude: -73.9850000
+  method: airtag
+  pinged_at: 2026-05-01 09:30:00
+
+# blue_team_1 AirTag at a distinct location
+airtag_blue_team:
+  team: blue_team_1
+  latitude: 40.7830000
+  longitude: -73.9730000
+  method: airtag
+  pinged_at: 2026-05-01 09:00:00
+
+# Browser pings (user-submitted from the web app)
+# This ping is close to airtag_outside_zone (distance < 0.01) → far_from_team? = false
+browser_ping_near:
+  team: red_team_1
+  user: member_alice
+  latitude: 40.7558000
+  longitude: -73.9851000
+  method: browser
+  pinged_at: 2026-05-01 09:35:00
+
+# This ping is far from the airtag (delta lat = 0.02 > 0.01) → far_from_team? = true
+# Note: far_from_team? uses self.created_at in its query, which is the time the fixture
+# was loaded — so airtag_outside_zone.pinged_at must be before that time.
+browser_ping_far:
+  team: red_team_1
+  user: member_alice
+  latitude: 40.7750000
+  longitude: -73.9850000
+  method: browser
+  pinged_at: 2026-05-01 09:40:00

@@ -1,0 +1,47 @@
+# Times Square area — a known rectangle used in polygon tests.
+# Inside point:  lat=40.758, lng=-73.985   (confirmed with ray-casting)
+# Outside point: lat=40.755, lng=-73.985
+times_square_zone:
+  name: Times Square
+  coordinates: '[{"lat":40.760,"lng":-73.987},{"lat":40.760,"lng":-73.984},{"lat":40.757,"lng":-73.984},{"lat":40.757,"lng":-73.987}]'
+  status: 0
+  challenge: zone_challenge_hard
+  external_id: zone_001
+
+central_park_zone:
+  name: Central Park
+  coordinates: '[{"lat":40.785,"lng":-73.975},{"lat":40.785,"lng":-73.972},{"lat":40.782,"lng":-73.972},{"lat":40.782,"lng":-73.975}]'
+  status: 0
+  challenge: zone_challenge_easy
+  external_id: zone_002
+
+# Already claimed by red_team_1 (see zone_claims.yml)
+claimed_zone:
+  name: Empire State Building
+  coordinates: '[{"lat":40.750,"lng":-73.993},{"lat":40.750,"lng":-73.990},{"lat":40.747,"lng":-73.990},{"lat":40.747,"lng":-73.993}]'
+  status: 2
+  challenge: zone_challenge_hard
+  external_id: zone_003
+
+# Has a pending submission from red_team_1
+pending_zone:
+  name: Brooklyn Bridge
+  coordinates: '[{"lat":40.710,"lng":-73.998},{"lat":40.710,"lng":-73.995},{"lat":40.707,"lng":-73.995},{"lat":40.707,"lng":-73.998}]'
+  status: 1
+  challenge: zone_challenge_hard
+  external_id: zone_004
+
+# Has no challenge — for testing nil challenge paths
+no_challenge_zone:
+  name: Zone Without Challenge
+  coordinates: '[{"lat":40.720,"lng":-73.995},{"lat":40.720,"lng":-73.992},{"lat":40.717,"lng":-73.992},{"lat":40.717,"lng":-73.995}]'
+  status: 0
+  external_id: zone_005
+
+# Challenged zone (claimed then another team submitted)
+challenged_zone:
+  name: Grand Central
+  coordinates: '[{"lat":40.755,"lng":-73.978},{"lat":40.755,"lng":-73.975},{"lat":40.752,"lng":-73.975},{"lat":40.752,"lng":-73.978}]'
+  status: 3
+  challenge: zone_challenge_hard
+  external_id: zone_006

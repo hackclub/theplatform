@@ -1,0 +1,10 @@
+# Zone::Claim is a namespaced model; Rails can't auto-resolve association
+# shorthands, so we use explicit FK columns with ERB fixture-ID helpers
+# and provide timestamps manually.
+
+first_claim:
+  zone_id: <%= ActiveRecord::FixtureSet.identify(:claimed_zone) %>
+  team_id: <%= ActiveRecord::FixtureSet.identify(:red_team_1) %>
+  submission_id: <%= ActiveRecord::FixtureSet.identify(:approved_zone_submission) %>
+  created_at: 2026-05-01 10:05:00
+  updated_at: 2026-05-01 10:05:00
