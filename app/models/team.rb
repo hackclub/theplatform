@@ -74,6 +74,6 @@ class Team < ApplicationRecord
 
   def avatar_url
     house_color = house.color.slice(1..)
-    avatar.present? ? Rails.application.routes.url_helpers.rails_blob_path(avatar, only_path: true) : "https://placehold.co/500/#{house_color}/white?text=#{team.number}"
+    avatar.present? ? Rails.application.routes.url_helpers.rails_blob_path(avatar, only_path: true) : "https://placehold.co/500/#{house_color}/white?text=#{number}"
   end
 end

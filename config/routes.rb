@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   root "static_pages#home", as: :root
   post "/auth/hack_club", as: :hack_club_auth
   get "/map", to: "static_pages#map"
+  post "/map/refresh_airtag", to: "static_pages#refresh_airtag", as: :refresh_airtag
   get "/schedule", to: "schedule#index", as: :schedule
   resources :submissions, only: [ :create ]
   resources :users,  only: [ :show ]
@@ -34,7 +35,7 @@ Rails.application.routes.draw do
         get  :map_editor
       end
     end
-    resources :submissions, only: [ :index, :update ]
+    resources :submissions, only: [ :index, :show, :update ]
     resources :versions, only: [ :index ]
     resource :settings, only: [ :show ] do
       get  :export

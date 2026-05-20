@@ -9,7 +9,13 @@
     </div>
   </div>
 
-  <%= link_to "←", :back, class: "btn-game-ghost text-sm px-3 py-2 flex-shrink-0" %>
+  <div class="flex items-center gap-2 flex-shrink-0">
+    <% if current_user.admin? %>
+      <%= link_to "Admin", admin_team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
+      <%= link_to "Edit", edit_admin_team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
+    <% end %>
+    <%= link_to "←", :back, class: "btn-game-ghost text-sm px-3 py-2" %>
+  </div>
 </div>
 
 <!-- Stats -->
@@ -71,16 +77,19 @@
   <% else %>
     <div class="divide-y divide-gray-100">
       <% @submissions.each do |sub| %>
-        <% status_classes = { "pending" => "pill-yellow", "approved" => "pill-green", "rejected" => "bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5 rounded-full" } %>
         <div class="px-5 py-3 flex items-center gap-3">
           <div class="flex-1 min-w-0">
             <p class="font-semibold text-black text-sm truncate"><%= sub.effective_challenge&.title || "—" %></p>
-            <p class="text-xs text-gray-400">
-              <%= link_to sub.user.display_name, user_path(sub.user), class: "hover:underline" %> ·
-              <%= time_ago_in_words(sub.created_at) %> ago
-            </p>
+            <% if sub.zone.present? %>
+              <p class="text-xs text-gray-400 truncate">Zone: <%= sub.zone.name %></p>
+            <% end %>
+            <p class="text-xs text-gray-400 truncate">by <%= link_to sub.user.display_name, user_path(sub.user), class: "hover:underline" %></p>
           </div>
-          <span class="<%= status_classes[sub.status] %> flex-shrink-0"><%= sub.status.capitalize %></span>
+          <% if sub.approved? %>
+            <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-green-100 text-green-800 border border-green-300 flex-shrink-0">Approved</span>
+          <% else %>
+            <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-red-100 text-red-800 border border-red-300 flex-shrink-0">Rejected</span>
+          <% end %>
         </div>
       <% end %>
     </div>

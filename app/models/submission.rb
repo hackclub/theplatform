@@ -3,9 +3,11 @@
 # Table name: submissions
 #
 #  id                  :bigint           not null, primary key
+#  admin_notes         :text
 #  latitude            :decimal(10, 7)
 #  longitude           :decimal(10, 7)
 #  rejection_reason    :text
+#  review_note         :text
 #  reviewed_at         :datetime
 #  status              :integer          default("pending"), not null
 #  created_at          :datetime         not null
@@ -53,7 +55,9 @@ class Submission < ApplicationRecord
   scope :general, -> { where(zone_id: nil) }
 
   after_update_commit if: -> { status_previously_changed?(to: :approved) } do
-    Notification.create!(user:, notifiable: self, message: "Your submission for \"#{effective_challenge.title}\" was approved!", link: Rails.application.routes.url_helpers.root_url)
+    message = "Your submission for \"#{effective_challenge.title}\" was approved!"
+    message += "\n>#{review_note}" if review_note.present?
+    Notification.create!(user:, notifiable: self, message:, link: Rails.application.routes.url_helpers.root_url)
 
     if zone_id.nil?
       team.users.each do |user|

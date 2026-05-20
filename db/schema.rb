@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_19_194918) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_20_201356) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -106,11 +106,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_19_194918) do
   end
 
   create_table "submissions", force: :cascade do |t|
+    t.text "admin_notes"
     t.integer "challenge_id"
     t.datetime "created_at", null: false
     t.decimal "latitude", precision: 10, scale: 7
     t.decimal "longitude", precision: 10, scale: 7
     t.text "rejection_reason"
+    t.text "review_note"
     t.datetime "reviewed_at"
     t.bigint "reviewed_by_user_id"
     t.integer "status", default: 0, null: false

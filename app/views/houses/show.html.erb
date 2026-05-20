@@ -9,7 +9,12 @@
       <% end %>
     </div>
   </div>
-  <%= link_to "←", :back, class: "btn-game-ghost text-sm px-3 py-2 flex-shrink-0" %>
+  <div class="flex items-center gap-2 flex-shrink-0">
+    <% if current_user.admin? %>
+      <%= link_to "Edit", edit_admin_house_path(@house), class: "btn-game-ghost text-sm px-3 py-2" %>
+    <% end %>
+    <%= link_to "←", :back, class: "btn-game-ghost text-sm px-3 py-2" %>
+  </div>
 </div>
 
 <!-- Stats -->

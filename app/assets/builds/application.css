@@ -2941,6 +2941,10 @@ button, [role="button"], a.btn-game, .btn-game {
   display: grid;
 }
 
+.contents {
+  display: contents;
+}
+
 .hidden {
   display: none;
 }
@@ -3045,6 +3049,10 @@ button, [role="button"], a.btn-game, .btn-game {
   max-height: 16rem;
 }
 
+.max-h-\[400px\] {
+  max-height: 400px;
+}
+
 .max-h-\[70vh\] {
   max-height: 70vh;
 }
@@ -3071,6 +3079,10 @@ button, [role="button"], a.btn-game, .btn-game {
 
 .min-h-\[100dvh\] {
   min-height: 100dvh;
+}
+
+.min-h-\[200px\] {
+  min-height: 200px;
 }
 
 .min-h-screen {
@@ -3213,6 +3225,10 @@ button, [role="button"], a.btn-game, .btn-game {
   max-width: 64rem;
 }
 
+.max-w-\[180px\] {
+  max-width: 180px;
+}
+
 .max-w-full {
   max-width: 100%;
 }
@@ -3311,6 +3327,10 @@ button, [role="button"], a.btn-game, .btn-game {
           user-select: all;
 }
 
+.resize-none {
+  resize: none;
+}
+
 .resize-y {
   resize: vertical;
 }
@@ -3361,6 +3381,10 @@ button, [role="button"], a.btn-game, .btn-game {
 
 .items-center {
   align-items: center;
+}
+
+.items-baseline {
+  align-items: baseline;
 }
 
 .items-stretch {
@@ -3435,6 +3459,12 @@ button, [role="button"], a.btn-game, .btn-game {
   margin-bottom: calc(1.5rem * var(--tw-space-y-reverse));
 }
 
+.space-y-2 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(0.5rem * var(--tw-space-y-reverse));
+}
+
 .divide-x-2 > :not([hidden]) ~ :not([hidden]) {
   --tw-divide-x-reverse: 0;
   border-right-width: calc(2px * var(--tw-divide-x-reverse));
@@ -3455,6 +3485,10 @@ button, [role="button"], a.btn-game, .btn-game {
 .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
   --tw-divide-opacity: 1;
   border-color: rgb(229 231 235 / var(--tw-divide-opacity, 1));
+}
+
+.self-end {
+  align-self: flex-end;
 }
 
 .overflow-hidden {
@@ -3481,6 +3515,10 @@ button, [role="button"], a.btn-game, .btn-game {
 
 .whitespace-pre-line {
   white-space: pre-line;
+}
+
+.whitespace-pre-wrap {
+  white-space: pre-wrap;
 }
 
 .text-wrap {
@@ -3597,6 +3635,10 @@ button, [role="button"], a.btn-game, .btn-game {
   border-top-width: 3px;
 }
 
+.border-dashed {
+  border-style: dashed;
+}
+
 .border-\[\#4a154b\] {
   --tw-border-opacity: 1;
   border-color: rgb(74 21 75 / var(--tw-border-opacity, 1));
@@ -3644,6 +3686,11 @@ button, [role="button"], a.btn-game, .btn-game {
   border-color: rgb(156 163 175 / var(--tw-border-opacity, 1));
 }
 
+.border-green-300 {
+  --tw-border-opacity: 1;
+  border-color: rgb(134 239 172 / var(--tw-border-opacity, 1));
+}
+
 .border-red-300 {
   --tw-border-opacity: 1;
   border-color: rgb(252 165 165 / var(--tw-border-opacity, 1));
@@ -3669,6 +3716,15 @@ button, [role="button"], a.btn-game, .btn-game {
 
 .border-white\/20 {
   border-color: rgb(255 255 255 / 0.2);
+}
+
+.border-white\/30 {
+  border-color: rgb(255 255 255 / 0.3);
+}
+
+.border-yellow-300 {
+  --tw-border-opacity: 1;
+  border-color: rgb(253 224 71 / var(--tw-border-opacity, 1));
 }
 
 .bg-\[\#0039A6\] {
@@ -4017,6 +4073,10 @@ button, [role="button"], a.btn-game, .btn-game {
   padding-top: 0px;
 }
 
+.pt-0\.5 {
+  padding-top: 0.125rem;
+}
+
 .pt-2 {
   padding-top: 0.5rem;
 }
@@ -4339,6 +4399,10 @@ button, [role="button"], a.btn-game, .btn-game {
 
 .line-through {
   text-decoration-line: line-through;
+}
+
+.underline-offset-2 {
+  text-underline-offset: 2px;
 }
 
 .antialiased {
@@ -4905,6 +4969,10 @@ nav.pagy.series-nav a[role="separator"] {
   background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
 }
 
+.hover\:bg-white\/10:hover {
+  background-color: rgb(255 255 255 / 0.1);
+}
+
 .hover\:bg-yellow-400:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(250 204 21 / var(--tw-bg-opacity, 1));
@@ -4927,6 +4995,10 @@ nav.pagy.series-nav a[role="separator"] {
 
 .hover\:underline:hover {
   text-decoration-line: underline;
+}
+
+.hover\:no-underline:hover {
+  text-decoration-line: none;
 }
 
 .hover\:opacity-100:hover {
@@ -5212,6 +5284,10 @@ nav.pagy.series-nav a[role="separator"] {
 
   .lg\:max-w-none {
     max-width: none;
+  }
+
+  .lg\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .lg\:rounded-2xl {

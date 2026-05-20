@@ -26,7 +26,7 @@ class MapDataService
 
   def fetch_from_api
     puts "Fetching map data from #{BASE_URL}"
-    response = @conn.get
+    response = @conn.get("/devices")
     locations = response.body
     puts "Received #{locations.length} locations"
     persist_pings(locations)

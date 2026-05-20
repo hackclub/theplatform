@@ -6,7 +6,11 @@
       <p class="text-gray-600 mt-2">AirTag location history</p>
     </div>
   </div>
-  <%= link_to "← Back to Teams", admin_teams_path, class: "btn-dark" %>
+  <div class="flex gap-2">
+    <%= link_to "Public Profile", team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
+    <%= link_to "Edit", edit_admin_team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
+    <%= link_to "← Back to Teams", admin_teams_path, class: "btn-dark" %>
+  </div>
 </div>
 <%= render 'admin/nav' %>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -25,8 +29,54 @@
 </div>
 <div class="neo-card-flush mb-8">
   <div class="px-5 py-4 border-b-2 border-black bg-black text-white flex items-center justify-between">
+    <span class="font-bold text-sm uppercase tracking-wide">Members</span>
+    <span class="text-sm font-bold opacity-70"><%= @members.count %></span>
+  </div>
+  <% if @members.empty? %>
+    <div class="px-5 py-8 text-center text-gray-400">No members on this team.</div>
+  <% else %>
+    <ul class="divide-y divide-gray-100">
+      <% @members.each do |user| %>
+        <li>
+          <%= link_to user_path(user), class: "flex items-center gap-4 px-5 py-3 hover:bg-gray-50 transition-colors" do %>
+            <% if user.avatar_url.present? %>
+              <%= image_tag user.avatar_url, class: "w-10 h-10 rounded-full border-2 border-black object-cover flex-shrink-0" %>
+            <% else %>
+              <div class="w-10 h-10 rounded-full border-2 border-black bg-gray-200 flex items-center justify-center text-sm font-black flex-shrink-0">
+                <%= user.display_initial %>
+              </div>
+            <% end %>
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-black text-sm truncate"><%= user.display_name %></p>
+              <p class="text-xs text-gray-500 truncate"><%= user.email %></p>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <% if @team.captain_id == user.id %>
+                <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-[#fbbf24] border border-black">Captain</span>
+              <% end %>
+              <% if user.admin? %>
+                <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-black text-white">Admin</span>
+              <% end %>
+            </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>
+
+<div class="neo-card-flush mb-8">
+  <div class="px-5 py-4 border-b-2 border-black bg-black text-white flex items-center justify-between">
     <span class="font-bold text-sm uppercase tracking-wide">Travel History</span>
-    <span class="text-sm font-bold opacity-70"><%= @pings.count %> pings</span>
+    <div class="flex gap-1">
+      <% [["airtag", "AirTag"], ["browser", "Geolocated"], ["average", "Average"]].each_with_index do |(key, label), i| %>
+        <button onclick="setLocationMode('<%= key %>')" id="mode-btn-<%= key %>"
+                class="px-3 py-1 text-xs font-bold border border-white/30 transition-colors
+                       <%= i == 0 ? 'bg-white text-black' : 'text-white hover:bg-white/10' %>">
+          <%= label %>
+        </button>
+      <% end %>
+    </div>
   </div>
   <% if @pings.empty? %>
     <div class="px-5 py-8 text-center text-gray-400">No location data recorded yet.</div>
@@ -34,36 +84,146 @@
     <div id="airtag-map" class="w-full" style="height: 400px;"></div>
   <% end %>
 </div>
-<% if @pings.any? %>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script>
-    (function() {
-      var pings = <%= raw @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601 } }.to_json %>;
 
-      var map = L.map('airtag-map');
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  (function() {
+    var pings           = <%= raw @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601 } }.to_json %>;
+    var airtagLocation  = <%= raw @airtag_location.to_json %>;
+    var browserLocations = <%= raw @browser_locations.to_json %>;
+    var averageLocation = <%= raw @average_location.to_json %>;
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 19
-      }).addTo(map);
+    <% if @pings.any? %>
+    var map = L.map('airtag-map');
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }).addTo(map);
 
-      var latLngs = pings.map(function(p) { return [p.lat, p.lng]; });
+    // Travel history polyline — always visible
+    var latLngs = pings.map(function(p) { return [p.lat, p.lng]; });
+    L.polyline(latLngs, { color: '#111827', opacity: 0.5, weight: 2, dashArray: '4 3' }).addTo(map);
 
-      L.polyline(latLngs, {
-        color: '#111827',
-        opacity: 0.9,
-        weight: 2
-      }).addTo(map);
+    // Three location layers
+    var airtagLayer  = L.layerGroup();
+    var browserLayer = L.layerGroup();
+    var averageLayer = L.layerGroup();
 
-      pings.forEach(function(p) {
-        L.marker([p.lat, p.lng])
-          .addTo(map)
-          .bindPopup('<div style="font-size:13px">' + new Date(p.time).toLocaleString() + '</div>');
+    if (airtagLocation) {
+      L.marker([airtagLocation.lat, airtagLocation.lng])
+        .bindPopup('<div style="font-size:13px"><strong>AirTag</strong><br>' + new Date(airtagLocation.time).toLocaleString() + '</div>')
+        .addTo(airtagLayer);
+    }
+
+    browserLocations.forEach(function(loc) {
+      var html = '<div style="font-size:13px"><strong>' + loc.name + '</strong><br>'
+               + new Date(loc.time).toLocaleString() + '</div>';
+      L.marker([loc.lat, loc.lng]).bindPopup(html).addTo(browserLayer);
+    });
+
+    if (averageLocation) {
+      L.marker([averageLocation.lat, averageLocation.lng])
+        .bindPopup('<div style="font-size:13px"><strong>Average location</strong></div>')
+        .addTo(averageLayer);
+    }
+
+    var currentLayer = airtagLayer;
+    airtagLayer.addTo(map);
+
+    var bounds = L.latLngBounds(latLngs);
+    map.fitBounds(bounds, { padding: [20, 20] });
+
+    var layers = { airtag: airtagLayer, browser: browserLayer, average: averageLayer };
+
+    window.setLocationMode = function(mode) {
+      map.removeLayer(currentLayer);
+      currentLayer = layers[mode];
+      currentLayer.addTo(map);
+
+      ['airtag', 'browser', 'average'].forEach(function(m) {
+        var btn = document.getElementById('mode-btn-' + m);
+        btn.classList.toggle('bg-white',   m === mode);
+        btn.classList.toggle('text-black', m === mode);
+        btn.classList.toggle('text-white', m !== mode);
+        btn.classList.toggle('hover:bg-white/10', m !== mode);
       });
+    };
+    <% end %>
+  })();
+</script>
 
-      var bounds = L.latLngBounds(latLngs);
-      map.fitBounds(bounds, { padding: [20, 20] });
-    })();
-  </script>
-<% end %>
+<div class="neo-card-flush mb-8">
+  <div class="px-5 py-4 border-b-2 border-black bg-black text-white flex items-center justify-between">
+    <span class="font-bold text-sm uppercase tracking-wide">Submission History</span>
+    <span class="text-sm font-bold opacity-70"><%= @submissions.count %></span>
+  </div>
+  <% if @submissions.empty? %>
+    <div class="px-5 py-8 text-center text-gray-400">No submissions yet.</div>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b-2 border-black text-left text-xs font-black uppercase tracking-wide text-gray-500">
+            <th class="px-5 py-3">Challenge</th>
+            <th class="px-5 py-3">Submission</th>
+            <th class="px-5 py-3">Submitted</th>
+            <th class="px-5 py-3">Member</th>
+            <th class="px-5 py-3">Reviewed by</th>
+            <th class="px-5 py-3">Verdict</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <% @submissions.each do |sub| %>
+            <% challenge = sub.effective_challenge %>
+            <%= link_to admin_submission_path(sub), class: "contents" do %>
+            <tr class="hover:bg-gray-50 cursor-pointer">
+              <td class="px-5 py-3 font-medium text-black">
+                <%= challenge&.title || "—" %>
+              </td>
+              <td class="px-5 py-3">
+                <% if sub.media.attached? %>
+                  <%= link_to "View", rails_blob_path(sub.media, disposition: "inline"),
+                        target: "_blank",
+                        class: "text-black font-bold underline underline-offset-2 hover:no-underline" %>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-5 py-3 text-gray-600 whitespace-nowrap">
+                <%= sub.created_at.strftime("%b %-d, %H:%M") %>
+              </td>
+              <td class="px-5 py-3">
+                <% if sub.user %>
+                  <%= link_to sub.user.display_name, user_path(sub.user),
+                        class: "font-medium text-black hover:underline" %>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-5 py-3">
+                <% if sub.reviewed_by_user %>
+                  <%= link_to sub.reviewed_by_user.display_name, user_path(sub.reviewed_by_user),
+                        class: "font-medium text-black hover:underline" %>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-5 py-3">
+                <% if sub.approved? %>
+                  <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-green-100 text-green-800 border border-green-300">Approved</span>
+                <% elsif sub.rejected? %>
+                  <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-red-100 text-red-800 border border-red-300"
+                        title="<%= sub.rejection_reason %>">Rejected</span>
+                <% else %>
+                  <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-yellow-100 text-yellow-800 border border-yellow-300">Pending</span>
+                <% end %>
+              </td>
+            </tr>
+            <% end %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

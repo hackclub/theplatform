@@ -7,9 +7,37 @@ class Admin::TeamsController < Admin::BaseController
   end
 
   def show
+    @members = @team.users.order(:name)
     @pings = @team.location_pings.order(:pinged_at)
+
+    last_airtag = @team.location_pings.airtag.order(:pinged_at).last
+    @airtag_location = last_airtag && {
+      lat: last_airtag.latitude.to_f, lng: last_airtag.longitude.to_f,
+      time: last_airtag.pinged_at.iso8601
+    }
+
+    seen_user_ids = []
+    @browser_locations = @team.location_pings.browser
+      .where("pinged_at > ?", 15.minutes.ago)
+      .order(pinged_at: :desc)
+      .includes(:user)
+      .filter_map do |ping|
+        next if seen_user_ids.include?(ping.user_id)
+        seen_user_ids << ping.user_id
+        { lat: ping.latitude.to_f, lng: ping.longitude.to_f,
+          name: ping.user&.display_name || "Unknown",
+          avatarUrl: ping.user&.avatar_url.presence,
+          time: ping.pinged_at.iso8601 }
+      end
+
+    all_locs = [ *(@airtag_location ? [ @airtag_location ] : []), *@browser_locations ]
+    @average_location = if all_locs.any?
+      { lat: all_locs.sum { |l| l[:lat] } / all_locs.size,
+        lng: all_locs.sum { |l| l[:lng] } / all_locs.size }
+    end
+
     @submissions = Submission.where(team: @team)
-                             .includes(:challenge, :zone, :user)
+                             .includes(:challenge, :user, :reviewed_by_user, { zone: :challenge }, { media_attachment: :blob })
                              .order(created_at: :desc)
   end
 
