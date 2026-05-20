@@ -1,0 +1,188 @@
+<% content_for :title, "Simulation Control" %>
+
+<div class="p-6 space-y-6">
+
+  <%# ─── Header ────────────────────────────────────────────────────────── %>
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold">Simulation Control Panel</h1>
+      <p class="text-sm text-gray-500 mt-0.5" id="sim-meta">
+        <%= @run.persisted? ? "#{@run.simulation_clients.count} clients · #{@run.speed_multiplier}x speed · #{@run.simulated_elapsed_display} sim elapsed" : "No active simulation" %>
+      </p>
+    </div>
+
+    <% if @run.persisted? && (@run.running? || @run.paused?) %>
+      <div class="flex gap-2">
+        <% if @run.running? %>
+          <%= button_to "⏸ Pause", pause_admin_simulation_path, method: :post, class: "btn btn-secondary" %>
+        <% else %>
+          <%= button_to "▶ Resume", resume_admin_simulation_path, method: :post, class: "btn btn-secondary" %>
+        <% end %>
+        <%= button_to "⏹ Stop", stop_admin_simulation_path, method: :post,
+            data: { turbo_confirm: "Stop the simulation? This cannot be undone." },
+            class: "btn bg-red-600 text-white hover:bg-red-700" %>
+      </div>
+    <% end %>
+  </div>
+
+  <%# ─── Status badge ──────────────────────────────────────────────────── %>
+  <% if @run.persisted? %>
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold
+        <%= { 'setup' => 'bg-gray-100 text-gray-700',
+               'running' => 'bg-green-100 text-green-800',
+               'paused' => 'bg-yellow-100 text-yellow-800',
+               'stopped' => 'bg-red-100 text-red-700',
+               'completed' => 'bg-blue-100 text-blue-800' }[@run.status] %>">
+        <span class="w-2 h-2 rounded-full <%= @run.running? ? 'bg-green-500 animate-pulse' : @run.paused? ? 'bg-yellow-500' : 'bg-gray-400' %>"></span>
+        <%= @run.status.upcase %>
+      </span>
+      <span class="text-sm text-gray-500">
+        Approval: <strong><%= @run.approval_mode.gsub("_", " ") %></strong>
+        · <%= (@run.approval_rate * 100).round %>% approve rate
+        · <%= @run.speed_multiplier %>x speed
+      </span>
+    </div>
+  <% end %>
+
+  <%# ─── Start form (shown when no active run) ─────────────────────────── %>
+  <% unless @run.persisted? && (@run.running? || @run.paused?) %>
+    <div class="card p-5">
+      <h2 class="font-bold text-lg mb-4">Start New Simulation</h2>
+      <p class="text-sm text-gray-500 mb-4">
+        Make sure you've run <code class="bg-gray-100 px-1 rounded">rails simulation:seed</code> and
+        <code class="bg-gray-100 px-1 rounded">rails simulation:generate_media</code> first,
+        and that the server was started with <code class="bg-gray-100 px-1 rounded">SIMULATION_ENABLED=1</code>.
+      </p>
+      <%= form_with url: start_admin_simulation_path, method: :post, class: "grid grid-cols-2 md:grid-cols-4 gap-4" do |f| %>
+        <div>
+          <%= label_tag :speed_multiplier, "Speed", class: "form-label" %>
+          <%= select_tag :speed_multiplier,
+              options_for_select([["1× (real-time)", 1], ["5× faster", 5], ["10× faster", 10], ["30× faster", 30]], 10),
+              class: "form-input" %>
+        </div>
+        <div>
+          <%= label_tag :approval_mode, "Approval Mode", class: "form-label" %>
+          <%= select_tag :approval_mode,
+              options_for_select([
+                ["Auto-instant", "auto_instant"],
+                ["Auto-delayed", "auto_delayed"],
+                ["Manual (you review)", "manual"]
+              ], "auto_instant"),
+              class: "form-input" %>
+        </div>
+        <div>
+          <%= label_tag :approval_rate, "Approve Rate", class: "form-label" %>
+          <%= number_field_tag :approval_rate, 0.9, min: 0, max: 1, step: 0.05, class: "form-input" %>
+        </div>
+        <div>
+          <%= label_tag :auto_delay_seconds, "Auto-delay (sim-sec)", class: "form-label" %>
+          <%= number_field_tag :auto_delay_seconds, 120, min: 0, max: 3600, class: "form-input" %>
+        </div>
+        <div class="col-span-2 md:col-span-4">
+          <%= submit_tag "▶ Start Simulation", class: "btn btn-primary w-full" %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# ─── Client grid ────────────────────────────────────────────────────── %>
+  <% if @clients.any? %>
+
+    <div>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-bold text-lg">
+          Clients
+          <span class="text-sm font-normal text-gray-500 ml-2" id="active-count">
+            <%= @clients.count { |c| c.state != 'idle' } %> / <%= @clients.size %> active
+          </span>
+        </h2>
+        <div class="w-48 bg-gray-200 rounded-full h-2">
+          <div class="bg-green-500 h-2 rounded-full transition-all" id="active-bar"
+               style="width: <%= (@clients.count { |c| c.state != 'idle' }.to_f / [@clients.size, 1].max * 100).round %>%"></div>
+        </div>
+      </div>
+
+      <div class="space-y-4" id="client-grid">
+        <% @clients_by_team.each do |team_id, team_clients| %>
+          <% team = team_clients.first.team %>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-gray-500 mb-2"><%= team.name %></p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <%= render partial: "admin/simulation/client_card", collection: team_clients, as: :client %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <%# ─── Event log ──────────────────────────────────────────────────────── %>
+    <div>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-bold text-lg">Event Log</h2>
+        <button onclick="clearLog()" class="text-xs text-gray-400 hover:text-gray-600">Clear</button>
+      </div>
+      <div id="simulation-event-log"
+           class="bg-gray-950 text-green-400 font-mono text-xs rounded-lg p-4 h-72 overflow-y-auto">
+        <% @events.each do |e| %>
+          <div class="flex gap-2 py-0.5">
+            <span class="text-gray-500 flex-shrink-0"><%= e.occurred_at.strftime("%H:%M:%S") %></span>
+            <span><%= e.icon %> <%= e.message %></span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+  <% elsif @run.persisted? %>
+    <div class="card p-8 text-center text-gray-500">
+      No clients started yet. The simulation may still be initialising — refresh in a few seconds.
+    </div>
+  <% end %>
+
+</div>
+
+<%# ─── Live-update JS ─────────────────────────────────────────────────────── %>
+<% if @run.persisted? && (@run.running? || @run.paused?) %>
+<script>
+  const EVENTS_URL = "<%= events_admin_simulation_path(format: :json) %>";
+  let lastEventId = null;
+  const log = document.getElementById("simulation-event-log");
+
+  function fetchEvents() {
+    fetch(EVENTS_URL, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+      .then(r => r.json())
+      .then(events => {
+        if (!events.length) return;
+        const newest = events[0].id;
+        if (newest === lastEventId) return;
+
+        const newEvents = lastEventId
+          ? events.filter(e => e.id > lastEventId)
+          : events.slice(0, 10);
+
+        lastEventId = newest;
+        newEvents.forEach(e => {
+          const row = document.createElement("div");
+          row.className = "flex gap-2 py-0.5";
+          row.innerHTML = `<span class="text-gray-500 flex-shrink-0">${e.occurred_at}</span><span>${e.icon} ${e.message}</span>`;
+          log.prepend(row);
+        });
+
+        // Cap log at 200 rows to avoid memory growth
+        while (log.children.length > 200) log.removeChild(log.lastChild);
+      })
+      .catch(() => {});
+  }
+
+  function clearLog() {
+    if (log) log.innerHTML = "";
+  }
+
+  // Poll every 3 seconds
+  fetchEvents();
+  setInterval(fetchEvents, 3000);
+
+  // Reload page every 30s so client cards refresh
+  setTimeout(() => location.reload(), 30000);
+</script>
+<% end %>

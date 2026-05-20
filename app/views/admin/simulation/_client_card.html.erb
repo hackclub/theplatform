@@ -1,0 +1,40 @@
+<%
+  color_classes = {
+    "gray"   => "border-gray-300 bg-gray-50",
+    "blue"   => "border-blue-300 bg-blue-50",
+    "yellow" => "border-yellow-300 bg-yellow-50",
+    "orange" => "border-orange-300 bg-orange-50",
+    "purple" => "border-purple-300 bg-purple-50",
+    "green"  => "border-green-300 bg-green-50",
+    "cyan"   => "border-cyan-300 bg-cyan-50",
+    "red"    => "border-red-300 bg-red-50",
+    "slate"  => "border-slate-200 bg-slate-50"
+  }
+  dot_classes = {
+    "gray"   => "bg-gray-400",
+    "blue"   => "bg-blue-500",
+    "yellow" => "bg-yellow-500",
+    "orange" => "bg-orange-500",
+    "purple" => "bg-purple-500",
+    "green"  => "bg-green-500",
+    "cyan"   => "bg-cyan-500",
+    "red"    => "bg-red-500",
+    "slate"  => "bg-slate-400"
+  }
+  color = client.state_color
+%>
+
+<div class="border rounded-lg p-2.5 text-xs <%= color_classes[color] %> <%= 'opacity-50' if client.state == 'idle' %>"
+     title="<%= client.display_name %> · <%= client.state %>">
+  <div class="flex items-center justify-between mb-1">
+    <span class="font-semibold truncate max-w-[6rem]"><%= client.display_name %></span>
+    <span class="w-2 h-2 rounded-full flex-shrink-0 <%= dot_classes[color] %>"></span>
+  </div>
+  <div class="text-gray-600 truncate"><%= client.state.gsub("_", " ") %></div>
+  <% if client.target_label != "—" %>
+    <div class="text-gray-400 truncate">→ <%= client.target_label %></div>
+  <% end %>
+  <% if client.overridden? %>
+    <div class="mt-1 text-orange-600 font-bold">OVERRIDE</div>
+  <% end %>
+</div>
