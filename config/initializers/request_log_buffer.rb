@@ -33,8 +33,8 @@ ActiveSupport::Notifications.subscribe("perform_start.active_job") { RequestLogB
 Rails.application.config.after_initialize do
   device = Object.new
   device.define_singleton_method(:write) { |msg| RequestLogBuffer.append(msg); msg.to_s.length }
-  device.define_singleton_method(:close) {}
-  device.define_singleton_method(:flush) {}
+  device.define_singleton_method(:close) { }
+  device.define_singleton_method(:flush) { }
   device.define_singleton_method(:sync=) { |_| }
 
   buf_logger = ::Logger.new(device)
