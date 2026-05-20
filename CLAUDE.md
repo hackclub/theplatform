@@ -29,6 +29,8 @@ AIRTABLE_PAT            # Personal Access Token for Airtable
 AIRTABLE_BASE_KEY       # Airtable base ID
 MAP_API_URL             # Location data API endpoint
 MAP_API_TOKEN           # Bearer token for map API
+SLACK_BOT_TOKEN         # Bot token for Slack API
+SLACK_ERROR_CHANNEL     # Channel ID/name to post uncaught exceptions (e.g. #errors)
 ```
 
 Use a `.env` file (loaded by `dotenv-rails` in development/test).
