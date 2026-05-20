@@ -17,7 +17,22 @@ Rails.application.routes.draw do
   resources :teams,  only: [ :show ]
   resource :location_pings, only: [ :create ]
 
+  if Rails.env.development? && ENV["SIMULATION_ENABLED"] == "1"
+    post   "/simulation/login",          to: "simulation#login"
+    delete "/simulation/logout",         to: "simulation#logout"
+    post   "/simulation/location_ping",  to: "simulation#location_ping"
+  end
+
   namespace :admin do
+    resource :simulation, only: [ :show ] do
+      post  :start
+      post  :pause
+      post  :resume
+      post  :stop
+      get   :events
+      patch "clients/:id", to: "simulation#update_client", as: :update_client
+    end
+
     root to: "users#index"
     resources :users, only: [] do
       collection do
