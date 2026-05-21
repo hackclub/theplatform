@@ -57,6 +57,16 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.game_authorized?
   end
 
+  test "game_authorized? returns true when email is in allowed_emails whitelist" do
+    user = User.new(email: "staff@hackclub.com", hca_id: "hca_staff_test")
+    assert user.game_authorized?
+  end
+
+  test "game_authorized? returns false when email is not whitelisted and game_authorized_at is nil" do
+    user = User.new(email: "notwhitelisted@example.com", hca_id: "hca_notlisted")
+    assert_not user.game_authorized?
+  end
+
   # ── Validations ───────────────────────────────────────────────────────────
 
   test "hca_id must be unique" do

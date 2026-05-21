@@ -75,7 +75,7 @@ class User < ApplicationRecord
   end
 
   def game_authorized?
-    game_authorized_at.present?
+    game_authorized_at.present? || AllowedEmail.allows?(email)
   end
 
   def house
