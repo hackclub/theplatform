@@ -1,3 +1,22 @@
+# == Schema Information
+#
+# Table name: notifications
+#
+#  id              :bigint           not null, primary key
+#  link            :string
+#  message         :string           not null
+#  notifiable_type :string
+#  read            :boolean          default(FALSE), not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  notifiable_id   :bigint
+#  user_id         :bigint           not null
+#
+# Indexes
+#
+#  index_notifications_on_notifiable  (notifiable_type,notifiable_id)
+#  index_notifications_on_user_id     (user_id)
+#
 unread_notification:
   user: member_alice
   message: "Your team entered Times Square!"

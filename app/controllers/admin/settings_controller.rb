@@ -1,6 +1,11 @@
 class Admin::SettingsController < Admin::BaseController
   def show; end
 
+  def update
+    GameSetting.instance.update!(game_setting_params)
+    redirect_to admin_settings_path, notice: "Settings updated."
+  end
+
   def export
     challenges = Challenge.includes(:zones).order(:title).map do |c|
       {
@@ -60,6 +65,10 @@ class Admin::SettingsController < Admin::BaseController
   end
 
   private
+
+  def game_setting_params
+    params.require(:game_setting).permit(:challenges_revealed)
+  end
 
   def perform_import(data)
     ch_result   = { created: 0, updated: 0, skipped: 0 }

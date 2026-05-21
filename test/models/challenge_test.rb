@@ -1,3 +1,28 @@
+# == Schema Information
+#
+# Table name: challenges
+#
+#  id               :bigint           not null, primary key
+#  description      :text
+#  general          :boolean          default(FALSE), not null
+#  individual_media :boolean          default(FALSE), not null
+#  last_synced_at   :datetime
+#  must_keep_item   :boolean          default(FALSE), not null
+#  status           :integer          default(0), not null
+#  title            :string           not null
+#  value            :integer          default(100), not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  user_id          :bigint
+#
+# Indexes
+#
+#  index_challenges_on_user_id  (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#
 require "test_helper"
 
 class ChallengeTest < ActiveSupport::TestCase

@@ -1,3 +1,26 @@
+# == Schema Information
+#
+# Table name: teams
+#
+#  id             :bigint           not null, primary key
+#  airtag_slug    :string
+#  last_synced_at :datetime
+#  number         :integer          not null
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  captain_id     :bigint
+#  house_id       :bigint           not null
+#
+# Indexes
+#
+#  index_teams_on_captain_id           (captain_id)
+#  index_teams_on_house_id             (house_id)
+#  index_teams_on_house_id_and_number  (house_id,number) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (house_id => houses.id)
+#
 red_team_1:
   house: red_house
   number: 1

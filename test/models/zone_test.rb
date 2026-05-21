@@ -1,3 +1,26 @@
+# == Schema Information
+#
+# Table name: zones
+#
+#  id             :bigint           not null, primary key
+#  coordinates    :string
+#  last_synced_at :datetime
+#  name           :string
+#  status         :integer          default("unclaimed"), not null
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  challenge_id   :bigint
+#  external_id    :string
+#
+# Indexes
+#
+#  index_zones_on_challenge_id  (challenge_id)
+#  index_zones_on_external_id   (external_id) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (challenge_id => challenges.id) ON DELETE => nullify
+#
 require "test_helper"
 
 class ZoneTest < ActiveSupport::TestCase

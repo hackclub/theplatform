@@ -1,3 +1,20 @@
+# == Schema Information
+#
+# Table name: houses
+#
+#  id               :bigint           not null, primary key
+#  color            :string
+#  last_synced_at   :datetime
+#  name             :string           not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  head_of_house_id :bigint
+#
+# Indexes
+#
+#  index_houses_on_head_of_house_id  (head_of_house_id)
+#  index_houses_on_name              (name) UNIQUE
+#
 require "test_helper"
 
 class HouseTest < ActiveSupport::TestCase

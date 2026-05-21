@@ -37,7 +37,7 @@ Rails.application.routes.draw do
     end
     resources :submissions, only: [ :index, :show, :update ]
     resources :versions, only: [ :index ]
-    resource :settings, only: [ :show ] do
+    resource :settings, only: [ :show, :update ] do
       get  :export
       post :import
     end
