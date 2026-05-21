@@ -67,7 +67,7 @@ class Admin::SettingsController < Admin::BaseController
   private
 
   def game_setting_params
-    params.require(:game_setting).permit(:challenges_revealed)
+    params.require(:game_setting).permit(:game_started)
   end
 
   def perform_import(data)

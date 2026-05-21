@@ -90,6 +90,13 @@ class Admin::TeamsController < Admin::BaseController
 
   def assign_users
     user_ids = Array(params[:user_ids]).map(&:to_i)
+
+    emails = params[:pending_emails].to_s.split(/[\r\n,]+/).map(&:strip).reject(&:blank?)
+    emails.each do |email|
+      user = User.find_by(email: email) || User.create!(email: email, game_authorized_at: Time.current)
+      user_ids << user.id unless user_ids.include?(user.id)
+    end
+
     User.where(id: user_ids).update_all(team_id: @team.id)
     @team.users.where.not(id: user_ids).update_all(team_id: nil)
   end

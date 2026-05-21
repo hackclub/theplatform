@@ -16,7 +16,7 @@
       <span id="game_countdown"></span>
     </span>
 
-    <% if team %>
+    <% if team && @game_started %>
       <span class="pill-dark text-[10px] flex-shrink-0">
         <%= team.name %>
       </span>
@@ -117,7 +117,7 @@
   </div>
 
   <%# Stats card %>
-  <% if team %>
+  <% if team && @game_started %>
     <div class="hero-card">
       <div class="hero-stat">
         <p class="hero-stat-label">Team</p>
@@ -138,7 +138,11 @@
     <div class="hero-card">
       <div class="px-4 py-3 text-center w-full">
         <p class="hero-stat-label mb-1">Status</p>
-        <p class="font-black text-sm">Waiting for team assignment</p>
+        <% if !@game_started %>
+          <p class="font-black text-sm">Game hasn't started yet</p>
+        <% else %>
+          <p class="font-black text-sm">Waiting for team assignment</p>
+        <% end %>
       </div>
     </div>
   <% end %>
@@ -421,7 +425,7 @@
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap mb-1">
-                  <h3 class="font-black text-black leading-tight <%= "blur-sm select-none" unless @challenges_revealed %>"><%= challenge.title %></h3>
+                  <h3 class="font-black text-black leading-tight <%= "blur-sm select-none" unless @game_started %>"><%= challenge.title %></h3>
                   <% if completed %>
                     <span class="pill-green">✓ Done</span>
                   <% elsif in_review %>
@@ -429,10 +433,10 @@
                   <% end %>
                 </div>
                 <% if challenge.description.present? %>
-                  <div class="text-sm text-gray-600 <%= "blur-sm select-none" unless @challenges_revealed %>"><%= challenge.description %></div>
+                  <div class="text-sm text-gray-600 <%= "blur-sm select-none" unless @game_started %>"><%= challenge.description %></div>
                 <% end %>
                 <% if challenge.must_keep_item? %>
-                  <p class="text-xs text-gray-500 mt-1.5 italic <%= "blur-sm select-none" unless @challenges_revealed %>">Bring the item to the closing ceremony.</p>
+                  <p class="text-xs text-gray-500 mt-1.5 italic <%= "blur-sm select-none" unless @game_started %>">Bring the item to the closing ceremony.</p>
                 <% end %>
                 <% if last_rejected && !completed && !in_review %>
                   <p class="text-xs text-red-600 mt-1.5">Rejected: <%= last_rejected.rejection_reason %></p>

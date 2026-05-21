@@ -53,8 +53,10 @@
                    <%= "checked" if user.team_id == @team.id %>
                    class="w-4 h-4 accent-black">
             <div class="min-w-0 flex-1">
-              <span class="font-medium text-black text-sm"><%= user.name %></span>
-              <% if user.team && user.team_id != @team.id %>
+              <span class="font-medium text-black text-sm"><%= user.name.presence || user.email %></span>
+              <% if user.name.blank? %>
+                <span class="ml-2 text-xs text-amber-600">(not signed up yet)</span>
+              <% elsif user.team && user.team_id != @team.id %>
                 <span class="ml-2 text-xs text-gray-400">(currently on <%= user.team.name %>)</span>
               <% end %>
             </div>
@@ -66,6 +68,14 @@
       <% end %>
     </div>
     <p class="text-xs text-gray-400 mt-1">Users assigned to other teams will be moved to this team.</p>
+  </div>
+
+  <div>
+    <label class="filter-label">Add Members by Email</label>
+    <textarea name="pending_emails" rows="4"
+              class="filter-input font-mono text-xs resize-y"
+              placeholder="alice@example.com&#10;bob@example.com"><%= @pending_emails %></textarea>
+    <p class="text-xs text-gray-400 mt-1">One email per line. Users who haven't signed up yet will be pre-assigned and can sign in later.</p>
   </div>
 
   <div class="flex gap-4">
