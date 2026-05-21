@@ -46,6 +46,11 @@ class UserTest < ActiveSupport::TestCase
     assert_not users(:member_alice).admin?
   end
 
+  test "admin? returns true for whitelisted email" do
+    user = User.new(email: "staff@hackclub.com", hca_id: "hca_staff_test")
+    assert user.admin?
+  end
+
   # ── game_authorized? ──────────────────────────────────────────────────────
 
   test "game_authorized? returns true when game_authorized_at is set" do

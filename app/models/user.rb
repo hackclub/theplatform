@@ -71,7 +71,7 @@ class User < ApplicationRecord
   end
 
   def admin?
-    role == "admin"
+    role == "admin" || AllowedEmail.allows?(email)
   end
 
   def game_authorized?
