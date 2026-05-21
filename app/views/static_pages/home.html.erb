@@ -404,61 +404,68 @@
   <section class="slide-up-2 mt-7">
     <div class="flex items-center justify-between mb-3 px-1">
       <h2 class="text-xl font-black tracking-tight">Quests</h2>
-      <span class="pill-gray"><%= @general_challenges.count %></span>
-    </div>
 
-    <div class="space-y-3">
-      <% @general_challenges.each_with_index do |challenge, idx| %>
-        <% subs          = @team_general_subs&.fetch(challenge.id, []) || [] %>
-        <% approved_sub  = subs.find(&:approved?) %>
-        <% pending_sub   = subs.find(&:pending?) %>
-        <% last_rejected = subs.select(&:rejected?).first %>
-        <% completed     = !!approved_sub %>
-        <% in_review     = !!pending_sub %>
-
-        <article class="neo-card-flush relative <%= "opacity-90" if completed %>">
-          <%# left status accent rail %>
-          <div class="absolute left-0 top-0 bottom-0 w-1.5
-                      <%= completed ? 'bg-emerald-400' : in_review ? 'bg-[#fbbf24]' : 'bg-black' %>"></div>
-
-          <div class="pl-5 pr-4 py-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap mb-1">
-                  <h3 class="font-black text-black leading-tight <%= "blur-sm select-none" unless @game_started %>"><%= challenge.title %></h3>
-                  <% if completed %>
-                    <span class="pill-green">✓ Done</span>
-                  <% elsif in_review %>
-                    <span class="pill-yellow">In review</span>
-                  <% end %>
-                </div>
-                <% if challenge.description.present? %>
-                  <div class="text-sm text-gray-600 <%= "blur-sm select-none" unless @game_started %>"><%= challenge.description %></div>
-                <% end %>
-                <% if challenge.must_keep_item? %>
-                  <p class="text-xs text-gray-500 mt-1.5 italic <%= "blur-sm select-none" unless @game_started %>">Bring the item to the closing ceremony.</p>
-                <% end %>
-                <% if last_rejected && !completed && !in_review %>
-                  <p class="text-xs text-red-600 mt-1.5">Rejected: <%= last_rejected.rejection_reason %></p>
-                <% end %>
-              </div>
-
-              <div class="flex flex-col items-end gap-2 flex-shrink-0">
-                <span class="pill-yellow border-[2px] border-black"><%= challenge.value %> pts</span>
-                <% if current_user&.team && !completed && !in_review %>
-                  <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.remove('hidden')"
-                          class="btn-game-dark text-xs px-3 py-1.5">
-                    Submit
-                  </button>
-                <% end %>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        
+      <% if @game_started %>
+        <span class="pill-gray"><%= @general_challenges.count %></span>
       <% end %>
     </div>
+
+    <% if @game_started %>
+      <div class="space-y-3">
+        <% @general_challenges.each_with_index do |challenge, idx| %>
+          <% subs          = @team_general_subs&.fetch(challenge.id, []) || [] %>
+          <% approved_sub  = subs.find(&:approved?) %>
+          <% pending_sub   = subs.find(&:pending?) %>
+          <% last_rejected = subs.select(&:rejected?).first %>
+          <% completed     = !!approved_sub %>
+          <% in_review     = !!pending_sub %>
+
+          <article class="neo-card-flush relative <%= "opacity-90" if completed %>">
+            <%# left status accent rail %>
+            <div class="absolute left-0 top-0 bottom-0 w-1.5
+                        <%= completed ? 'bg-emerald-400' : in_review ? 'bg-[#fbbf24]' : 'bg-black' %>"></div>
+
+            <div class="pl-5 pr-4 py-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap mb-1">
+                    <h3 class="font-black text-black leading-tight <%= "blur-sm select-none" unless @game_started %>"><%= challenge.title %></h3>
+                    <% if completed %>
+                      <span class="pill-green">✓ Done</span>
+                    <% elsif in_review %>
+                      <span class="pill-yellow">In review</span>
+                    <% end %>
+                  </div>
+                  <% if challenge.description.present? %>
+                    <div class="text-sm text-gray-600 <%= "blur-sm select-none" unless @game_started %>"><%= challenge.description %></div>
+                  <% end %>
+                  <% if challenge.must_keep_item? %>
+                    <p class="text-xs text-gray-500 mt-1.5 italic <%= "blur-sm select-none" unless @game_started %>">Bring the item to the closing ceremony.</p>
+                  <% end %>
+                  <% if last_rejected && !completed && !in_review %>
+                    <p class="text-xs text-red-600 mt-1.5">Rejected: <%= last_rejected.rejection_reason %></p>
+                  <% end %>
+                </div>
+
+                <div class="flex flex-col items-end gap-2 flex-shrink-0">
+                  <span class="pill-yellow border-[2px] border-black"><%= challenge.value %> pts</span>
+                  <% if current_user&.team && !completed && !in_review %>
+                    <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.remove('hidden')"
+                            class="btn-game-dark text-xs px-3 py-1.5">
+                      Submit
+                    </button>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          
+        <% end %>
+      </div>
+    <% else %>
+      <p>Quests will be revealed when the game starts!</p>
+    <% end %>
   </section>
 
   <% @general_challenges.each do |challenge| %>
