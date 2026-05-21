@@ -205,8 +205,8 @@ class SubmissionTest < ActiveSupport::TestCase
     pending_sub   = build_pending_submission(challenge: new_challenge, team: @team, user: @user, with_media: true)
 
     team_size = @team.users.count
-    assert_difference "Notification.count", team_size + 1 do
-      # +1 for the submitter's individual approval notification; team_size for team broadcast
+    assert_difference "Notification.count", team_size * 2 do
+      # submission broadcast + zone broadcast
       pending_sub.update!(
         status: :approved,
         reviewed_at: Time.current,
