@@ -227,7 +227,7 @@
           </button>
           <button id="btn-edit-shape" onclick="toggleEditShape()"
             class="px-4 py-2 border-2 border-black text-black text-sm font-bold hover:bg-gray-100 transition-colors">
-            Edit Shape
+            Edit Zone
           </button>
           <button id="btn-delete-zone" onclick="deleteSelectedZone()"
             class="px-4 py-2 bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-colors">
@@ -911,53 +911,124 @@
   var editingMarkers = {};
   var editingActive = false;
 
+  function mkVertexIcon() {
+    return L.divIcon({
+      className: '',
+      html: '<div style="width:14px;height:14px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 2px #2563eb,0 2px 6px rgba(0,0,0,0.35);cursor:grab;box-sizing:border-box"></div>',
+      iconSize: [14, 14], iconAnchor: [7, 7]
+    });
+  }
+
+  function mkMidpointIcon() {
+    return L.divIcon({
+      className: '',
+      html: '<div style="width:10px;height:10px;border-radius:50%;background:#93c5fd;border:2px solid #fff;box-shadow:0 0 0 1px #3b82f6;cursor:crosshair;opacity:0.85;box-sizing:border-box"></div>',
+      iconSize: [10, 10], iconAnchor: [5, 5]
+    });
+  }
+
+  function buildEditHandles(id) {
+    var prev = editingMarkers[id] || [];
+    prev.forEach(function(m) { map.removeLayer(m); });
+    editingMarkers[id] = [];
+
+    var poly = polyIndex[id]; if (!poly) return;
+    var latlngs = poly.getLatLngs()[0];
+    var n = latlngs.length;
+
+    // Vertex markers (blue circles)
+    latlngs.forEach(function(ll, idx) {
+      var vm = L.marker([ll.lat, ll.lng], {
+        draggable: true,
+        icon: mkVertexIcon(),
+        zIndexOffset: 800
+      }).addTo(map);
+      vm._vidx = idx;
+
+      vm.on('drag', function(e) {
+        var pos = e.target.getLatLng();
+        var pts = poly.getLatLngs()[0];
+        pts[vm._vidx] = L.latLng(pos.lat, pos.lng);
+        poly.setLatLngs([pts]);
+        var coords = pts.map(function(p) { return { lat: p.lat, lng: p.lng }; });
+        var areaEl = document.getElementById('zone-area-value');
+        if (areaEl) areaEl.textContent = fmtArea(calcAreaSqMiles(coords));
+      });
+
+      vm.on('dragend', function() { buildEditHandles(id); });
+
+      // Double-click removes a vertex (minimum 3 kept)
+      vm.on('dblclick', function(e) {
+        L.DomEvent.stopPropagation(e);
+        var pts = poly.getLatLngs()[0];
+        if (pts.length <= 3) return;
+        pts.splice(vm._vidx, 1);
+        poly.setLatLngs([pts]);
+        buildEditHandles(id);
+      });
+
+      editingMarkers[id].push(vm);
+    });
+
+    // Midpoint markers — drag one to insert a new vertex
+    for (var i = 0; i < n; i++) {
+      (function(afterIdx) {
+        var j = (afterIdx + 1) % n;
+        var midLat = (latlngs[afterIdx].lat + latlngs[j].lat) / 2;
+        var midLng = (latlngs[afterIdx].lng + latlngs[j].lng) / 2;
+        var insertedIdx = null;
+
+        var mm = L.marker([midLat, midLng], {
+          draggable: true,
+          icon: mkMidpointIcon(),
+          zIndexOffset: 750
+        }).addTo(map);
+
+        mm.on('dragstart', function(e) {
+          var pos = e.target.getLatLng();
+          var pts = poly.getLatLngs()[0];
+          insertedIdx = afterIdx + 1;
+          pts.splice(insertedIdx, 0, L.latLng(pos.lat, pos.lng));
+          poly.setLatLngs([pts]);
+        });
+
+        mm.on('drag', function(e) {
+          if (insertedIdx === null) return;
+          var pos = e.target.getLatLng();
+          var pts = poly.getLatLngs()[0];
+          pts[insertedIdx] = L.latLng(pos.lat, pos.lng);
+          poly.setLatLngs([pts]);
+          var coords = pts.map(function(p) { return { lat: p.lat, lng: p.lng }; });
+          var areaEl = document.getElementById('zone-area-value');
+          if (areaEl) areaEl.textContent = fmtArea(calcAreaSqMiles(coords));
+        });
+
+        mm.on('dragend', function() {
+          insertedIdx = null;
+          buildEditHandles(id);
+        });
+
+        editingMarkers[id].push(mm);
+      })(i);
+    }
+  }
+
   function toggleEditShape() {
     if (!selectedId) return alert('Select a zone first.');
     editingActive ? stopShapeEditing() : startShapeEditing();
-  }
-
-  function mkVertexIcon(active) {
-    var bg = active ? '#60a5fa' : '#3b82f6';
-    return L.divIcon({
-      className: '',
-      html: '<div style="width:14px;height:14px;border-radius:50%;background:' + bg + ';border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);cursor:grab;transition:background .1s"></div>',
-      iconSize: [14, 14], iconAnchor: [7, 7]
-    });
   }
 
   function startShapeEditing() {
     var id = selectedId; if (!id) return;
     var poly = polyIndex[id]; if (!poly) return;
     editingActive = true;
-    document.getElementById('btn-edit-shape').classList.add('bg-blue-100');
-    document.getElementById('btn-edit-shape').textContent = 'Stop Editing';
-
-    var latlngs = poly.getLatLngs()[0];
-    editingMarkers[id] = [];
-    latlngs.forEach(function(ll, idx) {
-      var m = L.marker([ll.lat, ll.lng], {
-        icon: mkVertexIcon(false),
-        draggable: true,
-        zIndexOffset: 700
-      }).addTo(map);
-      m._vertexIndex = idx;
-
-      m.on('dragstart', function() { m.setIcon(mkVertexIcon(true)); });
-      m.on('drag', function(e) {
-        var pos = e.target.getLatLng();
-        var polyLatLngs = poly.getLatLngs()[0];
-        polyLatLngs[m._vertexIndex] = L.latLng(pos.lat, pos.lng);
-        poly.setLatLngs([polyLatLngs]);
-        var areaValue = document.getElementById('zone-area-value');
-        if (areaValue) {
-          var coords = polyLatLngs.map(function(p){ return {lat: p.lat, lng: p.lng}; });
-          areaValue.textContent = fmtArea(calcAreaSqMiles(coords));
-        }
-      });
-      m.on('dragend', function() { m.setIcon(mkVertexIcon(false)); });
-
-      editingMarkers[id].push(m);
-    });
+    var col = zoneStore[id].color;
+    poly.setStyle({ weight: 3, color: col, dashArray: '6 3', fillOpacity: 0.3 });
+    var btn = document.getElementById('btn-edit-shape');
+    btn.textContent = 'Stop Editing';
+    btn.classList.add('bg-blue-100');
+    setStatus('Drag blue handles to move vertices · drag midpoints (small circles) to add vertices · double-click a handle to delete it.');
+    buildEditHandles(id);
   }
 
   function stopShapeEditing() {
@@ -966,9 +1037,18 @@
     list.forEach(function(m) { map.removeLayer(m); });
     delete editingMarkers[id];
     editingActive = false;
+
+    if (polyIndex[id] && zoneStore[id]) {
+      var col = zoneStore[id].color;
+      polyIndex[id].setStyle({ weight: 4, color: col, dashArray: null, fillOpacity: 0.35 });
+      var pts = polyIndex[id].getLatLngs()[0];
+      zoneStore[id].coordinates = pts.map(function(p) { return { lat: p.lat, lng: p.lng }; });
+    }
+
     var btn = document.getElementById('btn-edit-shape');
-    btn.textContent = 'Edit Shape';
+    btn.textContent = 'Edit Zone';
     btn.classList.remove('bg-blue-100');
+    setStatus('Editing stopped — click Save to persist changes.');
   }
 
 
