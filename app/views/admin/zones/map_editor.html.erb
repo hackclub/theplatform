@@ -22,6 +22,23 @@
 
 <%= render 'admin/nav' %>
 
+<!-- Address search -->
+<div class="mb-4 flex items-end gap-3">
+  <form id="address-search-form" class="flex flex-1 items-end gap-3">
+    <div class="flex-1">
+      <label for="address-search-input" class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Search Address</label>
+      <input id="address-search-input" type="text"
+        class="w-full px-4 py-2.5 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50"
+        placeholder="Enter an address or place name">
+    </div>
+    <button type="submit"
+      class="px-5 py-2.5 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black">
+      Go to Location
+    </button>
+  </form>
+  <p class="text-xs text-gray-500 pb-2">Uses OpenStreetMap geocoding to jump the editor map to an address.</p>
+</div>
+
 <!-- Toolbar -->
 <div class="flex items-center gap-3 mb-4">
   <button id="btn-draw" onclick="startDrawing()"
@@ -148,6 +165,10 @@
             class="flex-1 px-4 py-2 bg-black text-white text-sm font-bold hover:bg-gray-800 transition-colors">
             Save
           </button>
+          <button id="btn-edit-shape" onclick="toggleEditShape()"
+            class="px-4 py-2 border-2 border-black text-black text-sm font-bold hover:bg-gray-100 transition-colors">
+            Edit Shape
+          </button>
           <button id="btn-delete-zone" onclick="deleteSelectedZone()"
             class="px-4 py-2 bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-colors">
             Delete
@@ -195,6 +216,7 @@
   var nextZoneNumber = ZONES_DATA.reduce(function(max, z) {
     return Math.max(max, z.id);
   }, 0) + 1;
+  var searchMarker = null;
 
   // Drawing state
   var drawingActive  = false;
@@ -211,6 +233,13 @@
     maxZoom: 19
   }).addTo(map);
 
+  var addressSearchForm = document.getElementById('address-search-form');
+  var addressSearchInput = document.getElementById('address-search-input');
+  addressSearchForm.addEventListener('submit', function(event) {
+    event.preventDefault();
+    searchAddress(addressSearchInput.value.trim());
+  });
+
   // Tooltip style
   var ts = document.createElement('style');
   ts.textContent = '.zt{background:#111827ee!important;border:1px solid #333!important;color:#fff!important;font-size:11px!important;padding:2px 7px!important;border-radius:2px!important;box-shadow:none!important}';
@@ -218,6 +247,55 @@
 
   ZONES_DATA.forEach(function(z) { addZoneToMap(z); });
   refreshZoneList();
+
+  async function searchAddress(query) {
+    var status = document.getElementById('toolbar-status');
+    if (!query) {
+      status.textContent = 'Enter an address or place name to search.';
+      return;
+    }
+
+    status.textContent = 'Searching for "' + query + '"…';
+
+    try {
+      var response = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(query), {
+        headers: { Accept: 'application/json' }
+      });
+
+      if (!response.ok) throw new Error('Geocoding request failed.');
+
+      var results = await response.json();
+      if (!results.length) {
+        status.textContent = 'No matching address found.';
+        return;
+      }
+
+      var lat = parseFloat(results[0].lat);
+      var lng = parseFloat(results[0].lon);
+      var label = results[0].display_name || query;
+
+      map.flyTo([lat, lng], 16, { duration: 0.8 });
+
+      if (searchMarker) {
+        map.removeLayer(searchMarker);
+      }
+
+      var popupContent = document.createElement('div');
+      popupContent.textContent = label;
+
+      searchMarker = L.circleMarker([lat, lng], {
+        radius: 10,
+        color: '#000000',
+        weight: 3,
+        fillColor: '#fbbf24',
+        fillOpacity: 1
+      }).addTo(map).bindPopup(popupContent).openPopup();
+
+      status.textContent = 'Showing "' + label + '".';
+    } catch (error) {
+      status.textContent = error.message || 'Unable to geocode that address.';
+    }
+  }
 
   // Auto-select zone from ?zone= query param
   (function() {
@@ -303,6 +381,19 @@
   function fmtArea(sqMiles) {
     if (sqMiles < 0.01) return (sqMiles * 640).toFixed(2) + ' ac';
     return sqMiles.toFixed(3) + ' mi²';
+  }
+
+  function fmtAreaPair(sqMiles) {
+    if (sqMiles < 0.01) {
+      return (sqMiles * 640).toFixed(2) + ' ac (' + sqMiles.toFixed(4) + ' mi²)';
+    }
+    return sqMiles.toFixed(3) + ' mi² (' + (sqMiles * 640).toFixed(1) + ' ac)';
+  }
+
+  function areaForDrawingPath(path, previewPoint) {
+    var coords = path.slice();
+    if (previewPoint) coords.push(previewPoint);
+    return calcAreaSqMiles(coords);
   }
 
   // ── SNAP ──────────────────────────────────────────────────────────────────
@@ -432,6 +523,7 @@
   }
 
   function deselectZone() {
+    if (editingActive) stopShapeEditing();
     if (selectedId && polyIndex[selectedId]) {
       var prevColor = zoneStore[selectedId].color;
       polyIndex[selectedId].setStyle({ weight: 2, fillOpacity: 0.15, color: prevColor });
@@ -451,6 +543,7 @@
     drawingMarkers = [];
     map.getContainer().style.cursor = 'crosshair';
     setStatus('Click to place vertices. Click near the first vertex to close. Esc to cancel.');
+    updateDrawingAreaStatus();
     document.getElementById('btn-draw').classList.add('hidden');
     document.getElementById('btn-cancel-draw').classList.remove('hidden');
     renderSnapMarkers();
@@ -482,6 +575,7 @@
     if (drawingPath.length === 0) {
       document.getElementById('btn-undo').classList.add('hidden');
       setStatus('Click to place vertices. Click near the first vertex to close. Esc to cancel.');
+      updateDrawingAreaStatus();
     }
   }
 
@@ -530,6 +624,8 @@
     redrawDrawingLine();
     renderSnapMarkers();
     document.getElementById('btn-undo').classList.remove('hidden');
+
+    updateDrawingAreaStatus();
 
     if (hit) {
       setStatus('Line clipped to boundary — keep drawing or close the polygon.');
@@ -580,6 +676,7 @@
     previewLine = L.polyline([[last.lat, last.lng], [end.lat, end.lng]], {
       color: color, weight: 2, dashArray: '4 3', opacity: 0.6
     }).addTo(map);
+    updateDrawingAreaStatus(end);
   });
 
   map.on('mouseout', function() {
@@ -650,6 +747,11 @@
         delete zoneStore[id];
         selectedId = newId;
         poly.bindTooltip(saved.name || 'Unnamed', { sticky: false, className: 'zt' });
+        // Transfer any active editing markers from temp id to new id
+        if (editingMarkers[id]) {
+          editingMarkers[newId] = editingMarkers[id];
+          delete editingMarkers[id];
+        }
       } else {
         zoneStore[id].name        = name;
         zoneStore[id].external_id = externalId;
@@ -662,6 +764,53 @@
     .catch(function() { showFeedback('error', 'Network error.'); });
   }
 
+  // ── SHAPE EDITING ───────────────────────────────────────────────────────
+  var editingMarkers = {};
+  var editingActive = false;
+
+  function toggleEditShape() {
+    if (!selectedId) return alert('Select a zone first.');
+    editingActive ? stopShapeEditing() : startShapeEditing();
+  }
+
+  function startShapeEditing() {
+    var id = selectedId; if (!id) return;
+    var poly = polyIndex[id]; if (!poly) return;
+    editingActive = true;
+    document.getElementById('btn-edit-shape').textContent = 'Stop Editing';
+
+    // Create draggable markers for each vertex
+    var latlngs = poly.getLatLngs()[0];
+    editingMarkers[id] = [];
+    latlngs.forEach(function(ll, idx) {
+      var m = L.marker([ll.lat, ll.lng], { draggable: true, zIndexOffset: 700 }).addTo(map);
+      m._vertexIndex = idx;
+      m.on('drag', function(e) {
+        var pos = e.target.getLatLng();
+        var polyLatLngs = poly.getLatLngs()[0];
+        polyLatLngs[m._vertexIndex] = L.latLng(pos.lat, pos.lng);
+        poly.setLatLngs([polyLatLngs]);
+        // update area display
+        var areaValue = document.getElementById('zone-area-value');
+        if (areaValue) {
+          var coords = poly.getLatLngs()[0].map(function(p){ return {lat: p.lat, lng: p.lng}; });
+          areaValue.textContent = fmtArea(calcAreaSqMiles(coords));
+        }
+      });
+      editingMarkers[id].push(m);
+    });
+  }
+
+  function stopShapeEditing() {
+    var id = selectedId; if (!id) return;
+    var list = editingMarkers[id] || [];
+    list.forEach(function(m) { map.removeLayer(m); });
+    delete editingMarkers[id];
+    editingActive = false;
+    document.getElementById('btn-edit-shape').textContent = 'Edit Shape';
+  }
+
+
   // ── DELETE ────────────────────────────────────────────────────────────────
   function deleteSelectedZone() {
     if (!selectedId) return;
@@ -669,6 +818,7 @@
     if (!confirm('Delete zone "' + (zoneStore[id].name || 'Unnamed') + '"?')) return;
 
     var isNew = parseInt(id, 10) < 0;
+    if (editingActive) stopShapeEditing();
     if (isNew) {
       map.removeLayer(polyIndex[id]);
       delete polyIndex[id];
@@ -699,6 +849,24 @@
   // ── UI HELPERS ────────────────────────────────────────────────────────────
   function setStatus(msg) {
     document.getElementById('toolbar-status').textContent = msg;
+  }
+
+  function updateDrawingAreaStatus() {
+    if (!drawingActive) return;
+    if (arguments.length > 0 && drawingPath.length >= 2) {
+      var previewPoint = arguments[0];
+      var areaWithPreview = areaForDrawingPath(drawingPath, previewPoint);
+      setStatus('Area if closed now: ' + fmtAreaPair(areaWithPreview) + ' · ' + (drawingPath.length + 1) + ' vertices considered.');
+      return;
+    }
+
+    if (drawingPath.length < 3) {
+      setStatus('Area appears after 3 vertices. ' + drawingPath.length + ' placed so far.');
+      return;
+    }
+
+    var area = areaForDrawingPath(drawingPath);
+    setStatus('Area so far: ' + fmtAreaPair(area) + ' · ' + drawingPath.length + ' vertices placed.');
   }
 
   function showFeedback(type, msg) {
@@ -757,5 +925,8 @@
   window.deselectZone       = deselectZone;
   window.saveSelectedZone   = saveSelectedZone;
   window.deleteSelectedZone = deleteSelectedZone;
+  window.toggleEditShape    = toggleEditShape;
+  window.startShapeEditing  = startShapeEditing;
+  window.stopShapeEditing   = stopShapeEditing;
 })();
 </script>
