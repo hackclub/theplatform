@@ -2,7 +2,7 @@ class Admin::UsersController < Admin::BaseController
   def sync_profiles
     synced = 0
     User.find_each do |user|
-      next if user.preferred_name.present? && user.slack_synced_at&.> (24.hours.ago)
+      next if user.preferred_name.present? && user.slack_synced_at.present? && user.slack_synced_at > 24.hours.ago
 
       if user.slack_id.present?
         user.sync_slack_profile!(force: true)
