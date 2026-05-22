@@ -30,16 +30,16 @@
     <h2 class="text-xl font-bold">All Challenges</h2>
     <div class="flex items-center gap-3">
       <span class="text-white/40 text-xs font-bold uppercase tracking-wide">Show:</span>
-      <button id="col-toggle-points" onclick="toggleChallCol('points')"
-        class="px-2.5 py-1 text-xs font-bold border border-white/40 text-white bg-white/10 hover:bg-white/20 transition-colors">
+      <button id="col-toggle-points" data-vis="off" onclick="toggleChallCol('points')"
+        class="px-2.5 py-1 text-xs font-bold border border-white/40 text-white bg-white/10 hover:bg-white/20 transition-colors opacity-40">
         Points/hr
       </button>
-      <button id="col-toggle-created" onclick="toggleChallCol('created')"
-        class="px-2.5 py-1 text-xs font-bold border border-white/40 text-white bg-white/10 hover:bg-white/20 transition-colors">
+      <button id="col-toggle-created" data-vis="off" onclick="toggleChallCol('created')"
+        class="px-2.5 py-1 text-xs font-bold border border-white/40 text-white bg-white/10 hover:bg-white/20 transition-colors opacity-40">
         Created
       </button>
-      <button id="col-toggle-modified" onclick="toggleChallCol('modified')"
-        class="px-2.5 py-1 text-xs font-bold border border-white/40 text-white bg-white/10 hover:bg-white/20 transition-colors">
+      <button id="col-toggle-modified" data-vis="off" onclick="toggleChallCol('modified')"
+        class="px-2.5 py-1 text-xs font-bold border border-white/40 text-white bg-white/10 hover:bg-white/20 transition-colors opacity-40">
         Last Modified
       </button>
       <span class="text-white/20 mx-1">|</span>
@@ -89,10 +89,10 @@
         <thead class="bg-gray-100 border-b-2 border-gray-200">
           <tr>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Title</th>
-            <th data-col="points" class="text-left px-6 py-4 font-bold text-gray-700">Points/Hour</th>
+            <th data-col="points" style="display:none" class="text-left px-6 py-4 font-bold text-gray-700">Points/Hour</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Zones</th>
-            <th data-col="created" class="text-left px-6 py-4 font-bold text-gray-700">Created</th>
-            <th data-col="modified" class="text-left px-6 py-4 font-bold text-gray-700">Last modified</th>
+            <th data-col="created" style="display:none" class="text-left px-6 py-4 font-bold text-gray-700">Created</th>
+            <th data-col="modified" style="display:none" class="text-left px-6 py-4 font-bold text-gray-700">Last modified</th>
             <th class="text-right px-6 py-4 font-bold text-gray-700">Actions</th>
           </tr>
         </thead>
@@ -108,7 +108,7 @@
                 </div>
                 <span class="flex flex-row gap-2 font-light text-sm"><%= truncate(challenge.description.to_plain_text, length: 100) %></span>
               </td>
-              <td data-col="points" class="px-6 py-4 text-gray-700 font-mono text-sm"><%= challenge.value %></td>
+              <td data-col="points" style="display:none" class="px-6 py-4 text-gray-700 font-mono text-sm"><%= challenge.value %></td>
               <td class="px-6 py-4 text-sm">
                 <% if challenge.zones.any? %>
                   <div class="flex flex-wrap gap-1">
@@ -125,11 +125,11 @@
                   <span class="text-gray-400">—</span>
                 <% end %>
               </td>
-              <td data-col="created" class="px-6 py-4 text-gray-600 text-sm">
+              <td data-col="created" style="display:none" class="px-6 py-4 text-gray-600 text-sm">
                 <div><%= challenge.created_at.strftime("%b %d, %Y") %></div>
                 <div class="text-gray-400 text-xs"><%= challenge.versions.first&.whodunnit || "—" %></div>
               </td>
-              <td data-col="modified" class="px-6 py-4 text-gray-600 text-sm">
+              <td data-col="modified" style="display:none" class="px-6 py-4 text-gray-600 text-sm">
                 <% last_update = challenge.versions.where(event: "update").last %>
                 <% if last_update %>
                   <div><%= last_update.created_at.strftime("%b %d, %Y") %></div>
