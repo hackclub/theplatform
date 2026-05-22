@@ -1,10 +1,16 @@
 class Admin::SubmissionsController < Admin::BaseController
-  before_action :set_submission, only: [ :update ]
+  before_action :set_submission, only: [ :show, :update ]
 
   def index
+    @review_all = params[:review_all] == "true"
+
     @submissions = Submission.pending
                              .includes(:zone, :challenge, :team, :user, zone: :challenge)
                              .order(created_at: :asc)
+
+    if !@review_all && current_user.head_house.present?
+      @submissions = @submissions.where(team: current_user.head_house.teams)
+    end
 
     scope = Submission.includes(:zone, :challenge, :team, :user, :reviewed_by_user, zone: :challenge)
 
@@ -18,6 +24,50 @@ class Admin::SubmissionsController < Admin::BaseController
 
     sort = params[:sort] == "oldest" ? :asc : :desc
     @all_submissions = scope.order(created_at: sort)
+  end
+
+  def show
+    @submission = Submission
+      .includes(:challenge, :user, :team, :reviewed_by_user, { zone: :challenge }, { media_attachment: :blob })
+      .find(@submission.id)
+
+    @exif = ExifService.extract(@submission.media.blob) if @submission.media.attached?
+
+    team     = @submission.team
+    sub_time = @submission.created_at
+
+    airtag_ping = team.location_pings.airtag
+                      .where("pinged_at <= ?", sub_time + 5.minutes)
+                      .order(:pinged_at).last
+    @airtag_location = airtag_ping && {
+      lat: airtag_ping.latitude.to_f,
+      lng: airtag_ping.longitude.to_f,
+      time: airtag_ping.pinged_at.iso8601
+    }
+
+    @submission_location = if @submission.latitude.present? && @submission.longitude.present?
+      { lat: @submission.latitude.to_f, lng: @submission.longitude.to_f }
+    end
+
+    @exif_location = if @exif && @exif[:gps_latitude] && @exif[:gps_longitude]
+      { lat: @exif[:gps_latitude].to_f, lng: @exif[:gps_longitude].to_f }
+    end
+
+    locs = [ @airtag_location, @submission_location, @exif_location ].compact
+    @average_location = if locs.any?
+      { lat: locs.sum { |l| l[:lat] } / locs.size, lng: locs.sum { |l| l[:lng] } / locs.size }
+    end
+
+    scope = if @submission.zone_id.present?
+      Submission.where(team: team, zone_id: @submission.zone_id)
+    elsif @submission.challenge_id.present?
+      Submission.where(team: team, challenge_id: @submission.challenge_id)
+    else
+      Submission.none
+    end
+    @past_submissions = scope.where.not(id: @submission.id)
+                             .includes(:user, :reviewed_by_user, { media_attachment: :blob })
+                             .order(created_at: :desc)
   end
 
   def update
@@ -35,7 +85,7 @@ class Admin::SubmissionsController < Admin::BaseController
   end
 
   def approve_submission
-    return redirect_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
+    return redirect_back_or_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
 
     @submission.zone_id? ? approve_zone_submission : approve_general_submission
   end
@@ -44,9 +94,17 @@ class Admin::SubmissionsController < Admin::BaseController
     zone = @submission.zone
 
     ActiveRecord::Base.transaction do
-      @submission.update!(status: :approved, reviewed_at: Time.current, reviewed_by_user: current_user)
+      @submission.update!(status: :approved, reviewed_at: Time.current, reviewed_by_user: current_user,
+                          review_note:  params[:review_note].presence,
+                          admin_notes:  params[:admin_notes].presence || @submission.admin_notes)
       zone.update!(status: :claimed)
-      zone.claims.create!(team: @submission.team, submission: @submission)
+      last_claim = zone.claims.last
+      claim = zone.claims.create!(team: @submission.team, submission: @submission)
+
+      if last_claim.present?
+        last_claim.update!(stealing_claim: claim)
+      end
+
       Submission.pending
                 .where(zone_id: zone.id)
                 .where.not(id: @submission.id)
@@ -58,36 +116,40 @@ class Admin::SubmissionsController < Admin::BaseController
                 )
     end
 
-    redirect_to admin_submissions_path, notice: "Approved. #{zone.name} is now claimed for #{@submission.team.name}."
+    redirect_back_or_to admin_submissions_path, notice: "Approved. #{zone.name} is now claimed for #{@submission.team.name}."
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to admin_submissions_path, alert: "Failed to approve: #{e.message}"
+    redirect_back_or_to admin_submissions_path, alert: "Failed to approve: #{e.message}"
   end
 
   def approve_general_submission
-    @submission.update!(status: :approved, reviewed_at: Time.current, reviewed_by_user: current_user)
-    redirect_to admin_submissions_path,
+    @submission.update!(status: :approved, reviewed_at: Time.current, reviewed_by_user: current_user,
+                        review_note:  params[:review_note].presence,
+                        admin_notes:  params[:admin_notes].presence || @submission.admin_notes)
+    redirect_back_or_to admin_submissions_path,
       notice: "Approved. #{@submission.team.name} completed \"#{@submission.effective_challenge.title}\"."
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to admin_submissions_path, alert: "Failed to approve: #{e.message}"
+    redirect_back_or_to admin_submissions_path, alert: "Failed to approve: #{e.message}"
   end
 
   def reject_submission
-    return redirect_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
+    return redirect_back_or_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
 
-    reason = params[:rejection_reason].presence || "Submission rejected."
+    reason = params[:review_note].presence || "Submission rejected."
 
     ActiveRecord::Base.transaction do
       @submission.update!(status: :rejected, rejection_reason: reason,
-                          reviewed_at: Time.current, reviewed_by_user: current_user)
+                          reviewed_at: Time.current, reviewed_by_user: current_user,
+                          admin_notes: params[:admin_notes].presence || @submission.admin_notes)
 
       if @submission.zone_id?
         zone      = @submission.zone
         remaining = Submission.pending.where(zone_id: zone.id).where.not(id: @submission.id).exists?
-        zone.update!(status: :unclaimed) unless remaining
+        zone.update!(status: :unclaimed) if zone.claims.empty? && !remaining
+        zone.update!(status: :claimed) if zone.claims.any? && !remaining
       end
     end
 
-    redirect_to admin_submissions_path, notice: "Submission rejected."
+    redirect_back_or_to admin_submissions_path, notice: "Submission rejected."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to admin_submissions_path, alert: "Failed to reject: #{e.message}"
   end

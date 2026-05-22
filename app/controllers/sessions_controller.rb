@@ -5,14 +5,20 @@ class SessionsController < ApplicationController
 
   def create
     auth = request.env["omniauth.auth"]
+    email = auth.info.email.to_s
 
-    user = User.find_or_create_from_omniauth(auth)
+    existing_user = User.find_by(hca_id: auth.uid) ||
+                    User.find_by(email: email) ||
+                    (auth.info.slack_id.present? && User.find_by(slack_id: auth.info.slack_id))
 
-    unless user.game_authorized?
-      redirect_to login_path, alert: "Your account hasn't been authorized to access the platform yet."
+    authorized = AllowedEmail.allows?(email) || existing_user&.game_authorized_at.present?
+
+    unless authorized
+      redirect_to login_path, flash: { pending: "You can't log in just yet — your account hasn't been authorized. Check back soon!" }
       return
     end
 
+    user = User.find_or_create_from_omniauth(auth)
     user.sync_slack_profile!
     session[:user_id] = user.id
 

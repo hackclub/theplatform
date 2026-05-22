@@ -53,7 +53,51 @@
     class="hidden px-5 py-2.5 bg-[#fbbf24] text-black font-bold text-sm hover:bg-yellow-400 transition-colors border-2 border-black">
     Cancel Drawing
   </button>
+  <button id="btn-align" onclick="startAlignment()"
+    class="px-5 py-2.5 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors">
+    ⟷ Align Zones
+  </button>
+  <label class="flex items-center gap-1.5 text-sm text-gray-600 font-medium">
+    <input id="align-threshold" type="number" value="15" min="1" max="500"
+      class="px-2 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 w-16 text-center">
+    m snap
+  </label>
   <span id="toolbar-status" class="text-sm text-gray-500">Click "Draw Zone" to start drawing a new zone.</span>
+  <div class="ml-auto flex items-center gap-2">
+    <input id="coords-input" type="text" placeholder="lat, lng"
+      class="px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 w-44"
+      onkeydown="if(event.key==='Enter') goToCoords()">
+    <button onclick="goToCoords()"
+      class="px-4 py-2 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors">
+      Go
+    </button>
+  </div>
+</div>
+
+<!-- Alignment Preview Bar -->
+<div id="align-bar" class="hidden flex items-center gap-3 mb-4 px-4 py-3 border-2 border-gray-300 bg-gray-50">
+  <div class="flex flex-col items-center flex-shrink-0">
+    <div class="flex border-2 border-black overflow-hidden">
+      <button id="align-btn-a" onclick="setAlignView('A')"
+        class="px-3 py-1.5 text-xs font-bold border-r border-black transition-colors hover:bg-gray-100">
+        A
+      </button>
+      <button id="align-btn-b" onclick="setAlignView('B')"
+        class="px-3 py-1.5 text-xs font-bold transition-colors bg-black text-white">
+        B
+      </button>
+    </div>
+    <span class="text-[10px] text-gray-400 mt-0.5 font-medium">original / proposed</span>
+  </div>
+  <span id="align-status" class="text-sm text-gray-700 flex-1"></span>
+  <button onclick="commitAlignment()"
+    class="px-4 py-2 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black flex-shrink-0">
+    ✓ Commit
+  </button>
+  <button onclick="discardAlignment()"
+    class="px-4 py-2 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors flex-shrink-0">
+    ✕ Discard
+  </button>
 </div>
 
 <!-- Import Modal -->
@@ -129,7 +173,7 @@
 <div class="flex gap-6" style="height: calc(100vh - 22rem); min-height: 500px;">
 
   <!-- Map -->
-  <div class="flex-1 neo-card-flush overflow-hidden">
+  <div class="flex-1 neo-card-flush overflow-hidden" style="isolation: isolate">
     <div id="map" class="w-full h-full"></div>
   </div>
 
@@ -218,6 +262,10 @@
   }, 0) + 1;
   var searchMarker = null;
 
+  // Alignment state
+  var alignState  = null;  // { original, proposed, previewLayers, changedIds }
+  var dirtyZones  = {};    // { id: true } — aligned but not yet saved
+
   // Drawing state
   var drawingActive  = false;
   var drawingPath    = [];
@@ -246,6 +294,18 @@
   document.head.appendChild(ts);
 
   ZONES_DATA.forEach(function(z) { addZoneToMap(z); });
+
+  // ── COORD NAV ─────────────────────────────────────────────────────────────
+  window.goToCoords = function() {
+    var raw = document.getElementById('coords-input').value.trim();
+    var parts = raw.split(/[\s,]+/);
+    var lat = parseFloat(parts[0]), lng = parseFloat(parts[1]);
+    if (isNaN(lat) || isNaN(lng)) {
+      alert('Enter coordinates as "lat, lng" (e.g. 40.7549, -73.9840)');
+      return;
+    }
+    map.setView([lat, lng], map.getZoom());
+  };
   refreshZoneList();
 
   async function searchAddress(query) {
@@ -545,6 +605,7 @@
     setStatus('Click to place vertices. Click near the first vertex to close. Esc to cancel.');
     updateDrawingAreaStatus();
     document.getElementById('btn-draw').classList.add('hidden');
+    document.getElementById('btn-align').classList.add('hidden');
     document.getElementById('btn-cancel-draw').classList.remove('hidden');
     renderSnapMarkers();
   }
@@ -560,6 +621,7 @@
     snapMarkers = [];
     map.getContainer().style.cursor = '';
     document.getElementById('btn-draw').classList.remove('hidden');
+    document.getElementById('btn-align').classList.remove('hidden');
     document.getElementById('btn-undo').classList.add('hidden');
     document.getElementById('btn-cancel-draw').classList.add('hidden');
     setStatus('Click "Draw Zone" to start drawing a new zone.');
@@ -745,6 +807,7 @@
                              external_id: saved.external_id, color: color };
         delete polyIndex[id];
         delete zoneStore[id];
+        delete dirtyZones[id];
         selectedId = newId;
         poly.bindTooltip(saved.name || 'Unnamed', { sticky: false, className: 'zt' });
         // Transfer any active editing markers from temp id to new id
@@ -756,6 +819,7 @@
         zoneStore[id].name        = name;
         zoneStore[id].external_id = externalId;
         zoneStore[id].coordinates = coords;
+        delete dirtyZones[id];
         poly.bindTooltip(name || 'Unnamed', { sticky: false, className: 'zt' });
       }
       refreshZoneList();
@@ -894,6 +958,7 @@
       var li    = document.createElement('li');
       var area = calcAreaSqMiles(z.coordinates || []);
       var areaStr = (z.coordinates && z.coordinates.length >= 3) ? fmtArea(area) : '';
+      var isDirty = !!dirtyZones[id];
       li.dataset.zoneId = id;
       li.className = 'px-4 py-2.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors' +
                      (id === selectedId ? ' bg-gray-100' : '');
@@ -904,13 +969,190 @@
         '</span>' +
         (isNew
           ? '<span class="text-xs font-bold text-yellow-600 flex-shrink-0">UNSAVED</span>'
-          : '<a href="' + ZONES_URL + '#zone-' + id + '" title="View in Admin" onclick="event.stopPropagation()" ' +
-              'class="text-gray-400 hover:text-black flex-shrink-0 text-sm leading-none" target="_self">↗</a>');
+          : isDirty
+            ? '<span class="text-xs font-bold text-amber-600 flex-shrink-0">MODIFIED</span>'
+            : '<a href="' + ZONES_URL + '#zone-' + id + '" title="View in Admin" onclick="event.stopPropagation()" ' +
+                'class="text-gray-400 hover:text-black flex-shrink-0 text-sm leading-none" target="_self">↗</a>');
       li.onclick = function() { selectZone(id); };
       list.appendChild(li);
     });
 
     document.getElementById('zone-count').textContent = ids.length;
+  }
+
+  // ── ALIGNMENT ─────────────────────────────────────────────────────────────
+  function geoDistM(a, b) {
+    var dlat = (b.lat - a.lat) * 111000;
+    var avgLat = (a.lat + b.lat) / 2;
+    var dlng = (b.lng - a.lng) * 111000 * Math.cos(avgLat * Math.PI / 180);
+    return Math.sqrt(dlat * dlat + dlng * dlng);
+  }
+
+  function closestOnSegM(p, a, b) {
+    var avgLat = (a.lat + b.lat) / 2;
+    var latScale = 111000, lngScale = 111000 * Math.cos(avgLat * Math.PI / 180);
+    var ex = (b.lat - a.lat) * latScale, ey = (b.lng - a.lng) * lngScale;
+    var len2 = ex * ex + ey * ey;
+    if (len2 < 1e-10) return { lat: a.lat, lng: a.lng, dist: geoDistM(p, a) };
+    var px = (p.lat - a.lat) * latScale, py = (p.lng - a.lng) * lngScale;
+    var t = Math.max(0, Math.min(1, (px * ex + py * ey) / len2));
+    var cl = { lat: a.lat + t * (b.lat - a.lat), lng: a.lng + t * (b.lng - a.lng) };
+    return { lat: cl.lat, lng: cl.lng, dist: geoDistM(p, cl) };
+  }
+
+  function nearestOnBoundary(p, coords) {
+    var n = coords.length, best = null;
+    for (var i = 0; i < n; i++) {
+      var r = closestOnSegM(p, coords[i], coords[(i + 1) % n]);
+      if (!best || r.dist < best.dist) best = r;
+    }
+    return best;
+  }
+
+  function zoneBBox(coords) {
+    var r = { minLat: Infinity, maxLat: -Infinity, minLng: Infinity, maxLng: -Infinity };
+    coords.forEach(function(c) {
+      if (c.lat < r.minLat) r.minLat = c.lat; if (c.lat > r.maxLat) r.maxLat = c.lat;
+      if (c.lng < r.minLng) r.minLng = c.lng; if (c.lng > r.maxLng) r.maxLng = c.lng;
+    });
+    return r;
+  }
+
+  function startAlignment() {
+    if (drawingActive || alignState) return;
+
+    var thresholdM = parseFloat(document.getElementById('align-threshold').value) || 15;
+    var bufDeg = thresholdM / 111000 * 2;
+
+    var ids = Object.keys(zoneStore);
+    var working = {};
+    ids.forEach(function(id) {
+      working[id] = zoneStore[id].coordinates.map(function(c) { return { lat: c.lat, lng: c.lng }; });
+    });
+
+    var changedMap = {}, totalMoved = 0;
+
+    for (var i = 0; i < ids.length; i++) {
+      for (var j = i + 1; j < ids.length; j++) {
+        var idA = ids[i], idB = ids[j];
+        var coordsA = working[idA], coordsB = working[idB];
+
+        var bA = zoneBBox(coordsA), bB = zoneBBox(coordsB);
+        if (bA.maxLat + bufDeg < bB.minLat || bB.maxLat + bufDeg < bA.minLat ||
+            bA.maxLng + bufDeg < bB.minLng || bB.maxLng + bufDeg < bA.minLng) continue;
+
+        for (var vi = 0; vi < coordsA.length; vi++) {
+          var nr = nearestOnBoundary(coordsA[vi], coordsB);
+          if (nr && nr.dist < thresholdM) {
+            var nl = parseFloat(nr.lat.toFixed(6)), ng = parseFloat(nr.lng.toFixed(6));
+            if (nl !== coordsA[vi].lat || ng !== coordsA[vi].lng) {
+              coordsA[vi] = { lat: nl, lng: ng };
+              changedMap[idA] = (changedMap[idA] || 0) + 1;
+              totalMoved++;
+            }
+          }
+        }
+
+        for (var vj = 0; vj < coordsB.length; vj++) {
+          var nr2 = nearestOnBoundary(coordsB[vj], coordsA);
+          if (nr2 && nr2.dist < thresholdM) {
+            var nl2 = parseFloat(nr2.lat.toFixed(6)), ng2 = parseFloat(nr2.lng.toFixed(6));
+            if (nl2 !== coordsB[vj].lat || ng2 !== coordsB[vj].lng) {
+              coordsB[vj] = { lat: nl2, lng: ng2 };
+              changedMap[idB] = (changedMap[idB] || 0) + 1;
+              totalMoved++;
+            }
+          }
+        }
+      }
+    }
+
+    var changedIds = Object.keys(changedMap);
+    if (changedIds.length === 0) {
+      setStatus('No zones need alignment within ' + thresholdM + 'm threshold.');
+      return;
+    }
+
+    var original = {};
+    changedIds.forEach(function(id) {
+      original[id] = zoneStore[id].coordinates.map(function(c) { return { lat: c.lat, lng: c.lng }; });
+    });
+
+    var previewLayers = {};
+    changedIds.forEach(function(id) {
+      var col = zoneStore[id].color;
+      var prev = L.polygon(working[id].map(function(c) { return [c.lat, c.lng]; }), {
+        color: col, fillColor: col, fillOpacity: 0.15, weight: 2, interactive: false
+      }).addTo(map);
+      prev.bindTooltip(zoneStore[id].name || 'Unnamed', { sticky: false, className: 'zt' });
+      previewLayers[id] = prev;
+      if (polyIndex[id]) polyIndex[id].setStyle({ opacity: 0, fillOpacity: 0 });
+    });
+
+    alignState = { original: original, proposed: working, previewLayers: previewLayers, changedIds: changedIds, viewMode: 'B' };
+
+    document.getElementById('align-bar').classList.remove('hidden');
+    document.getElementById('btn-align').classList.add('hidden');
+    document.getElementById('btn-draw').classList.add('hidden');
+    var nz = changedIds.length;
+    document.getElementById('align-status').textContent =
+      totalMoved + ' vert' + (totalMoved === 1 ? 'ex' : 'ices') +
+      ' adjusted across ' + nz + ' zone' + (nz === 1 ? '' : 's') +
+      ' — toggle A/B to compare.';
+  }
+
+  function commitAlignment() {
+    if (!alignState) return;
+    alignState.changedIds.forEach(function(id) {
+      var c = alignState.proposed[id];
+      zoneStore[id].coordinates = c.map(function(p) { return { lat: p.lat, lng: p.lng }; });
+      if (polyIndex[id]) {
+        polyIndex[id].setLatLngs(c.map(function(p) { return [p.lat, p.lng]; }));
+        var col = zoneStore[id].color;
+        polyIndex[id].setStyle({ color: col, fillColor: col, opacity: 1, fillOpacity: 0.15, weight: 2, dashArray: null });
+      }
+      map.removeLayer(alignState.previewLayers[id]);
+      dirtyZones[id] = true;
+    });
+    var n = alignState.changedIds.length;
+    alignState = null;
+    document.getElementById('align-bar').classList.add('hidden');
+    document.getElementById('btn-align').classList.remove('hidden');
+    document.getElementById('btn-draw').classList.remove('hidden');
+    setStatus(n + ' zone' + (n === 1 ? '' : 's') + ' aligned — save each to persist.');
+    refreshZoneList();
+  }
+
+  function setAlignView(mode) {
+    if (!alignState) return;
+    alignState.viewMode = mode;
+    alignState.changedIds.forEach(function(id) {
+      var col = zoneStore[id].color;
+      var normalStyle = { color: col, fillColor: col, opacity: 1, fillOpacity: 0.15, weight: 2 };
+      var hiddenStyle = { opacity: 0, fillOpacity: 0 };
+      if (polyIndex[id]) polyIndex[id].setStyle(mode === 'A' ? normalStyle : hiddenStyle);
+      if (alignState.previewLayers[id]) alignState.previewLayers[id].setStyle(mode === 'B' ? normalStyle : hiddenStyle);
+    });
+    var btnA = document.getElementById('align-btn-a');
+    var btnB = document.getElementById('align-btn-b');
+    btnA.classList.toggle('bg-black', mode === 'A'); btnA.classList.toggle('text-white', mode === 'A');
+    btnB.classList.toggle('bg-black', mode === 'B'); btnB.classList.toggle('text-white', mode === 'B');
+  }
+
+  function discardAlignment() {
+    if (!alignState) return;
+    alignState.changedIds.forEach(function(id) {
+      if (polyIndex[id]) {
+        var col = zoneStore[id].color;
+        polyIndex[id].setStyle({ color: col, fillColor: col, opacity: 1, fillOpacity: 0.15, weight: 2 });
+      }
+      map.removeLayer(alignState.previewLayers[id]);
+    });
+    alignState = null;
+    document.getElementById('align-bar').classList.add('hidden');
+    document.getElementById('btn-align').classList.remove('hidden');
+    document.getElementById('btn-draw').classList.remove('hidden');
+    setStatus('Alignment discarded.');
   }
 
   // ── KEYBOARD ──────────────────────────────────────────────────────────────
@@ -928,5 +1170,9 @@
   window.toggleEditShape    = toggleEditShape;
   window.startShapeEditing  = startShapeEditing;
   window.stopShapeEditing   = stopShapeEditing;
+  window.startAlignment     = startAlignment;
+  window.commitAlignment    = commitAlignment;
+  window.discardAlignment   = discardAlignment;
+  window.setAlignView       = setAlignView;
 })();
 </script>

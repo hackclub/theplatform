@@ -1,8 +1,7 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 # == Schema Information
 #
 # Table name: users
+# Database name: primary
 #
 #  id                 :bigint           not null, primary key
 #  avatar_url         :string
@@ -31,16 +30,62 @@
 #
 #  fk_rails_...  (team_id => teams.id)
 #
-one:
-  hca_id: MyString
-  hca_access_token: MyString
-  email: MyString
-  name: MyString
-  is_admin: false
+admin_user:
+  name: Admin User
+  email: admin@hackclub.com
+  hca_id: hca_admin_001
+  airtable_id: at_admin_001
+  role: admin
+  team: red_team_1
+  game_authorized_at: 2026-05-01 08:00:00
 
-two:
-  hca_id: MyString
-  hca_access_token: MyString
-  email: MyString
-  name: MyString
-  is_admin: false
+member_alice:
+  name: Alice Smith
+  email: alice@hackclub.com
+  hca_id: hca_alice_001
+  airtable_id: at_alice_001
+  role: member
+  team: red_team_1
+  game_authorized_at: 2026-05-01 08:00:00
+
+member_bob:
+  name: Bob Jones
+  email: bob@hackclub.com
+  hca_id: hca_bob_001
+  airtable_id: at_bob_001
+  role: member
+  team: red_team_2
+  game_authorized_at: 2026-05-01 08:00:00
+
+blue_member:
+  name: Charlie Blue
+  email: charlie@hackclub.com
+  hca_id: hca_charlie_001
+  airtable_id: at_charlie_001
+  role: member
+  team: blue_team_1
+  game_authorized_at: 2026-05-01 08:00:00
+
+blue_member_2:
+  name: Diana Blue
+  email: diana@hackclub.com
+  hca_id: hca_diana_001
+  airtable_id: at_diana_001
+  role: member
+  team: blue_team_1
+
+unassigned_member:
+  name: Eve Unassigned
+  email: eve@hackclub.com
+  hca_id: hca_eve_001
+  airtable_id: at_eve_001
+  role: member
+
+preferred_name_member:
+  name: Full Name Member
+  preferred_name: Frankie
+  email: frankie@hackclub.com
+  hca_id: hca_frankie_001
+  airtable_id: at_frankie_001
+  role: member
+  team: red_team_1

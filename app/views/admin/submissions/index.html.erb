@@ -69,7 +69,13 @@
 <div class="neo-card-flush mb-8">
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
     <h2 class="text-xl font-bold">Pending Review Queue</h2>
-    <span class="text-white/60 text-sm"><%= @submissions.count %> pending</span>
+    <span class="text-white/60 text-sm">
+      <%= @submissions.count %> pending 
+      <% if current_user.head_house.present? %>
+        | <%= @review_all ? link_to("see only my house", admin_submissions_path(review_all: false), class: "underline") : link_to("see all", admin_submissions_path(review_all: true), class: "underline") %>
+      <% end %>
+    </span>
+
   </div>
 
   <% if @submissions.empty? %>
@@ -77,7 +83,9 @@
   <% else %>
     <div class="divide-y divide-gray-200">
       <% @submissions.each do |submission| %>
-        <div class="px-6 py-6">
+        <div class="px-6 py-6 hover:bg-gray-50 transition-colors cursor-pointer"
+             onclick="window.location='<%= admin_submission_path(submission) %>'"
+             data-turbo="false">
           <div class="flex items-start gap-6">
 
             <!-- Media preview -->
@@ -103,7 +111,7 @@
                     <%= image_tag submission.media.variant(resize_to_limit: [160, 160]),
                           class: "w-40 h-40 object-cover border-2 border-black" %>
                     <button
-                      onclick='openMediaModal("image", <%= media_url.to_json %>, <%= modal_meta.to_json %>)'
+                      onclick='event.stopPropagation(); openMediaModal("image", <%= media_url.to_json %>, <%= modal_meta.to_json %>)'
                       class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100">
                       <span class="bg-white border-2 border-black text-black text-xs font-bold px-2 py-1 shadow">⤢ Expand</span>
                     </button>
@@ -115,7 +123,7 @@
                       <source src="<%= media_url %>" type="<%= blob.content_type %>">
                     </video>
                     <button
-                      onclick='openMediaModal("video", <%= media_url.to_json %>, <%= modal_meta.to_json %>, <%= blob.content_type.to_json %>)'
+                      onclick='event.stopPropagation(); openMediaModal("video", <%= media_url.to_json %>, <%= modal_meta.to_json %>, <%= blob.content_type.to_json %>)'
                       class="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100">
                       <span class="bg-white border-2 border-black text-black text-xs font-bold px-2 py-1 shadow">▶ Play</span>
                     </button>
@@ -173,23 +181,7 @@
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-3">
-                <%= button_to "Approve", admin_submission_path(submission),
-                      method: :patch,
-                      params: { submission_action: "approve" },
-                      class: "px-5 py-2.5 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black cursor-pointer",
-                      form: { data: { turbo_confirm: "Approve this submission? The zone will be claimed and all other pending submissions for it will be auto-rejected." } } %>
-
-                <%= form_with url: admin_submission_path(submission), method: :patch, class: "flex items-center gap-2" do |f| %>
-                  <%= hidden_field_tag :submission_action, "reject" %>
-                  <%= text_field_tag :rejection_reason, nil,
-                        placeholder: "Rejection reason (optional)",
-                        class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 w-56" %>
-                  <%= f.submit "Reject",
-                        class: "px-5 py-2.5 bg-red-500 text-white font-bold text-sm hover:bg-red-600 transition-colors border-2 border-red-500 cursor-pointer",
-                        data: { turbo_confirm: "Reject this submission?" } %>
-                <% end %>
-              </div>
+              <p class="text-xs text-gray-400 font-medium mt-1">Click to review →</p>
             </div>
 
           </div>
@@ -255,7 +247,8 @@
         <tbody class="divide-y divide-gray-100">
           <% @all_submissions.each do |sub| %>
             <% status_classes = { "pending" => "bg-[#fbbf24] text-black", "approved" => "bg-green-100 text-green-800", "rejected" => "bg-red-100 text-red-700" } %>
-            <tr class="hover:bg-gray-50 transition-colors align-top">
+            <tr class="hover:bg-gray-50 transition-colors align-top cursor-pointer" onclick="window.location='<%= admin_submission_path(sub) %>'"
+                data-turbo="false">
               <td class="px-4 py-3 whitespace-nowrap">
                 <span class="badge-role <%= status_classes[sub.status] %>"><%= sub.status.capitalize %></span>
               </td>

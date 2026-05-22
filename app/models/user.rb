@@ -3,6 +3,7 @@
 # == Schema Information
 #
 # Table name: users
+# Database name: primary
 #
 #  id                 :bigint           not null, primary key
 #  avatar_url         :string
@@ -37,9 +38,13 @@ class User < ApplicationRecord
   set_public_id_prefix :usr
 
   belongs_to :team, optional: true
+  has_one :house, through: :team
   has_many :challenges, foreign_key: :user_id, dependent: :nullify
   has_many :submissions, dependent: :nullify
   has_many :location_pings
+
+  has_one :captain_team, class_name: "Team", foreign_key: :captain_id, inverse_of: :captain
+  has_one :head_house, class_name: "House", foreign_key: :head_of_house_id, inverse_of: :head_of_house
 
   scope :admins, -> { where(role: "admin") }
 
@@ -50,7 +55,9 @@ class User < ApplicationRecord
     hca_id = auth.uid
     raise "Missing HCA user ID from authentication" if hca_id.blank?
 
-    user = find_by(hca_id:) || find_by(email: auth.info.email) || new
+    slack_id = auth.info.slack_id.presence
+    user = find_by(hca_id:) || find_by(email: auth.info.email) ||
+           (slack_id && find_by(slack_id:)) || new
     user.hca_id           = hca_id
     user.email            = auth.info.email           if auth.info.email.present?
     user.name             = auth.info.name            if auth.info.name.present?
@@ -67,11 +74,11 @@ class User < ApplicationRecord
   end
 
   def admin?
-    role == "admin"
+    role == "admin" || AllowedEmail.allows?(email)
   end
 
   def game_authorized?
-    game_authorized_at.present?
+    game_authorized_at.present? || AllowedEmail.allows?(email)
   end
 
   def house

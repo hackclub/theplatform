@@ -1,0 +1,89 @@
+# NOTE: submissions require media (has_one_attached), but fixture loading bypasses
+# model validations so these records can exist without actual attachments.
+# Tests that exercise media validations create submissions programmatically.
+#
+# reviewed_by_user is a non-standard association name; use explicit FK column.
+
+# == Schema Information
+#
+# Table name: submissions
+# Database name: primary
+#
+#  id                  :bigint           not null, primary key
+#  admin_notes         :text
+#  latitude            :decimal(10, 7)
+#  longitude           :decimal(10, 7)
+#  rejection_reason    :text
+#  review_note         :text
+#  reviewed_at         :datetime
+#  status              :integer          default("pending"), not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  challenge_id        :integer
+#  reviewed_by_user_id :bigint
+#  team_id             :bigint           not null
+#  user_id             :bigint           not null
+#  zone_id             :bigint
+#
+# Indexes
+#
+#  index_submissions_on_challenge_id               (challenge_id)
+#  index_submissions_on_reviewed_by_user_id        (reviewed_by_user_id)
+#  index_submissions_on_team_id                    (team_id)
+#  index_submissions_on_user_id                    (user_id)
+#  index_submissions_on_zone_id                    (zone_id)
+#  index_submissions_unique_pending_per_team_zone  (zone_id,team_id) UNIQUE WHERE (status = 0)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (challenge_id => challenges.id) ON DELETE => nullify
+#  fk_rails_...  (reviewed_by_user_id => users.id) ON DELETE => nullify
+#  fk_rails_...  (team_id => teams.id) ON DELETE => nullify
+#  fk_rails_...  (user_id => users.id) ON DELETE => nullify
+#  fk_rails_...  (zone_id => zones.id) ON DELETE => cascade
+#
+approved_zone_submission:
+  zone: claimed_zone
+  team: red_team_1
+  user: member_alice
+  status: 1
+  reviewed_at: 2026-05-01 10:00:00
+  reviewed_by_user_id: <%= ActiveRecord::FixtureSet.identify(:admin_user) %>
+
+pending_zone_submission:
+  zone: pending_zone
+  team: red_team_1
+  user: member_alice
+  status: 0
+
+rejected_zone_submission:
+  zone: times_square_zone
+  team: red_team_2
+  user: member_bob
+  status: 2
+  rejection_reason: Insufficient proof — team not visible in media
+  reviewed_at: 2026-05-01 11:00:00
+  reviewed_by_user_id: <%= ActiveRecord::FixtureSet.identify(:admin_user) %>
+
+approved_general_submission:
+  challenge: general_challenge
+  team: red_team_1
+  user: member_alice
+  status: 1
+  reviewed_at: 2026-05-01 09:00:00
+  reviewed_by_user_id: <%= ActiveRecord::FixtureSet.identify(:admin_user) %>
+
+pending_general_submission:
+  challenge: general_challenge
+  team: red_team_2
+  user: member_bob
+  status: 0
+
+# Blue team's approved submission on claimed_zone (needed for stealing tests)
+blue_approved_zone_submission:
+  zone: claimed_zone
+  team: blue_team_1
+  user: blue_member
+  status: 1
+  reviewed_at: 2026-05-01 13:00:00
+  reviewed_by_user_id: <%= ActiveRecord::FixtureSet.identify(:admin_user) %>

@@ -1,0 +1,409 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Submission #<%= @submission.id %></h1>
+    <p class="text-gray-600 mt-2"><%= @submission.created_at.strftime("%B %-d, %Y at %H:%M") %></p>
+  </div>
+  <div class="flex gap-2">
+    <%= link_to "Team", admin_team_path(@submission.team), class: "btn-game-ghost text-sm px-3 py-2" %>
+    <%= link_to "← All Submissions", admin_submissions_path, class: "btn-dark" %>
+  </div>
+</div>
+
+<%= render 'admin/nav' %>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+  <%# Left: Details %>
+  <div class="space-y-4">
+
+    <%# Challenge %>
+    <div class="neo-card">
+      <div class="text-xs font-black uppercase tracking-wide text-gray-500 mb-3">Challenge</div>
+      <% if (ch = @submission.effective_challenge) %>
+        <p class="font-bold text-black text-lg"><%= ch.title %></p>
+        <p class="text-sm text-gray-500 mt-1"><%= ch.value %> points</p>
+        <% if ch.description.present? %>
+          <p class="text-sm text-gray-600 mt-2 leading-relaxed"><%= truncate(ch.description.to_plain_text, length: 300) %></p>
+        <% end %>
+      <% else %>
+        <p class="font-bold text-black">—</p>
+      <% end %>
+      <div class="mt-3 pt-3 border-t border-gray-200">
+        <div class="text-xs font-black uppercase tracking-wide text-gray-500 mb-2">Zone</div>
+        <% if @submission.zone %>
+          <%= link_to admin_zone_path(@submission.zone), class: "font-semibold text-black text-sm underline hover:text-gray-600 transition-colors" do %>
+            <%= @submission.zone.name.presence || "—" %>
+          <% end %>
+          <p class="text-xs text-gray-400 font-mono mt-0.5"><%= @submission.zone.external_id %></p>
+        <% else %>
+          <span class="text-xs font-bold text-[#fbbf24] bg-black px-1.5 py-0.5 rounded">General</span>
+        <% end %>
+      </div>
+    </div>
+
+    <%# Team %>
+    <div class="neo-card">
+      <div class="text-xs font-black uppercase tracking-wide text-gray-500 mb-3">Team</div>
+      <%= link_to admin_team_path(@submission.team), class: "flex items-center gap-3 hover:opacity-80 transition-opacity" do %>
+        <%= image_tag @submission.team.avatar_url, class: "w-8 h-8 rounded-full border-2 border-black" %>
+        <span class="font-bold text-black"><%= @submission.team.name %></span>
+      <% end %>
+    </div>
+
+    <%# Submitter %>
+    <div class="neo-card">
+      <div class="text-xs font-black uppercase tracking-wide text-gray-500 mb-3">Submitted by</div>
+      <%= link_to user_path(@submission.user), class: "flex items-center gap-3 hover:opacity-80 transition-opacity" do %>
+        <% if @submission.user.avatar_url.present? %>
+          <%= image_tag @submission.user.avatar_url, class: "w-8 h-8 rounded-full border-2 border-black object-cover" %>
+        <% else %>
+          <div class="w-8 h-8 rounded-full border-2 border-black bg-gray-200 flex items-center justify-center text-xs font-black">
+            <%= @submission.user.display_initial %>
+          </div>
+        <% end %>
+        <div>
+          <span class="font-bold text-black"><%= @submission.user.display_name %></span>
+          <% if @submission.user.preferred_name.present? %>
+            <p class="text-xs text-gray-400">@<%= @submission.user.preferred_name %></p>
+          <% end %>
+        </div>
+      <% end %>
+      <% if @submission.user.far_from_team? %>
+        <p class="text-sm text-red-500 mt-2">⚠️ Far from team at submission time</p>
+      <% end %>
+    </div>
+
+    <%# Verdict + Review %>
+    <div class="neo-card">
+      <div class="text-xs font-black uppercase tracking-wide text-gray-500 mb-3">Verdict</div>
+      <% if @submission.approved? %>
+        <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-green-100 text-green-800 border border-green-300">Approved</span>
+      <% elsif @submission.rejected? %>
+        <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-red-100 text-red-800 border border-red-300">Rejected</span>
+      <% else %>
+        <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-yellow-100 text-yellow-800 border border-yellow-300">Pending</span>
+      <% end %>
+
+      <% if @submission.reviewed_by_user %>
+        <p class="text-xs text-gray-500 mt-3">
+          Reviewed by <%= link_to @submission.reviewed_by_user.display_name, user_path(@submission.reviewed_by_user), class: "font-semibold hover:underline" %><% if @submission.reviewed_by_user.preferred_name.present? %> <span class="text-gray-400">(@<%= @submission.reviewed_by_user.preferred_name %>)</span><% end %>
+          <% if @submission.reviewed_at %>· <%= @submission.reviewed_at.strftime("%b %-d at %H:%M") %><% end %>
+        </p>
+      <% end %>
+
+      <%# Public-facing note (sent to submitter) %>
+      <% public_note = @submission.approved? ? @submission.review_note : @submission.rejection_reason %>
+      <% if public_note.present? %>
+        <div class="mt-3 pt-3 border-t border-gray-200">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Note to submitter</p>
+          <p class="text-sm text-gray-700 whitespace-pre-wrap"><%= public_note %></p>
+        </div>
+      <% end %>
+
+      <%# Internal admin note %>
+      <% if @submission.admin_notes.present? %>
+        <div class="mt-3 pt-3 border-t border-dashed border-gray-300">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Internal note</p>
+          <p class="text-sm text-gray-600 whitespace-pre-wrap"><%= @submission.admin_notes %></p>
+        </div>
+      <% end %>
+
+      <% if @submission.pending? %>
+        <div class="mt-4 pt-4 border-t border-gray-200">
+          <div class="text-xs font-black uppercase tracking-wide text-gray-500 mb-3">Review Actions</div>
+          <%= form_with url: admin_submission_path(@submission), method: :patch, class: "space-y-2" do |f| %>
+            <%= text_area_tag :review_note, nil,
+                  placeholder: "Note for submitter (optional, sent with verdict)",
+                  rows: 2,
+                  class: "w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 resize-none" %>
+            <%= text_area_tag :admin_notes, @submission.admin_notes,
+                  placeholder: "Internal admin note (not sent to submitter)",
+                  rows: 2,
+                  class: "w-full px-3 py-2 border-2 border-gray-300 text-sm font-medium focus:outline-none focus:bg-gray-50 resize-none" %>
+            <div class="flex gap-2">
+              <%= f.submit "Approve",
+                    name: :submission_action, value: "approve",
+                    class: "flex-1 px-4 py-2.5 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black cursor-pointer",
+                    data: { turbo_confirm: "Approve this submission?" } %>
+              <%= f.submit "Reject",
+                    name: :submission_action, value: "reject",
+                    class: "flex-1 px-4 py-2.5 bg-red-500 text-white font-bold text-sm hover:bg-red-600 transition-colors border-2 border-red-500 cursor-pointer",
+                    data: { turbo_confirm: "Reject this submission?" } %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+  </div>
+
+  <%# Right: Media + EXIF %>
+  <div class="space-y-4">
+    <div class="neo-card-flush flex flex-col">
+      <div class="px-5 py-3 border-b-2 border-black bg-black text-white">
+        <span class="font-bold text-sm uppercase tracking-wide">Media</span>
+      </div>
+      <div class="flex-1 flex items-center justify-center p-4 bg-gray-50 min-h-[200px]">
+        <% if @submission.media.attached? %>
+          <% blob = @submission.media.blob %>
+          <% if blob.content_type.start_with?("image/") %>
+            <%= image_tag rails_blob_path(@submission.media, disposition: "inline"),
+                  class: "max-w-full max-h-[400px] object-contain border-2 border-black" %>
+          <% elsif blob.content_type.start_with?("video/") %>
+            <video controls class="max-w-full max-h-[400px] border-2 border-black">
+              <source src="<%= rails_blob_path(@submission.media, disposition: "inline") %>" type="<%= blob.content_type %>">
+            </video>
+          <% else %>
+            <%= link_to "Download file", rails_blob_path(@submission.media, disposition: "attachment"),
+                  class: "btn-game-ghost text-sm px-4 py-2" %>
+          <% end %>
+        <% else %>
+          <p class="text-gray-400 text-sm">No media attached.</p>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @submission.media.attached? %>
+      <% blob = @submission.media.blob %>
+      <div class="neo-card-flush">
+        <div class="px-5 py-3 border-b-2 border-black bg-black text-white">
+          <span class="font-bold text-sm uppercase tracking-wide">File Info</span>
+        </div>
+        <dl class="divide-y divide-gray-100">
+          <% file_meta = {
+               "Filename"  => blob.filename.to_s,
+               "Type"      => blob.content_type,
+               "Size"      => number_to_human_size(blob.byte_size),
+               "Uploaded"  => blob.created_at.strftime("%b %d %Y, %H:%M"),
+             } %>
+          <% bm = blob.metadata.presence || {} %>
+          <% file_meta["Dimensions"] = "#{bm["width"]} × #{bm["height"]}px" if bm["width"] && bm["height"] %>
+          <% file_meta["Duration"]   = "#{bm["duration"].round(1)}s" if bm["duration"] %>
+          <% file_meta.each do |key, value| %>
+            <div class="px-4 py-2.5 flex justify-between gap-4">
+              <dt class="text-[10px] font-bold uppercase tracking-wider text-gray-400 pt-0.5 whitespace-nowrap"><%= key %></dt>
+              <dd class="text-sm font-medium text-black font-mono text-right break-all"><%= value %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+
+      <% if @exif && !@exif[:error] %>
+        <div class="neo-card-flush">
+          <div class="px-5 py-3 border-b-2 border-black bg-black text-white">
+            <span class="font-bold text-sm uppercase tracking-wide">EXIF Data</span>
+          </div>
+          <dl class="divide-y divide-gray-100">
+            <% {
+                 make: "Make", model: "Model", date_time: "Date/Time",
+                 width: "Width", height: "Height", duration: "Duration",
+                 gps_latitude: "GPS Latitude", gps_longitude: "GPS Longitude",
+                 exposure_time: "Exposure", f_number: "f-Number",
+                 iso: "ISO", focal_length: "Focal Length",
+                 flash: "Flash", software: "Software", orientation: "Orientation"
+               }.each do |key, label| %>
+              <% value = @exif[key] %>
+              <% next if value.blank? %>
+              <div class="px-4 py-2.5 flex justify-between gap-4">
+                <dt class="text-[10px] font-bold uppercase tracking-wider text-gray-400 pt-0.5 whitespace-nowrap"><%= label %></dt>
+                <dd class="text-sm font-medium text-black font-mono text-right break-all">
+                  <% if key == :gps_latitude && @exif[:gps_longitude] %>
+                    <%= link_to "#{value}, #{@exif[:gps_longitude]}",
+                          "https://www.google.com/maps?q=#{value},#{@exif[:gps_longitude]}",
+                          target: "_blank", rel: "noopener",
+                          class: "underline hover:text-gray-600" %>
+                  <% elsif key == :gps_longitude && @exif[:gps_latitude] %>
+                    <%# already shown inline with latitude %>
+                  <% else %>
+                    <span title="<%= value %>"><%= value %></span>
+                  <% end %>
+                </dd>
+              </div>
+            <% end %>
+          </dl>
+        </div>
+      <% elsif @exif&.dig(:error) %>
+        <div class="neo-card">
+          <p class="text-xs text-gray-400 italic">EXIF: <%= @exif[:error] %></p>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+</div>
+
+<%# Location map %>
+<% if @airtag_location || @submission_location || @exif_location %>
+  <%# Build the list of available layers for the button bar %>
+  <% location_layers = [] %>
+  <% location_layers << ["airtag",    "AirTag"]   if @airtag_location %>
+  <% location_layers << ["geolocated","Geolocated"] if @submission_location %>
+  <% location_layers << ["photo",     "Photo GPS"] if @exif_location %>
+  <% location_layers << ["average",   "Average"]  if @average_location %>
+
+  <div class="neo-card-flush mb-8">
+    <div class="px-5 py-4 border-b-2 border-black bg-black text-white flex items-center justify-between">
+      <span class="font-bold text-sm uppercase tracking-wide">Location at Submission</span>
+      <div class="flex gap-1">
+        <% location_layers.each_with_index do |(key, label), i| %>
+          <button onclick="setLocationMode('<%= key %>')" id="mode-btn-<%= key %>"
+                  class="px-3 py-1 text-xs font-bold border border-white/30 transition-colors <%= i == 0 ? 'bg-white text-black' : 'text-white hover:bg-white/10' %>">
+            <%= label %>
+          </button>
+        <% end %>
+      </div>
+    </div>
+    <div id="submission-map" class="w-full" style="height: 350px;"></div>
+  </div>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function() {
+      var airtagLocation     = <%= raw @airtag_location.to_json %>;
+      var submissionLocation = <%= raw @submission_location.to_json %>;
+      var exifLocation       = <%= raw @exif_location.to_json %>;
+      var averageLocation    = <%= raw @average_location.to_json %>;
+
+      var map = L.map('submission-map');
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }).addTo(map);
+
+      var airtagLayer = L.layerGroup();
+      var geoLayer    = L.layerGroup();
+      var photoLayer  = L.layerGroup();
+      var avgLayer    = L.layerGroup();
+
+      if (airtagLocation) {
+        L.marker([airtagLocation.lat, airtagLocation.lng])
+          .bindPopup('<div style="font-size:13px"><strong>AirTag</strong><br>' + new Date(airtagLocation.time).toLocaleString() + '</div>')
+          .addTo(airtagLayer);
+      }
+      if (submissionLocation) {
+        L.marker([submissionLocation.lat, submissionLocation.lng])
+          .bindPopup('<div style="font-size:13px"><strong>Browser geolocation</strong><br>Captured at submit time</div>')
+          .addTo(geoLayer);
+      }
+      if (exifLocation) {
+        L.marker([exifLocation.lat, exifLocation.lng])
+          .bindPopup('<div style="font-size:13px"><strong>Photo GPS</strong><br>Embedded in image EXIF</div>')
+          .addTo(photoLayer);
+      }
+      if (averageLocation) {
+        L.marker([averageLocation.lat, averageLocation.lng])
+          .bindPopup('<div style="font-size:13px"><strong>Average of all sources</strong></div>')
+          .addTo(avgLayer);
+      }
+
+      var defaultMode = airtagLocation ? 'airtag'
+                      : submissionLocation ? 'geolocated'
+                      : exifLocation ? 'photo'
+                      : 'average';
+      var layers = { airtag: airtagLayer, geolocated: geoLayer, photo: photoLayer, average: avgLayer };
+      var currentLayer = layers[defaultMode];
+      currentLayer.addTo(map);
+
+      var allPoints = [];
+      if (airtagLocation)     allPoints.push([airtagLocation.lat, airtagLocation.lng]);
+      if (submissionLocation) allPoints.push([submissionLocation.lat, submissionLocation.lng]);
+      if (exifLocation)       allPoints.push([exifLocation.lat, exifLocation.lng]);
+
+      if (allPoints.length > 1) {
+        map.fitBounds(L.latLngBounds(allPoints), { padding: [40, 40] });
+      } else if (allPoints.length === 1) {
+        map.setView(allPoints[0], 15);
+      } else if (averageLocation) {
+        map.setView([averageLocation.lat, averageLocation.lng], 15);
+      }
+
+      window.setLocationMode = function(mode) {
+        map.removeLayer(currentLayer);
+        currentLayer = layers[mode];
+        currentLayer.addTo(map);
+        Object.keys(layers).forEach(function(m) {
+          var btn = document.getElementById('mode-btn-' + m);
+          if (!btn) return;
+          btn.classList.toggle('bg-white',          m === mode);
+          btn.classList.toggle('text-black',        m === mode);
+          btn.classList.toggle('text-white',        m !== mode);
+          btn.classList.toggle('hover:bg-white/10', m !== mode);
+        });
+      };
+
+      setLocationMode(defaultMode);
+    })();
+  </script>
+<% end %>
+
+<%# Past submissions from same team + challenge %>
+<% if @past_submissions.any? %>
+  <div class="neo-card-flush mb-8">
+    <div class="px-5 py-4 border-b-2 border-black bg-black text-white flex items-center justify-between">
+      <span class="font-bold text-sm uppercase tracking-wide">Past Submissions · Same Team &amp; Challenge</span>
+      <span class="text-sm font-bold opacity-70"><%= @past_submissions.count %></span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b-2 border-black text-left text-xs font-black uppercase tracking-wide text-gray-500">
+            <th class="px-5 py-3">Status</th>
+            <th class="px-5 py-3">Submitted by</th>
+            <th class="px-5 py-3">When</th>
+            <th class="px-5 py-3">Reviewed by</th>
+            <th class="px-5 py-3">Media</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <% @past_submissions.each do |sub| %>
+            <% status_classes = { "pending" => "bg-[#fbbf24] text-black", "approved" => "bg-green-100 text-green-800", "rejected" => "bg-red-100 text-red-700" } %>
+            <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='<%= admin_submission_path(sub) %>'"
+                data-turbo="false">
+              <td class="px-5 py-3">
+                <span class="badge-role <%= status_classes[sub.status] %>"><%= sub.status.capitalize %></span>
+                <% if sub.rejected? && sub.rejection_reason.present? %>
+                  <p class="text-xs text-red-600 mt-1 max-w-[180px] truncate" title="<%= sub.rejection_reason %>"><%= sub.rejection_reason %></p>
+                <% end %>
+              </td>
+              <td class="px-5 py-3">
+                <p class="font-medium text-black"><%= sub.user&.display_name || "—" %></p>
+                <% if sub.user&.preferred_name.present? %>
+                  <p class="text-xs text-gray-400">@<%= sub.user.preferred_name %></p>
+                <% end %>
+              </td>
+              <td class="px-5 py-3 whitespace-nowrap">
+                <p class="text-black"><%= sub.created_at.strftime("%b %-d, %H:%M") %></p>
+                <p class="text-xs text-gray-400"><%= time_ago_in_words(sub.created_at) %> ago</p>
+              </td>
+              <td class="px-5 py-3">
+                <% if sub.reviewed_by_user %>
+                  <p class="font-medium text-black"><%= sub.reviewed_by_user.display_name %></p>
+                  <% if sub.reviewed_by_user.preferred_name.present? %>
+                    <p class="text-xs text-gray-400">@<%= sub.reviewed_by_user.preferred_name %></p>
+                  <% end %>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-5 py-3">
+                <% if sub.media.attached? %>
+                  <% if sub.media.blob.content_type.start_with?("image/") %>
+                    <%= image_tag sub.media.variant(resize_to_limit: [48, 48]),
+                          class: "w-12 h-12 object-cover border-2 border-black" %>
+                  <% elsif sub.media.blob.content_type.start_with?("video/") %>
+                    <span class="text-xs text-gray-500 font-mono">video</span>
+                  <% else %>
+                    <span class="text-xs text-gray-500 font-mono">file</span>
+                  <% end %>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% end %>

@@ -64,6 +64,9 @@
 
                   <div class="flex items-center gap-2">
                     <span class="badge-role bg-gray-600 text-white"><%= team.points %> pts</span>
+                    <% unless team.captain %>
+                      <span class="badge-role bg-amber-400 text-black">No captain</span>
+                    <% end %>
                     <% if pending.any? %>
                       <span class="badge-role bg-[#fbbf24] text-black"><%= pending.count %> pending</span>
                     <% end %>
@@ -94,6 +97,12 @@
                         <%= member.name&.first&.upcase || '?' %>
                       </div>
                       <span class="text-xs font-medium text-black"><%= member.name %></span>
+                      <% if member.far_from_team? %>
+                        <span class="badge-role badge-role-user text-[10px] py-0">⚠️ Far from team</span>
+                      <% end %>
+                      <% if team.captain == member %>
+                        <span class="badge-role badge-role-admin text-[10px] py-0">captain</span>
+                      <% end %>
                       <% if member.admin? %>
                         <span class="badge-role badge-role-admin text-[10px] py-0">admin</span>
                       <% end %>

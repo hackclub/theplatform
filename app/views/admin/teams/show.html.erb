@@ -6,7 +6,11 @@
       <p class="text-gray-600 mt-2">AirTag location history</p>
     </div>
   </div>
-  <%= link_to "← Back to Teams", admin_teams_path, class: "btn-dark" %>
+  <div class="flex gap-2">
+    <%= link_to "Public Profile", team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
+    <%= link_to "Edit", edit_admin_team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
+    <%= link_to "← Back to Teams", admin_teams_path, class: "btn-dark" %>
+  </div>
 </div>
 <%= render 'admin/nav' %>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -23,47 +27,300 @@
     <div class="font-bold text-black"><%= @team.users.count %></div>
   </div>
 </div>
+<% unless @team.captain %>
+  <div class="neo-card border-amber-400 bg-amber-50 mb-6 flex items-center gap-3">
+    <span class="text-amber-600 font-black text-lg">!</span>
+    <p class="text-amber-800 font-semibold text-sm">This team has no captain assigned. <%= link_to "Assign one", edit_admin_team_path(@team), class: "underline hover:no-underline" %>.</p>
+  </div>
+<% end %>
+
 <div class="neo-card-flush mb-8">
   <div class="px-5 py-4 border-b-2 border-black bg-black text-white flex items-center justify-between">
-    <span class="font-bold text-sm uppercase tracking-wide">Travel History</span>
-    <span class="text-sm font-bold opacity-70"><%= @pings.count %> pings</span>
+    <span class="font-bold text-sm uppercase tracking-wide">Members</span>
+    <span class="text-sm font-bold opacity-70"><%= @members.count %></span>
   </div>
-  <% if @pings.empty? %>
-    <div class="px-5 py-8 text-center text-gray-400">No location data recorded yet.</div>
+  <% if @members.empty? %>
+    <div class="px-5 py-8 text-center text-gray-400">No members on this team.</div>
   <% else %>
-    <div id="airtag-map" class="w-full" style="height: 400px;"></div>
+    <ul class="divide-y divide-gray-100">
+      <% @members.each do |user| %>
+        <li>
+          <%= link_to user_path(user), class: "flex items-center gap-4 px-5 py-3 hover:bg-gray-50 transition-colors" do %>
+            <% if user.avatar_url.present? %>
+              <%= image_tag user.avatar_url, class: "w-10 h-10 rounded-full border-2 border-black object-cover flex-shrink-0" %>
+            <% else %>
+              <div class="w-10 h-10 rounded-full border-2 border-black bg-gray-200 flex items-center justify-center text-sm font-black flex-shrink-0">
+                <%= user.display_initial %>
+              </div>
+            <% end %>
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-black text-sm truncate"><%= user.display_name %></p>
+              <p class="text-xs text-gray-500 truncate"><%= user.email %></p>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <% if @team.captain_id == user.id %>
+                <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-[#fbbf24] border border-black">Captain</span>
+              <% end %>
+              <% if user.admin? %>
+                <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-black text-white">Admin</span>
+              <% end %>
+            </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
   <% end %>
 </div>
+
+<div class="neo-card-flush mb-8">
+  <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
+    <p class="text-xs font-bold uppercase tracking-widest text-white/70">Location History · <%= @pings.size %> pings</p>
+  </div>
+  <% if @pings.any? %>
+    <div class="px-5 py-3 border-b-2 border-gray-100 flex gap-2">
+      <button id="toggle-airtag" onclick="toggleAdminTeamPingLayer('airtag')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-black text-white transition-colors">AirTag</button>
+      <button id="toggle-browser" onclick="toggleAdminTeamPingLayer('browser')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Browser</button>
+      <button id="toggle-average" onclick="toggleAdminTeamPingLayer('average')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Average</button>
+    </div>
+    <div id="location-history-map" class="w-full" style="height: 400px;"></div>
+  <% else %>
+    <div class="px-5 py-8 text-center text-gray-400">No location data recorded yet.</div>
+  <% end %>
+</div>
+
 <% if @pings.any? %>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     (function() {
-      var pings = <%= raw @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601 } }.to_json %>;
+      var pings = <%= raw @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601, kind: p[:method] } }.to_json %>;
 
-      var map = L.map('airtag-map');
-
+      var map = L.map('location-history-map');
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19
       }).addTo(map);
 
-      var latLngs = pings.map(function(p) { return [p.lat, p.lng]; });
+      function buildLayer(subset, color, label) {
+        var group = L.layerGroup();
+        if (subset.length === 0) return group;
+        if (subset.length > 1) {
+          L.polyline(subset.map(function(p) { return [p.lat, p.lng]; }), { color: color, weight: 2, opacity: 0.9 }).addTo(group);
+        }
+        subset.forEach(function(p, i) {
+          var isLatest = i === subset.length - 1;
+          var markerColor = isLatest ? '#ef4444' : color;
+          L.circleMarker([p.lat, p.lng], { radius: isLatest ? 7 : 5, color: markerColor, fillColor: markerColor, fillOpacity: 0.85, weight: 1.5 })
+            .addTo(group)
+            .bindPopup('<div style="font-size:13px"><strong>' + label + (isLatest ? ' · Latest' : '') + '</strong><br>' + new Date(p.time).toLocaleString() + '</div>');
+        });
+        return group;
+      }
 
-      L.polyline(latLngs, {
-        color: '#111827',
-        opacity: 0.9,
-        weight: 2
-      }).addTo(map);
+      var airtagPings  = pings.filter(function(p) { return p.kind === 'airtag'; });
+      var browserPings = pings.filter(function(p) { return p.kind === 'browser'; });
 
-      pings.forEach(function(p) {
-        L.marker([p.lat, p.lng])
-          .addTo(map)
-          .bindPopup('<div style="font-size:13px">' + new Date(p.time).toLocaleString() + '</div>');
-      });
+      var avgLat = pings.reduce(function(s, p) { return s + p.lat; }, 0) / pings.length;
+      var avgLng = pings.reduce(function(s, p) { return s + p.lng; }, 0) / pings.length;
+      var avgGroup = L.layerGroup();
+      L.marker([avgLat, avgLng])
+        .addTo(avgGroup)
+        .bindPopup('<div style="font-size:13px"><strong>Average location</strong><br>(' + avgLat.toFixed(5) + ', ' + avgLng.toFixed(5) + ')</div>');
 
-      var bounds = L.latLngBounds(latLngs);
-      map.fitBounds(bounds, { padding: [20, 20] });
+      var layers = {
+        airtag:  buildLayer(airtagPings,  '#111827', 'AirTag'),
+        browser: buildLayer(browserPings, '#2563eb', 'Browser'),
+        average: avgGroup
+      };
+
+      layers.airtag.addTo(map);
+
+      var boundsSource = airtagPings.length > 0 ? airtagPings : pings;
+      map.fitBounds(L.latLngBounds(boundsSource.map(function(p) { return [p.lat, p.lng]; })), { padding: [20, 20] });
+
+      window.toggleAdminTeamPingLayer = function(name) {
+        var layer = layers[name];
+        var btn = document.getElementById('toggle-' + name);
+        if (map.hasLayer(layer)) {
+          map.removeLayer(layer);
+          btn.classList.remove('bg-black', 'text-white');
+          btn.classList.add('bg-white', 'text-black');
+        } else {
+          layer.addTo(map);
+          btn.classList.remove('bg-white', 'text-black');
+          btn.classList.add('bg-black', 'text-white');
+        }
+      };
+
+      window.zoomToPoint = function(lat, lng) {
+        map.flyTo([lat, lng], 17, { duration: 0.5 });
+        document.getElementById('location-history-map').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
     })();
   </script>
+
+  <% airtag_pings = @pings.select { |p| p[:method] == "airtag" }.reverse %>
+  <% if airtag_pings.any? %>
+    <div class="neo-card-flush mb-8">
+      <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
+        <p class="text-xs font-bold uppercase tracking-widest text-white/70">AirTag Ping Log</p>
+        <% if @team.airtag_slug.present? %>
+          <span class="text-white/50 text-xs font-mono"><%= @team.airtag_slug %></span>
+        <% end %>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b-2 border-gray-100 text-left">
+              <th class="px-5 py-2 text-xs font-bold uppercase tracking-wide text-gray-400">Time</th>
+              <th class="px-5 py-2 text-xs font-bold uppercase tracking-wide text-gray-400">Latitude</th>
+              <th class="px-5 py-2 text-xs font-bold uppercase tracking-wide text-gray-400">Longitude</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100" id="ping-log-tbody">
+            <% airtag_pings.each_with_index do |ping, i| %>
+              <tr data-ping-row="<%= i %>"
+                  data-lat="<%= ping.latitude.to_f %>"
+                  data-lng="<%= ping.longitude.to_f %>"
+                  onclick="pingRowClick(this)"
+                  class="<%= i.zero? ? 'bg-red-50' : '' %> hover:bg-yellow-50 cursor-pointer transition-colors">
+                <td class="px-5 py-2.5 font-mono text-xs text-gray-700 whitespace-nowrap">
+                  <%= ping.pinged_at.strftime("%b %-d, %H:%M:%S") %>
+                  <% if i.zero? %>
+                    <span class="ml-1.5 text-red-500 font-bold">latest</span>
+                  <% end %>
+                </td>
+                <td class="px-5 py-2.5 font-mono text-xs text-gray-700"><%= ping.latitude %></td>
+                <td class="px-5 py-2.5 font-mono text-xs text-gray-700"><%= ping.longitude %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 border-t-2 border-gray-100 flex items-center justify-between">
+        <span class="text-xs text-gray-500" id="ping-page-info"></span>
+        <div class="flex gap-2">
+          <button onclick="pingPage(-1)" id="ping-prev"
+                  class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors disabled:opacity-30 disabled:cursor-not-allowed">← Prev</button>
+          <button onclick="pingPage(1)" id="ping-next"
+                  class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors disabled:opacity-30 disabled:cursor-not-allowed">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        var PAGE_SIZE = 10;
+        var currentPage = 0;
+        var rows = Array.from(document.querySelectorAll('[data-ping-row]'));
+        var total = rows.length;
+        var selectedRow = null;
+
+        function render() {
+          var start = currentPage * PAGE_SIZE;
+          var end = start + PAGE_SIZE;
+          rows.forEach(function(row, i) {
+            row.style.display = (i >= start && i < end) ? '' : 'none';
+          });
+          document.getElementById('ping-page-info').textContent =
+            'Showing ' + (start + 1) + '–' + Math.min(end, total) + ' of ' + total;
+          document.getElementById('ping-prev').disabled = currentPage === 0;
+          document.getElementById('ping-next').disabled = end >= total;
+        }
+
+        window.pingPage = function(dir) {
+          currentPage += dir;
+          render();
+        };
+
+        window.pingRowClick = function(row) {
+          if (selectedRow) {
+            selectedRow.classList.remove('ring-2', 'ring-inset', 'ring-black');
+          }
+          row.classList.add('ring-2', 'ring-inset', 'ring-black');
+          selectedRow = row;
+          var lat = parseFloat(row.dataset.lat);
+          var lng = parseFloat(row.dataset.lng);
+          if (window.zoomToPoint) window.zoomToPoint(lat, lng);
+        };
+
+        render();
+      })();
+    </script>
+  <% end %>
 <% end %>
+
+<div class="neo-card-flush mb-8">
+  <div class="px-5 py-4 border-b-2 border-black bg-black text-white flex items-center justify-between">
+    <span class="font-bold text-sm uppercase tracking-wide">Submission History</span>
+    <span class="text-sm font-bold opacity-70"><%= @submissions.count %></span>
+  </div>
+  <% if @submissions.empty? %>
+    <div class="px-5 py-8 text-center text-gray-400">No submissions yet.</div>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b-2 border-black text-left text-xs font-black uppercase tracking-wide text-gray-500">
+            <th class="px-5 py-3">Challenge</th>
+            <th class="px-5 py-3">Submission</th>
+            <th class="px-5 py-3">Submitted</th>
+            <th class="px-5 py-3">Member</th>
+            <th class="px-5 py-3">Reviewed by</th>
+            <th class="px-5 py-3">Verdict</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <% @submissions.each do |sub| %>
+            <% challenge = sub.effective_challenge %>
+            <%= link_to admin_submission_path(sub), class: "contents" do %>
+            <tr class="hover:bg-gray-50 cursor-pointer">
+              <td class="px-5 py-3 font-medium text-black">
+                <%= challenge&.title || "—" %>
+              </td>
+              <td class="px-5 py-3">
+                <% if sub.media.attached? %>
+                  <%= link_to "View", rails_blob_path(sub.media, disposition: "inline"),
+                        target: "_blank",
+                        class: "text-black font-bold underline underline-offset-2 hover:no-underline" %>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-5 py-3 text-gray-600 whitespace-nowrap">
+                <%= sub.created_at.strftime("%b %-d, %H:%M") %>
+              </td>
+              <td class="px-5 py-3">
+                <% if sub.user %>
+                  <%= link_to sub.user.display_name, user_path(sub.user),
+                        class: "font-medium text-black hover:underline" %>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-5 py-3">
+                <% if sub.reviewed_by_user %>
+                  <%= link_to sub.reviewed_by_user.display_name, user_path(sub.reviewed_by_user),
+                        class: "font-medium text-black hover:underline" %>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-5 py-3">
+                <% if sub.approved? %>
+                  <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-green-100 text-green-800 border border-green-300">Approved</span>
+                <% elsif sub.rejected? %>
+                  <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-red-100 text-red-800 border border-red-300"
+                        title="<%= sub.rejection_reason %>">Rejected</span>
+                <% else %>
+                  <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-yellow-100 text-yellow-800 border border-yellow-300">Pending</span>
+                <% end %>
+              </td>
+            </tr>
+            <% end %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

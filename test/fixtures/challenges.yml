@@ -1,0 +1,52 @@
+# Zone-based challenges (general: false)
+# == Schema Information
+#
+# Table name: challenges
+# Database name: primary
+#
+#  id               :bigint           not null, primary key
+#  description      :text
+#  general          :boolean          default(FALSE), not null
+#  individual_media :boolean          default(FALSE), not null
+#  last_synced_at   :datetime
+#  must_keep_item   :boolean          default(FALSE), not null
+#  status           :integer          default(0), not null
+#  title            :string           not null
+#  value            :integer          default(100), not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  user_id          :bigint
+#
+# Indexes
+#
+#  index_challenges_on_user_id  (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#
+zone_challenge_hard:
+  title: Photograph the landmark
+  value: 100
+  general: false
+  must_keep_item: false
+  individual_media: false
+
+zone_challenge_easy:
+  title: Find the street sign
+  value: 10
+  general: false
+  must_keep_item: false
+
+# General challenges (general: true)
+general_challenge:
+  title: Share a hack you built
+  value: 50
+  general: true
+  must_keep_item: false
+
+must_keep_challenge:
+  title: Collect a subway map
+  value: 200
+  general: true
+  must_keep_item: true

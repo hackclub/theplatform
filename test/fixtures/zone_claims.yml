@@ -1,0 +1,30 @@
+# Zone::Claim is a namespaced model; Rails can't auto-resolve association
+# shorthands, so we use explicit FK columns with ERB fixture-ID helpers
+# and provide timestamps manually.
+
+# == Schema Information
+#
+# Table name: zone_claims
+# Database name: primary
+#
+#  id                :bigint           not null, primary key
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  stealing_claim_id :bigint
+#  submission_id     :bigint           not null
+#  team_id           :bigint           not null
+#  zone_id           :bigint           not null
+#
+# Indexes
+#
+#  index_zone_claims_on_stealing_claim_id  (stealing_claim_id)
+#  index_zone_claims_on_submission_id      (submission_id)
+#  index_zone_claims_on_team_id            (team_id)
+#  index_zone_claims_on_zone_id            (zone_id)
+#
+first_claim:
+  zone_id: <%= ActiveRecord::FixtureSet.identify(:claimed_zone) %>
+  team_id: <%= ActiveRecord::FixtureSet.identify(:red_team_1) %>
+  submission_id: <%= ActiveRecord::FixtureSet.identify(:approved_zone_submission) %>
+  created_at: 2026-05-01 10:05:00
+  updated_at: 2026-05-01 10:05:00

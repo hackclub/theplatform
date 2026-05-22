@@ -71,7 +71,7 @@ class Admin::ChallengesController < Admin::BaseController
   end
 
   def load_zones
-    @zones = Zone.order(Arel.sql("CAST(external_id AS INTEGER), external_id, name"))
+    @zones = Zone.order(Arel.sql("CASE WHEN external_id ~ '^[0-9]+$' THEN external_id::integer ELSE NULL END IS NULL, CASE WHEN external_id ~ '^[0-9]+$' THEN external_id::integer ELSE NULL END, external_id, name"))
   end
 
   def challenge_params

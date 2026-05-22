@@ -25,7 +25,8 @@
       <tbody class="divide-y divide-gray-100">
         <% status_classes = { "pending" => "bg-[#fbbf24] text-black", "approved" => "bg-green-100 text-green-800", "rejected" => "bg-red-100 text-red-700" } %>
         <% submissions.each do |sub| %>
-          <tr class="hover:bg-gray-50 transition-colors align-top">
+          <tr class="hover:bg-gray-50 transition-colors align-top cursor-pointer" onclick="window.location='<%= admin_submission_path(sub) %>'"
+              data-turbo="false">
             <td class="px-4 py-3 whitespace-nowrap">
               <span class="badge-role <%= status_classes[sub.status] %>"><%= sub.status.capitalize %></span>
             </td>
@@ -47,7 +48,10 @@
               </td>
             <% end %>
             <td class="px-4 py-3">
-              <p class="text-sm font-medium text-black"><%= sub.user.name %></p>
+              <p class="text-sm font-medium text-black"><%= sub.user.display_name %></p>
+              <% if sub.user.preferred_name.present? %>
+                <p class="text-xs text-gray-400">@<%= sub.user.preferred_name %></p>
+              <% end %>
               <p class="text-xs text-gray-400"><%= sub.team.name %></p>
             </td>
             <td class="px-4 py-3 whitespace-nowrap">
@@ -56,7 +60,10 @@
             </td>
             <td class="px-4 py-3">
               <% if sub.reviewed_by_user %>
-                <p class="text-sm text-black"><%= sub.reviewed_by_user.name %></p>
+                <p class="text-sm text-black"><%= sub.reviewed_by_user.display_name %></p>
+                <% if sub.reviewed_by_user.preferred_name.present? %>
+                  <p class="text-xs text-gray-400">@<%= sub.reviewed_by_user.preferred_name %></p>
+                <% end %>
                 <p class="text-xs text-gray-400"><%= sub.reviewed_at&.strftime("%b %d, %H:%M") %></p>
                 <% if sub.rejected? && sub.rejection_reason.present? %>
                   <p class="text-xs text-red-600 mt-1 max-w-xs"><%= sub.rejection_reason %></p>

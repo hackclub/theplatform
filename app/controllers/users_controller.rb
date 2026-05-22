@@ -7,7 +7,9 @@ class UsersController < ApplicationController
     @teammates = @user.team ? @user.team.users.where.not(id: @user.id) : User.none
 
     if current_user.admin?
-      @pings = @user.location_pings
+      browser_pings = @user.location_pings.browser.order(pinged_at: :asc)
+      airtag_pings  = @user.team ? @user.team.location_pings.airtag.order(pinged_at: :asc) : LocationPing.none
+      @pings = (browser_pings.to_a + airtag_pings.to_a).sort_by(&:pinged_at)
     end
   end
 end

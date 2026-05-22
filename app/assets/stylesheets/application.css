@@ -96,6 +96,7 @@
   .pill-green  { @apply pill bg-emerald-400 text-black; }
   .pill-red    { @apply pill bg-red-500 text-white; }
   .pill-gray   { @apply pill bg-gray-200 text-gray-700; }
+  .pill-purple { @apply pill bg-purple-600 text-white; }
 
   /* Legacy aliases */
   .badge-team       { @apply pill-dark; }
@@ -172,7 +173,7 @@
 
   /* Floating top alert banner — leave room for the FAB cluster on the right */
   .map-alert {
-    @apply absolute top-3 lg:top-6 left-3 right-[4.25rem] lg:left-6 lg:right-auto lg:max-w-md z-30 pointer-events-none;
+    @apply absolute top-3 lg:top-6 left-3 right-[4.25rem] lg:left-20 lg:right-auto lg:max-w-md z-30 pointer-events-none;
     top: max(env(safe-area-inset-top), 0.75rem);
   }
   .map-alert > * { pointer-events: auto; }
@@ -470,17 +471,25 @@
   /* ──────────────────────────────────────────
      LANDING / SPLASH SCREEN
      ────────────────────────────────────────── */
-  .splash {
-    @apply min-h-[100dvh] w-full flex flex-col relative overflow-hidden bg-white;
+  @keyframes gridDrift {
+    from { background-position: 0 0; }
+    to   { background-position: 150px 150px; }
   }
-  .splash-bg {
-    @apply absolute inset-0 pointer-events-none;
+  .splash {
+    @apply min-h-[100dvh] w-full flex flex-col relative overflow-hidden;
+    background-color: #E3EBEE;
+    background-image:
+      linear-gradient(to right, #DBE6EC 5px, transparent 5px),
+      linear-gradient(to bottom, #DBE6EC 5px, transparent 5px);
+    background-size: 150px 150px;
+    animation: gridDrift 16s linear infinite;
   }
   .splash-content {
     @apply relative z-10 flex-1 flex flex-col items-center justify-center px-6 py-12 text-center;
   }
   .splash-title {
-    @apply text-[clamp(2.25rem,9vw,4.5rem)] font-black tracking-tight leading-[0.95] text-black;
+    @apply text-[clamp(2.25rem,9vw,4.5rem)] font-black leading-[0.95] text-black;
+    letter-spacing: -0.06em;
   }
   .splash-sub {
     @apply mt-4 text-base md:text-lg text-gray-700 max-w-md leading-snug;

@@ -18,6 +18,13 @@
           class: "filter-input" %>
   </div>
 
+  <label class="filter-label">Captain</label>
+    <%= f.select :captain_id,
+          options_for_select(@captain_options.map { |u| [u.name, u.id] }, @team.captain_id),
+          { include_blank: "— Select a user —" },
+          class: "filter-input" %>
+  </div>
+
   <div>
     <label class="filter-label">Team Number</label>
     <%= f.number_field :number, class: "filter-input", placeholder: "e.g. 1", min: 1 %>
@@ -36,18 +43,23 @@
 
   <div>
     <label class="filter-label">Members</label>
-    <div class="border-2 border-black rounded-lg overflow-y-auto max-h-64 divide-y divide-gray-100">
+    <input type="text" id="member-search" placeholder="Search by name or email…"
+           class="filter-input mb-2" oninput="filterMembers(this.value)">
+    <div class="border-2 border-black rounded-lg overflow-y-auto max-h-64 divide-y divide-gray-100" id="member-list">
       <% if @users.empty? %>
         <p class="px-4 py-3 text-sm text-gray-400">No users available.</p>
       <% else %>
         <% @users.each do |user| %>
-          <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer">
+          <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer"
+                 data-name="<%= (user.name.presence || "").downcase %>"
+                 data-email="<%= user.email.downcase %>">
             <input type="checkbox" name="user_ids[]" value="<%= user.id %>"
-                   <%= "checked" if user.team_id == @team.id %>
                    class="w-4 h-4 accent-black">
             <div class="min-w-0 flex-1">
-              <span class="font-medium text-black text-sm"><%= user.name %></span>
-              <% if user.team && user.team_id != @team.id %>
+              <span class="font-medium text-black text-sm"><%= user.name.presence || user.email %></span>
+              <% if user.name.blank? %>
+                <span class="ml-2 text-xs text-amber-600">(not signed up yet)</span>
+              <% elsif user.team && user.team_id != @team.id %>
                 <span class="ml-2 text-xs text-gray-400">(currently on <%= user.team.name %>)</span>
               <% end %>
             </div>
@@ -56,9 +68,41 @@
             <% end %>
           </label>
         <% end %>
+        <p id="member-no-results" class="px-4 py-3 text-sm text-gray-400 hidden">No users match your search.</p>
       <% end %>
     </div>
     <p class="text-xs text-gray-400 mt-1">Users assigned to other teams will be moved to this team.</p>
+  </div>
+
+  <script>
+    function filterMembers(query) {
+      var q = query.toLowerCase().trim();
+      var labels = document.querySelectorAll('#member-list label[data-name]');
+      var anyVisible = false;
+      labels.forEach(function(label) {
+        var matches = !q || label.dataset.name.includes(q) || label.dataset.email.includes(q);
+        label.style.display = matches ? '' : 'none';
+        if (matches) anyVisible = true;
+      });
+      var noResults = document.getElementById('member-no-results');
+      if (noResults) noResults.classList.toggle('hidden', anyVisible || !q);
+    }
+  </script>
+
+  <div>
+    <label class="filter-label">Add Members by Email</label>
+    <textarea name="pending_emails" rows="4"
+              class="filter-input font-mono text-xs resize-y"
+              placeholder="alice@example.com&#10;bob@example.com"><%= @pending_emails %></textarea>
+    <p class="text-xs text-gray-400 mt-1">One email per line. Users who haven't signed up yet will be pre-assigned and can sign in later.</p>
+  </div>
+
+  <div>
+    <label class="filter-label">Add Members by Slack ID</label>
+    <textarea name="pending_slack_ids" rows="4"
+              class="filter-input font-mono text-xs resize-y"
+              placeholder="U01234ABCDE&#10;U09876ZYXWV"><%= @pending_slack_ids %></textarea>
+    <p class="text-xs text-gray-400 mt-1">One Slack ID per line. HCA provides a Slack ID on sign-in, so these users will be matched automatically.</p>
   </div>
 
   <div class="flex gap-4">

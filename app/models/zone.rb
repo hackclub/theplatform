@@ -1,6 +1,7 @@
 # == Schema Information
 #
 # Table name: zones
+# Database name: primary
 #
 #  id             :bigint           not null, primary key
 #  coordinates    :string

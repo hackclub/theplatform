@@ -2,6 +2,7 @@ class StaticPagesController < ApplicationController
   skip_before_action :require_authentication!, only: [ :login ]
 
   def home
+    @game_started = GameSetting.instance.game_started
     @general_challenges = Challenge.general.order(:title)
     if current_user&.team && @general_challenges.any?
       subs = Submission.where(challenge_id: @general_challenges.map(&:id), team_id: current_user.team_id)
@@ -17,10 +18,16 @@ class StaticPagesController < ApplicationController
     redirect_to root_path if signed_in?
   end
 
+  def refresh_airtag
+    Rails.cache.delete(MapDataService::CACHE_KEY)
+    MapDataService.new.fetch_locations
+    redirect_to map_path, notice: "AirTag locations refreshed."
+  end
+
   def map
     @challenges = Challenge.includes(:zones).order(:title)
 
-    @markers = Team.all.map do |team|
+    @airtag_markers = Team.includes(:users).all.filter_map do |team|
       ping = team.last_location_ping
       next if ping.nil?
 
@@ -28,11 +35,18 @@ class StaticPagesController < ApplicationController
       {
         lat: ping.latitude,
         lng: ping.longitude,
-        label: "#{team.name} (#{helpers.distance_of_time_in_words(ping.created_at, Time.now)} ago)",
+        teamName: team.name,
+        timeAgo: helpers.distance_of_time_in_words(ping.pinged_at, Time.now),
         avatarUrl: team.avatar_url,
-        backgroundUrl: "https://placehold.co/500/#{house_color}/#{house_color}"
+        backgroundUrl: "https://placehold.co/500/#{house_color}/#{house_color}",
+        members: team.users.map { |u|
+          {
+            name: u.display_name,
+            avatarUrl: u.avatar_url.presence || "https://placehold.co/500/#{house_color}/white?text=#{CGI.escape(u.display_initial)}"
+          }
+        }
       }
-    end.compact
+    end
 
     check_zone_alert
 
@@ -44,7 +58,7 @@ class StaticPagesController < ApplicationController
         "id"          => zone.external_id || zone.id.to_s,
         "name"        => zone.name,
         "coordinates" => coords,
-        "challenge"   => challenge ? {
+        "challenge"   => challenge && @game_started ? {
           "title"       => challenge.title,
           "description" => challenge.description.to_s,
           "value"      => challenge.value
@@ -84,13 +98,16 @@ class StaticPagesController < ApplicationController
 
     if @zone_alert.claimed?
       @zone_claiming_submission = @zone_alert.claims.last.submission
-    else
-      if @zone_alert.pending?
-        @zone_first_submission  = @zone_alert.submissions.pending.order(created_at: :asc).includes(:team).first
-        @zone_team_pending_sub  = @zone_alert.submissions.pending.find_by(team_id: current_user.team_id)
-      end
+    end
 
-      @zone_team_rejected_sub = @zone_alert.submissions.rejected.where(team_id: current_user.team_id).order(created_at: :desc).first
+    if @zone_alert.pending? || @zone_alert.challenged?
+      @zone_first_submission  = @zone_alert.submissions.pending.order(created_at: :asc).includes(:team).first
+      @zone_team_pending_sub  = @zone_alert.submissions.pending.find_by(team_id: current_user.team_id)
+    end
+
+    last_submission = @zone_alert.submissions.where(team_id: current_user.team_id).order(created_at: :desc).first
+    if last_submission&.rejected?
+      @zone_team_rejected_sub = last_submission
     end
   end
 end
