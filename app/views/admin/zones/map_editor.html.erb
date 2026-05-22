@@ -58,9 +58,21 @@
 </div>
 
 <!-- Alignment Preview Bar -->
-<div id="align-bar" class="hidden flex items-center gap-3 mb-4 px-4 py-3 border-2 border-amber-400 bg-amber-50">
-  <span class="text-amber-600 font-bold text-sm flex-shrink-0">⟷ Preview</span>
-  <span id="align-status" class="text-sm text-amber-900 flex-1"></span>
+<div id="align-bar" class="hidden flex items-center gap-3 mb-4 px-4 py-3 border-2 border-gray-300 bg-gray-50">
+  <div class="flex flex-col items-center flex-shrink-0">
+    <div class="flex border-2 border-black overflow-hidden">
+      <button id="align-btn-a" onclick="setAlignView('A')"
+        class="px-3 py-1.5 text-xs font-bold border-r border-black transition-colors hover:bg-gray-100">
+        A
+      </button>
+      <button id="align-btn-b" onclick="setAlignView('B')"
+        class="px-3 py-1.5 text-xs font-bold transition-colors bg-black text-white">
+        B
+      </button>
+    </div>
+    <span class="text-[10px] text-gray-400 mt-0.5 font-medium">original / proposed</span>
+  </div>
+  <span id="align-status" class="text-sm text-gray-700 flex-1"></span>
   <button onclick="commitAlignment()"
     class="px-4 py-2 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black flex-shrink-0">
     ✓ Commit
@@ -900,16 +912,16 @@
 
     var previewLayers = {};
     changedIds.forEach(function(id) {
+      var col = zoneStore[id].color;
       var prev = L.polygon(working[id].map(function(c) { return [c.lat, c.lng]; }), {
-        color: '#f59e0b', fillColor: '#fbbf24', fillOpacity: 0.35,
-        weight: 3, dashArray: '7 5', interactive: false
+        color: col, fillColor: col, fillOpacity: 0.15, weight: 2, interactive: false
       }).addTo(map);
-      prev.bindTooltip('Preview: ' + (zoneStore[id].name || 'Unnamed'), { sticky: false, className: 'zt' });
+      prev.bindTooltip(zoneStore[id].name || 'Unnamed', { sticky: false, className: 'zt' });
       previewLayers[id] = prev;
-      if (polyIndex[id]) polyIndex[id].setStyle({ opacity: 0.3, fillOpacity: 0.05, weight: 1 });
+      if (polyIndex[id]) polyIndex[id].setStyle({ opacity: 0, fillOpacity: 0 });
     });
 
-    alignState = { original: original, proposed: working, previewLayers: previewLayers, changedIds: changedIds };
+    alignState = { original: original, proposed: working, previewLayers: previewLayers, changedIds: changedIds, viewMode: 'B' };
 
     document.getElementById('align-bar').classList.remove('hidden');
     document.getElementById('btn-align').classList.add('hidden');
@@ -918,7 +930,7 @@
     document.getElementById('align-status').textContent =
       totalMoved + ' vert' + (totalMoved === 1 ? 'ex' : 'ices') +
       ' adjusted across ' + nz + ' zone' + (nz === 1 ? '' : 's') +
-      ' — amber outlines show proposed borders.';
+      ' — toggle A/B to compare.';
   }
 
   function commitAlignment() {
@@ -941,6 +953,22 @@
     document.getElementById('btn-draw').classList.remove('hidden');
     setStatus(n + ' zone' + (n === 1 ? '' : 's') + ' aligned — save each to persist.');
     refreshZoneList();
+  }
+
+  function setAlignView(mode) {
+    if (!alignState) return;
+    alignState.viewMode = mode;
+    alignState.changedIds.forEach(function(id) {
+      var col = zoneStore[id].color;
+      var normalStyle = { color: col, fillColor: col, opacity: 1, fillOpacity: 0.15, weight: 2 };
+      var hiddenStyle = { opacity: 0, fillOpacity: 0 };
+      if (polyIndex[id]) polyIndex[id].setStyle(mode === 'A' ? normalStyle : hiddenStyle);
+      if (alignState.previewLayers[id]) alignState.previewLayers[id].setStyle(mode === 'B' ? normalStyle : hiddenStyle);
+    });
+    var btnA = document.getElementById('align-btn-a');
+    var btnB = document.getElementById('align-btn-b');
+    btnA.classList.toggle('bg-black', mode === 'A'); btnA.classList.toggle('text-white', mode === 'A');
+    btnB.classList.toggle('bg-black', mode === 'B'); btnB.classList.toggle('text-white', mode === 'B');
   }
 
   function discardAlignment() {
@@ -974,5 +1002,6 @@
   window.startAlignment     = startAlignment;
   window.commitAlignment    = commitAlignment;
   window.discardAlignment   = discardAlignment;
+  window.setAlignView       = setAlignView;
 })();
 </script>
