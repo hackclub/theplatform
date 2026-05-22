@@ -1,5 +1,5 @@
 class Admin::TeamsController < Admin::BaseController
-  before_action :set_team, only: [ :show, :edit, :update, :destroy ]
+  before_action :set_team, only: [ :show, :edit, :update, :destroy, :refresh_airtag ]
   before_action :load_form_data, only: [ :new, :edit, :create, :update ]
 
   def index
@@ -63,6 +63,19 @@ class Admin::TeamsController < Admin::BaseController
       redirect_to admin_teams_path, notice: "Team updated."
     else
       render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def refresh_airtag
+    unless @team.airtag_slug.present?
+      return redirect_to admin_team_path(@team), alert: "This team has no AirTag slug configured."
+    end
+
+    result = MapDataService.new.fetch_device(@team.airtag_slug)
+    if result
+      redirect_to admin_team_path(@team), notice: "AirTag refreshed (#{result.length} ping(s) received)."
+    else
+      redirect_to admin_team_path(@team), alert: "AirTag refresh failed — check AirTag logs for details."
     end
   end
 

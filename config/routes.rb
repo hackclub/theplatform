@@ -27,7 +27,11 @@ Rails.application.routes.draw do
     end
     resources :challenges
     resources :houses
-    resources :teams
+    resources :teams do
+      member do
+        post :refresh_airtag
+      end
+    end
     resources :zones, only: [ :index, :show, :edit, :update, :destroy, :create ] do
       collection do
         post :import
