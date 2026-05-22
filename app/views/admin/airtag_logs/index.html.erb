@@ -1,0 +1,82 @@
+<div class="mb-8 flex items-start justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+    <p class="text-gray-600 mt-2">Raw AirTag API call history</p>
+  </div>
+  <%= button_to "Force Refresh", refresh_admin_airtag_logs_path, method: :post, class: "btn-game-ghost text-sm px-4 py-2 self-center" %>
+</div>
+
+<%= render 'admin/nav' %>
+
+<div class="grid grid-cols-2 gap-4 mb-6">
+  <div class="neo-card-flush px-6 py-4">
+    <p class="text-xs font-bold uppercase tracking-wide text-gray-400 mb-1">Next Refresh</p>
+    <% if @next_refresh_at %>
+      <p class="font-mono font-bold text-black text-sm"><%= @next_refresh_at.strftime("%b %-d, %H:%M:%S") %></p>
+      <p class="text-xs text-gray-400 mt-0.5">
+        <% seconds_away = (@next_refresh_at - Time.current).to_i %>
+        <% if seconds_away > 0 %>
+          in <%= distance_of_time_in_words(Time.current, @next_refresh_at) %>
+        <% else %>
+          overdue by <%= distance_of_time_in_words(@next_refresh_at, Time.current) %>
+        <% end %>
+      </p>
+    <% else %>
+      <p class="text-gray-400 text-sm">No calls recorded yet</p>
+    <% end %>
+  </div>
+  <div class="neo-card-flush px-6 py-4">
+    <p class="text-xs font-bold uppercase tracking-wide text-gray-400 mb-1">Stored AirTag Pings</p>
+    <p class="font-mono font-bold text-black text-sm"><%= number_with_delimiter(@airtag_ping_count) %></p>
+    <p class="text-xs text-gray-400 mt-0.5">across all teams</p>
+  </div>
+</div>
+
+<div class="neo-card-flush">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">AirTag Logs</h2>
+    <span class="text-white/60 text-sm"><%= @logs.size %> entries</span>
+  </div>
+
+  <% if @logs.empty? %>
+    <p class="px-6 py-8 text-center text-gray-400">No API calls recorded yet.</p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-100 border-b-2 border-gray-200">
+          <tr>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Fetched At</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Status</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Locations</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Response</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% @logs.each do |log| %>
+            <tr class="hover:bg-gray-50 transition-colors align-top">
+              <td class="px-6 py-4 text-sm font-mono text-gray-700 whitespace-nowrap">
+                <%= log.fetched_at.strftime("%b %-d, %Y %H:%M:%S") %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <% if log.success? %>
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-green-100 text-green-800 border border-green-300">OK</span>
+                <% else %>
+                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-red-100 text-red-800 border border-red-300">Error</span>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 text-sm font-mono text-gray-700">
+                <%= log.location_count %>
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-600 max-w-2xl">
+                <details>
+                  <summary class="cursor-pointer text-xs font-bold text-gray-500 hover:text-black select-none">Show JSON</summary>
+                  <pre class="mt-2 text-xs font-mono bg-gray-50 border border-gray-200 rounded p-3 overflow-x-auto whitespace-pre-wrap break-all"><%= JSON.pretty_generate(JSON.parse(log.response_body)) rescue log.response_body %></pre>
+                </details>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

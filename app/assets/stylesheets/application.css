@@ -173,7 +173,7 @@
 
   /* Floating top alert banner — leave room for the FAB cluster on the right */
   .map-alert {
-    @apply absolute top-3 lg:top-6 left-3 right-[4.25rem] lg:left-6 lg:right-auto lg:max-w-md z-30 pointer-events-none;
+    @apply absolute top-3 lg:top-6 left-3 right-[4.25rem] lg:left-20 lg:right-auto lg:max-w-md z-30 pointer-events-none;
     top: max(env(safe-area-inset-top), 0.75rem);
   }
   .map-alert > * { pointer-events: auto; }

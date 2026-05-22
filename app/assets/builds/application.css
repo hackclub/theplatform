@@ -1561,7 +1561,7 @@ button, [role="button"], a.btn-game, .btn-game {
 @media (min-width: 1024px) {
   .map-alert {
     top: 1.5rem;
-    left: 1.5rem;
+    left: 5rem;
     right: auto;
     max-width: 28rem;
   }
@@ -2822,6 +2822,10 @@ button, [role="button"], a.btn-game, .btn-game {
   margin-bottom: 2rem;
 }
 
+.ml-1\.5 {
+  margin-left: 0.375rem;
+}
+
 .ml-2 {
   margin-left: 0.5rem;
 }
@@ -3411,6 +3415,10 @@ button, [role="button"], a.btn-game, .btn-game {
 .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
   --tw-divide-opacity: 1;
   border-color: rgb(229 231 235 / var(--tw-divide-opacity, 1));
+}
+
+.self-center {
+  align-self: center;
 }
 
 .overflow-hidden {
@@ -5231,6 +5239,10 @@ nav.pagy.series-nav a[role="separator"] {
 @media (min-width: 1024px) {
   .lg\:bottom-6 {
     bottom: 1.5rem;
+  }
+
+  .lg\:left-20 {
+    left: 5rem;
   }
 
   .lg\:left-6 {
