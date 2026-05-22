@@ -58,7 +58,7 @@ class StaticPagesController < ApplicationController
         "id"          => zone.external_id || zone.id.to_s,
         "name"        => zone.name,
         "coordinates" => coords,
-        "challenge"   => challenge ? {
+        "challenge"   => challenge && @game_started ? {
           "title"       => challenge.title,
           "description" => challenge.description.to_s,
           "value"      => challenge.value
