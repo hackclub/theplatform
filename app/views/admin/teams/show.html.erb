@@ -66,92 +66,182 @@
 </div>
 
 <div class="neo-card-flush mb-8">
-  <div class="px-5 py-4 border-b-2 border-black bg-black text-white flex items-center justify-between">
-    <span class="font-bold text-sm uppercase tracking-wide">Travel History</span>
-    <div class="flex gap-1">
-      <% [["airtag", "AirTag"], ["browser", "Geolocated"], ["average", "Average"]].each_with_index do |(key, label), i| %>
-        <button onclick="setLocationMode('<%= key %>')" id="mode-btn-<%= key %>"
-                class="px-3 py-1 text-xs font-bold border border-white/30 transition-colors
-                       <%= i == 0 ? 'bg-white text-black' : 'text-white hover:bg-white/10' %>">
-          <%= label %>
-        </button>
-      <% end %>
-    </div>
+  <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
+    <p class="text-xs font-bold uppercase tracking-widest text-white/70">Location History · <%= @pings.size %> pings</p>
   </div>
-  <% if @pings.empty? %>
-    <div class="px-5 py-8 text-center text-gray-400">No location data recorded yet.</div>
+  <% if @pings.any? %>
+    <div class="px-5 py-3 border-b-2 border-gray-100 flex gap-2">
+      <button id="toggle-airtag" onclick="toggleAdminTeamPingLayer('airtag')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-black text-white transition-colors">AirTag</button>
+      <button id="toggle-browser" onclick="toggleAdminTeamPingLayer('browser')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Browser</button>
+      <button id="toggle-average" onclick="toggleAdminTeamPingLayer('average')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Average</button>
+    </div>
+    <div id="location-history-map" class="w-full" style="height: 400px;"></div>
   <% else %>
-    <div id="airtag-map" class="w-full" style="height: 400px;"></div>
+    <div class="px-5 py-8 text-center text-gray-400">No location data recorded yet.</div>
   <% end %>
 </div>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-  (function() {
-    var pings           = <%= raw @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601 } }.to_json %>;
-    var airtagLocation  = <%= raw @airtag_location.to_json %>;
-    var browserLocations = <%= raw @browser_locations.to_json %>;
-    var averageLocation = <%= raw @average_location.to_json %>;
+<% if @pings.any? %>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function() {
+      var pings = <%= raw @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601, kind: p[:method] } }.to_json %>;
 
-    <% if @pings.any? %>
-    var map = L.map('airtag-map');
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19
-    }).addTo(map);
+      var map = L.map('location-history-map');
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }).addTo(map);
 
-    // Travel history polyline — always visible
-    var latLngs = pings.map(function(p) { return [p.lat, p.lng]; });
-    L.polyline(latLngs, { color: '#111827', opacity: 0.5, weight: 2, dashArray: '4 3' }).addTo(map);
+      function buildLayer(subset, color, label) {
+        var group = L.layerGroup();
+        if (subset.length === 0) return group;
+        if (subset.length > 1) {
+          L.polyline(subset.map(function(p) { return [p.lat, p.lng]; }), { color: color, weight: 2, opacity: 0.9 }).addTo(group);
+        }
+        subset.forEach(function(p, i) {
+          var isLatest = i === subset.length - 1;
+          var markerColor = isLatest ? '#ef4444' : color;
+          L.circleMarker([p.lat, p.lng], { radius: isLatest ? 7 : 5, color: markerColor, fillColor: markerColor, fillOpacity: 0.85, weight: 1.5 })
+            .addTo(group)
+            .bindPopup('<div style="font-size:13px"><strong>' + label + (isLatest ? ' · Latest' : '') + '</strong><br>' + new Date(p.time).toLocaleString() + '</div>');
+        });
+        return group;
+      }
 
-    // Three location layers
-    var airtagLayer  = L.layerGroup();
-    var browserLayer = L.layerGroup();
-    var averageLayer = L.layerGroup();
+      var airtagPings  = pings.filter(function(p) { return p.kind === 'airtag'; });
+      var browserPings = pings.filter(function(p) { return p.kind === 'browser'; });
 
-    if (airtagLocation) {
-      L.marker([airtagLocation.lat, airtagLocation.lng])
-        .bindPopup('<div style="font-size:13px"><strong>AirTag</strong><br>' + new Date(airtagLocation.time).toLocaleString() + '</div>')
-        .addTo(airtagLayer);
-    }
+      var avgLat = pings.reduce(function(s, p) { return s + p.lat; }, 0) / pings.length;
+      var avgLng = pings.reduce(function(s, p) { return s + p.lng; }, 0) / pings.length;
+      var avgGroup = L.layerGroup();
+      L.marker([avgLat, avgLng])
+        .addTo(avgGroup)
+        .bindPopup('<div style="font-size:13px"><strong>Average location</strong><br>(' + avgLat.toFixed(5) + ', ' + avgLng.toFixed(5) + ')</div>');
 
-    browserLocations.forEach(function(loc) {
-      var html = '<div style="font-size:13px"><strong>' + loc.name + '</strong><br>'
-               + new Date(loc.time).toLocaleString() + '</div>';
-      L.marker([loc.lat, loc.lng]).bindPopup(html).addTo(browserLayer);
-    });
+      var layers = {
+        airtag:  buildLayer(airtagPings,  '#111827', 'AirTag'),
+        browser: buildLayer(browserPings, '#2563eb', 'Browser'),
+        average: avgGroup
+      };
 
-    if (averageLocation) {
-      L.marker([averageLocation.lat, averageLocation.lng])
-        .bindPopup('<div style="font-size:13px"><strong>Average location</strong></div>')
-        .addTo(averageLayer);
-    }
+      layers.airtag.addTo(map);
 
-    var currentLayer = airtagLayer;
-    airtagLayer.addTo(map);
+      var boundsSource = airtagPings.length > 0 ? airtagPings : pings;
+      map.fitBounds(L.latLngBounds(boundsSource.map(function(p) { return [p.lat, p.lng]; })), { padding: [20, 20] });
 
-    var bounds = L.latLngBounds(latLngs);
-    map.fitBounds(bounds, { padding: [20, 20] });
+      window.toggleAdminTeamPingLayer = function(name) {
+        var layer = layers[name];
+        var btn = document.getElementById('toggle-' + name);
+        if (map.hasLayer(layer)) {
+          map.removeLayer(layer);
+          btn.classList.remove('bg-black', 'text-white');
+          btn.classList.add('bg-white', 'text-black');
+        } else {
+          layer.addTo(map);
+          btn.classList.remove('bg-white', 'text-black');
+          btn.classList.add('bg-black', 'text-white');
+        }
+      };
 
-    var layers = { airtag: airtagLayer, browser: browserLayer, average: averageLayer };
+      window.zoomToPoint = function(lat, lng) {
+        map.flyTo([lat, lng], 17, { duration: 0.5 });
+        document.getElementById('location-history-map').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+    })();
+  </script>
 
-    window.setLocationMode = function(mode) {
-      map.removeLayer(currentLayer);
-      currentLayer = layers[mode];
-      currentLayer.addTo(map);
+  <% airtag_pings = @pings.select { |p| p[:method] == "airtag" }.reverse %>
+  <% if airtag_pings.any? %>
+    <div class="neo-card-flush mb-8">
+      <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
+        <p class="text-xs font-bold uppercase tracking-widest text-white/70">AirTag Ping Log</p>
+        <% if @team.airtag_slug.present? %>
+          <span class="text-white/50 text-xs font-mono"><%= @team.airtag_slug %></span>
+        <% end %>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b-2 border-gray-100 text-left">
+              <th class="px-5 py-2 text-xs font-bold uppercase tracking-wide text-gray-400">Time</th>
+              <th class="px-5 py-2 text-xs font-bold uppercase tracking-wide text-gray-400">Latitude</th>
+              <th class="px-5 py-2 text-xs font-bold uppercase tracking-wide text-gray-400">Longitude</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100" id="ping-log-tbody">
+            <% airtag_pings.each_with_index do |ping, i| %>
+              <tr data-ping-row="<%= i %>"
+                  data-lat="<%= ping.latitude.to_f %>"
+                  data-lng="<%= ping.longitude.to_f %>"
+                  onclick="pingRowClick(this)"
+                  class="<%= i.zero? ? 'bg-red-50' : '' %> hover:bg-yellow-50 cursor-pointer transition-colors">
+                <td class="px-5 py-2.5 font-mono text-xs text-gray-700 whitespace-nowrap">
+                  <%= ping.pinged_at.strftime("%b %-d, %H:%M:%S") %>
+                  <% if i.zero? %>
+                    <span class="ml-1.5 text-red-500 font-bold">latest</span>
+                  <% end %>
+                </td>
+                <td class="px-5 py-2.5 font-mono text-xs text-gray-700"><%= ping.latitude %></td>
+                <td class="px-5 py-2.5 font-mono text-xs text-gray-700"><%= ping.longitude %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 border-t-2 border-gray-100 flex items-center justify-between">
+        <span class="text-xs text-gray-500" id="ping-page-info"></span>
+        <div class="flex gap-2">
+          <button onclick="pingPage(-1)" id="ping-prev"
+                  class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors disabled:opacity-30 disabled:cursor-not-allowed">← Prev</button>
+          <button onclick="pingPage(1)" id="ping-next"
+                  class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors disabled:opacity-30 disabled:cursor-not-allowed">Next →</button>
+        </div>
+      </div>
+    </div>
 
-      ['airtag', 'browser', 'average'].forEach(function(m) {
-        var btn = document.getElementById('mode-btn-' + m);
-        btn.classList.toggle('bg-white',   m === mode);
-        btn.classList.toggle('text-black', m === mode);
-        btn.classList.toggle('text-white', m !== mode);
-        btn.classList.toggle('hover:bg-white/10', m !== mode);
-      });
-    };
-    <% end %>
-  })();
-</script>
+    <script>
+      (function() {
+        var PAGE_SIZE = 10;
+        var currentPage = 0;
+        var rows = Array.from(document.querySelectorAll('[data-ping-row]'));
+        var total = rows.length;
+        var selectedRow = null;
+
+        function render() {
+          var start = currentPage * PAGE_SIZE;
+          var end = start + PAGE_SIZE;
+          rows.forEach(function(row, i) {
+            row.style.display = (i >= start && i < end) ? '' : 'none';
+          });
+          document.getElementById('ping-page-info').textContent =
+            'Showing ' + (start + 1) + '–' + Math.min(end, total) + ' of ' + total;
+          document.getElementById('ping-prev').disabled = currentPage === 0;
+          document.getElementById('ping-next').disabled = end >= total;
+        }
+
+        window.pingPage = function(dir) {
+          currentPage += dir;
+          render();
+        };
+
+        window.pingRowClick = function(row) {
+          if (selectedRow) {
+            selectedRow.classList.remove('ring-2', 'ring-inset', 'ring-black');
+          }
+          row.classList.add('ring-2', 'ring-inset', 'ring-black');
+          selectedRow = row;
+          var lat = parseFloat(row.dataset.lat);
+          var lng = parseFloat(row.dataset.lng);
+          if (window.zoomToPoint) window.zoomToPoint(lat, lng);
+        };
+
+        render();
+      })();
+    </script>
+  <% end %>
+<% end %>
 
 <div class="neo-card-flush mb-8">
   <div class="px-5 py-4 border-b-2 border-black bg-black text-white flex items-center justify-between">

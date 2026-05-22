@@ -22,20 +22,30 @@ class MapDataService
     end
   end
 
+  def force_fetch
+    Rails.cache.fetch(CACHE_KEY, expires_in: CACHE_EXPIRATION, force: true) do
+      fetch_from_api
+    end
+  end
+
   private
 
   def fetch_from_api
+    fetched_at = Time.current
     puts "Fetching map data from #{BASE_URL}"
     response = @conn.get("/devices")
     locations = response.body
     puts "Received #{locations.length} locations"
     persist_pings(locations)
+    AirtagApiLog.create(fetched_at:, response_body: locations.to_json, location_count: locations.length, success: true)
     locations
   rescue Faraday::TimeoutError => e
     puts "Timeout fetching map data: #{e.message}"
+    AirtagApiLog.create(fetched_at: Time.current, response_body: { error: e.class, message: e.message }.to_json, location_count: 0, success: false)
     []
   rescue Faraday::Error => e
     puts "Failed to fetch map data: #{e.class} - #{e.message}"
+    AirtagApiLog.create(fetched_at: Time.current, response_body: { error: e.class, message: e.message }.to_json, location_count: 0, success: false)
     []
   end
 

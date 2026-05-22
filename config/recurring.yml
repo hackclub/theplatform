@@ -17,3 +17,7 @@ production:
 notify_gcal_events:
   class: GcalNotificationJob
   schedule: every minute
+
+fetch_airtag_locations:
+  class: FetchAirtagLocationsJob
+  schedule: every 5 minutes

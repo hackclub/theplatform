@@ -37,6 +37,11 @@ Rails.application.routes.draw do
     end
     resources :submissions, only: [ :index, :show, :update ]
     resources :versions, only: [ :index ]
+    resources :airtag_logs, only: [ :index ] do
+      collection do
+        post :refresh
+      end
+    end
     resource :settings, only: [ :show, :update ] do
       get  :export
       post :import

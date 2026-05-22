@@ -98,40 +98,80 @@
 
 <% if current_user.admin? && @pings.any? %>
   <div class="neo-card-flush">
-    <div class="px-5 py-3 border-b-2 border-black bg-black">
-      <p class="text-xs font-bold uppercase tracking-widest text-white/70">Location History · <%= @pings.count %> pings</p>
+    <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
+      <p class="text-xs font-bold uppercase tracking-widest text-white/70">Location History · <%= @pings.size %> pings</p>
     </div>
-    <div id="airtag-map" class="w-full" style="height: 400px;"></div>
+    <div class="px-5 py-3 border-b-2 border-gray-100 flex gap-2">
+      <button id="toggle-airtag" onclick="toggleTeamPingLayer('airtag')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-black text-white transition-colors">AirTag</button>
+      <button id="toggle-browser" onclick="toggleTeamPingLayer('browser')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Browser</button>
+      <button id="toggle-average" onclick="toggleTeamPingLayer('average')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Average</button>
+    </div>
+    <div id="location-history-map" class="w-full" style="height: 400px;"></div>
   </div>
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     (function() {
-      var pings = <%= raw @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601 } }.to_json %>;
+      var pings = <%= raw @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601, kind: p[:method] } }.to_json %>;
 
-      var map = L.map('airtag-map');
-
+      var map = L.map('location-history-map');
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19
       }).addTo(map);
 
-      var latLngs = pings.map(function(p) { return [p.lat, p.lng]; });
+      function buildLayer(subset, color, label) {
+        var group = L.layerGroup();
+        if (subset.length === 0) return group;
+        if (subset.length > 1) {
+          L.polyline(subset.map(function(p) { return [p.lat, p.lng]; }), { color: color, weight: 2, opacity: 0.9 }).addTo(group);
+        }
+        subset.forEach(function(p, i) {
+          var isLatest = i === subset.length - 1;
+          var markerColor = isLatest ? '#ef4444' : color;
+          L.circleMarker([p.lat, p.lng], { radius: isLatest ? 7 : 5, color: markerColor, fillColor: markerColor, fillOpacity: 0.85, weight: 1.5 })
+            .addTo(group)
+            .bindPopup('<div style="font-size:13px"><strong>' + label + (isLatest ? ' · Latest' : '') + '</strong><br>' + new Date(p.time).toLocaleString() + '</div>');
+        });
+        return group;
+      }
 
-      L.polyline(latLngs, {
-        color: '#111827',
-        opacity: 0.9,
-        weight: 2
-      }).addTo(map);
+      var airtagPings  = pings.filter(function(p) { return p.kind === 'airtag'; });
+      var browserPings = pings.filter(function(p) { return p.kind === 'browser'; });
 
-      pings.forEach(function(p) {
-        L.marker([p.lat, p.lng])
-          .addTo(map)
-          .bindPopup('<div style="font-size:13px">' + new Date(p.time).toLocaleString() + '</div>');
-      });
-      var bounds = L.latLngBounds(latLngs);
-      map.fitBounds(bounds, { padding: [20, 20] });
+      var avgLat = pings.reduce(function(s, p) { return s + p.lat; }, 0) / pings.length;
+      var avgLng = pings.reduce(function(s, p) { return s + p.lng; }, 0) / pings.length;
+      var avgGroup = L.layerGroup();
+      L.marker([avgLat, avgLng])
+        .addTo(avgGroup)
+        .bindPopup('<div style="font-size:13px"><strong>Average location</strong><br>(' + avgLat.toFixed(5) + ', ' + avgLng.toFixed(5) + ')</div>');
+
+      var layers = {
+        airtag:  buildLayer(airtagPings,  '#111827', 'AirTag'),
+        browser: buildLayer(browserPings, '#2563eb', 'Browser'),
+        average: avgGroup
+      };
+
+      layers.airtag.addTo(map);
+
+      var boundsSource = airtagPings.length > 0 ? airtagPings : pings;
+      map.fitBounds(L.latLngBounds(boundsSource.map(function(p) { return [p.lat, p.lng]; })), { padding: [20, 20] });
+
+      window.toggleTeamPingLayer = function(name) {
+        var layer = layers[name];
+        var btn = document.getElementById('toggle-' + name);
+        if (map.hasLayer(layer)) {
+          map.removeLayer(layer);
+          btn.classList.remove('bg-black', 'text-white');
+          btn.classList.add('bg-white', 'text-black');
+        } else {
+          layer.addTo(map);
+          btn.classList.remove('bg-white', 'text-black');
+          btn.classList.add('bg-black', 'text-white');
+        }
+      };
     })();
   </script>
+
 <% end %>
