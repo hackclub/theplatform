@@ -1,6 +1,7 @@
 # == Schema Information
 #
 # Table name: submissions
+# Database name: primary
 #
 #  id                  :bigint           not null, primary key
 #  admin_notes         :text

@@ -1,10 +1,12 @@
 # == Schema Information
 #
 # Table name: teams
+# Database name: primary
 #
 #  id             :bigint           not null, primary key
 #  airtag_slug    :string
 #  last_synced_at :datetime
+#  name           :string
 #  number         :integer          not null
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null

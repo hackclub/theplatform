@@ -1,6 +1,7 @@
 # == Schema Information
 #
 # Table name: airtag_api_logs
+# Database name: primary
 #
 #  id             :bigint           not null, primary key
 #  fetched_at     :datetime         not null

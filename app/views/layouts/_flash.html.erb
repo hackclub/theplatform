@@ -1,6 +1,14 @@
 <% flash.each do |type, message| %>
-  <% bg = type.to_s == "alert" ? "bg-red-600" : "bg-black" %>
-  <% prefix = type.to_s == "alert" ? "Error" : "Saved" %>
+  <% bg = case type.to_s
+          when "alert"   then "bg-red-600"
+          when "pending" then "bg-amber-500"
+          else "bg-black"
+          end %>
+  <% prefix = case type.to_s
+              when "alert"   then "Error"
+              when "pending" then "Hold on"
+              else "Saved"
+              end %>
   <div
     data-flash
     class="fixed bottom-6 right-6 z-50 flex items-start gap-3 px-5 py-4 border-2 border-black rounded-lg shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] max-w-sm <%= bg %> text-white transition-opacity duration-500"
