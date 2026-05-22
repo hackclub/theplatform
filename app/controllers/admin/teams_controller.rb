@@ -97,6 +97,12 @@ class Admin::TeamsController < Admin::BaseController
       user_ids << user.id unless user_ids.include?(user.id)
     end
 
+    slack_ids = params[:pending_slack_ids].to_s.split(/[\r\n,]+/).map(&:strip).reject(&:blank?)
+    slack_ids.each do |slack_id|
+      user = User.find_by(slack_id: slack_id) || User.create!(slack_id: slack_id, game_authorized_at: Time.current)
+      user_ids << user.id unless user_ids.include?(user.id)
+    end
+
     User.where(id: user_ids).update_all(team_id: @team.id)
     @team.users.where.not(id: user_ids).update_all(team_id: nil)
   end

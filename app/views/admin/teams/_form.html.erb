@@ -78,6 +78,14 @@
     <p class="text-xs text-gray-400 mt-1">One email per line. Users who haven't signed up yet will be pre-assigned and can sign in later.</p>
   </div>
 
+  <div>
+    <label class="filter-label">Add Members by Slack ID</label>
+    <textarea name="pending_slack_ids" rows="4"
+              class="filter-input font-mono text-xs resize-y"
+              placeholder="U01234ABCDE&#10;U09876ZYXWV"><%= @pending_slack_ids %></textarea>
+    <p class="text-xs text-gray-400 mt-1">One Slack ID per line. HCA provides a Slack ID on sign-in, so these users will be matched automatically.</p>
+  </div>
+
   <div class="flex gap-4">
     <%= f.submit @team.new_record? ? "Create Team" : "Update Team", class: "btn-dark" %>
     <%= link_to "Cancel", admin_teams_path, class: "px-6 py-3 border-2 border-black text-black font-bold rounded-lg hover:bg-gray-100 transition-colors" %>

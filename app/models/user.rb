@@ -54,7 +54,9 @@ class User < ApplicationRecord
     hca_id = auth.uid
     raise "Missing HCA user ID from authentication" if hca_id.blank?
 
-    user = find_by(hca_id:) || find_by(email: auth.info.email) || new
+    slack_id = auth.info.slack_id.presence
+    user = find_by(hca_id:) || find_by(email: auth.info.email) ||
+           (slack_id && find_by(slack_id:)) || new
     user.hca_id           = hca_id
     user.email            = auth.info.email           if auth.info.email.present?
     user.name             = auth.info.name            if auth.info.name.present?
