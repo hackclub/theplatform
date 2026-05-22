@@ -151,7 +151,7 @@
 <%# ─────────────────────────────────────
     ZONE ALERT — Pokemon Go-style hero
     ───────────────────────────────────── %>
-<% if @zone_alert %>
+<% if @zone_alert && @game_started %>
   <section class="slide-up-1 mt-6 mb-5">
     <div class="zone-alert pop-in">
       <%# Alert stripe header %>
@@ -379,7 +379,7 @@
       });
     </script>
   <% end %>
-<% else %>
+<% elsif @game_started %>
   <%# No active zone — onboarding hint %>
   <section class="slide-up-1 mt-6 mb-5">
     <div class="neo-card-flush p-5 flex items-center gap-4">
