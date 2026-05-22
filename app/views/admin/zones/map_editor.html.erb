@@ -37,6 +37,15 @@
     Cancel Drawing
   </button>
   <span id="toolbar-status" class="text-sm text-gray-500">Click "Draw Zone" to start drawing a new zone.</span>
+  <div class="ml-auto flex items-center gap-2">
+    <input id="coords-input" type="text" placeholder="lat, lng"
+      class="px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 w-44"
+      onkeydown="if(event.key==='Enter') goToCoords()">
+    <button onclick="goToCoords()"
+      class="px-4 py-2 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors">
+      Go
+    </button>
+  </div>
 </div>
 
 <!-- Import Modal -->
@@ -217,6 +226,18 @@
   document.head.appendChild(ts);
 
   ZONES_DATA.forEach(function(z) { addZoneToMap(z); });
+
+  // ── COORD NAV ─────────────────────────────────────────────────────────────
+  window.goToCoords = function() {
+    var raw = document.getElementById('coords-input').value.trim();
+    var parts = raw.split(/[\s,]+/);
+    var lat = parseFloat(parts[0]), lng = parseFloat(parts[1]);
+    if (isNaN(lat) || isNaN(lng)) {
+      alert('Enter coordinates as "lat, lng" (e.g. 40.7549, -73.9840)');
+      return;
+    }
+    map.setView([lat, lng], map.getZoom());
+  };
   refreshZoneList();
 
   // Auto-select zone from ?zone= query param
