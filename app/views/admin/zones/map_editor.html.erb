@@ -210,6 +210,16 @@
             class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50"
             placeholder="Enter zone name">
         </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Challenge</label>
+          <select id="zone-challenge-select"
+            class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 bg-white">
+            <option value="">— None —</option>
+            <% @challenges.each do |challenge| %>
+              <option value="<%= challenge.id %>"><%= challenge.title %></option>
+            <% end %>
+          </select>
+        </div>
         <div class="flex gap-2">
           <button id="btn-save-zone" onclick="saveSelectedZone()"
             class="flex-1 px-4 py-2 bg-black text-white text-sm font-bold hover:bg-gray-800 transition-colors">
@@ -242,9 +252,10 @@
 
 <script>
   var ZONES_DATA = <%= raw @zones.map { |z|
-    { id: z.id, external_id: z.external_id, name: z.name,
+    { id: z.id, external_id: z.external_id, name: z.name, challenge_id: z.challenge_id,
       coordinates: (JSON.parse(z.coordinates) rescue []) }
   }.to_json %>;
+  var CHALLENGES_DATA = <%= raw @challenges.map { |c| { id: c.id, title: c.title } }.to_json %>;
   var CSRF_TOKEN = "<%= form_authenticity_token %>";
   var ZONES_URL  = "<%= admin_zones_path %>";
 </script>
@@ -599,6 +610,7 @@
       name: zoneData.name || '',
       coordinates: path,
       external_id: zoneData.external_id,
+      challenge_id: zoneData.challenge_id || null,
       color: color
     };
 
@@ -622,6 +634,7 @@
     }
     document.getElementById('zone-external-id-input').value = zoneStore[id].external_id || '';
     document.getElementById('zone-name-input').value = zoneStore[id].name || '';
+    document.getElementById('zone-challenge-select').value = zoneStore[id].challenge_id || '';
 
     var areaDisplay = document.getElementById('zone-area-display');
     var areaValue   = document.getElementById('zone-area-value');
@@ -832,6 +845,7 @@
     var latlngs = poly.getLatLngs()[0];
     var coords = latlngs.map(function(ll) { return { lat: ll.lat, lng: ll.lng }; });
 
+    var challengeId = document.getElementById('zone-challenge-select').value || null;
     var isNew  = parseInt(id, 10) < 0;
     var url    = isNew ? ZONES_URL : (ZONES_URL + '/' + id);
     var method = isNew ? 'POST' : 'PATCH';
@@ -846,9 +860,10 @@
         'X-CSRF-Token':  CSRF_TOKEN
       },
       body: JSON.stringify({ zone: {
-        name:        name,
-        coordinates: JSON.stringify(coords),
-        external_id: externalId
+        name:         name,
+        coordinates:  JSON.stringify(coords),
+        external_id:  externalId,
+        challenge_id: challengeId
       }})
     })
     .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
@@ -863,7 +878,7 @@
         var color  = zoneStore[id].color;
         polyIndex[newId] = poly;
         zoneStore[newId] = { id: saved.id, name: saved.name, coordinates: coords,
-                             external_id: saved.external_id, color: color };
+                             external_id: saved.external_id, challenge_id: challengeId ? parseInt(challengeId, 10) : null, color: color };
         delete polyIndex[id];
         delete zoneStore[id];
         delete dirtyZones[id];
@@ -875,9 +890,10 @@
           delete editingMarkers[id];
         }
       } else {
-        zoneStore[id].name        = name;
-        zoneStore[id].external_id = externalId;
-        zoneStore[id].coordinates = coords;
+        zoneStore[id].name         = name;
+        zoneStore[id].external_id  = externalId;
+        zoneStore[id].coordinates  = coords;
+        zoneStore[id].challenge_id = challengeId ? parseInt(challengeId, 10) : null;
         delete dirtyZones[id];
         poly.bindTooltip(name || 'Unnamed', { sticky: false, className: 'zt' });
       }
@@ -1021,6 +1037,9 @@
     el.classList.remove('hidden');
   }
 
+  var challengeMap = {};
+  CHALLENGES_DATA.forEach(function(c) { challengeMap[c.id] = c.title; });
+
   function refreshZoneList() {
     var list = document.getElementById('zone-list');
     var ids  = Object.keys(zoneStore).sort(function(a, b) {
@@ -1036,13 +1055,16 @@
       var area = calcAreaSqMiles(z.coordinates || []);
       var areaStr = (z.coordinates && z.coordinates.length >= 3) ? fmtArea(area) : '';
       var isDirty = !!dirtyZones[id];
+      var challengeTitle = z.challenge_id ? challengeMap[z.challenge_id] : null;
       li.dataset.zoneId = id;
       li.className = 'px-4 py-2.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors' +
                      (id === selectedId ? ' bg-gray-100' : '');
       li.innerHTML =
         '<span class="w-2 h-2 rounded-full flex-shrink-0" style="background:' + (z.color || '#111827') + '"></span>' +
         '<span class="font-medium text-black text-sm truncate flex-1">' +
-          (z.name || '<span class="text-gray-400 italic">Unnamed</span>') + (areaStr ? '<span class="text-xs text-gray-400 flex-shrink-0 ml-2">' + areaStr + '</span>' : '')
+          (z.name || '<span class="text-gray-400 italic">Unnamed</span>') +
+          (challengeTitle ? '<span class="text-xs text-purple-600 font-medium flex-shrink-0 ml-2 truncate max-w-[8rem]" title="' + escHtml(challengeTitle) + '">' + escHtml(challengeTitle) + '</span>' : '') +
+          (areaStr ? '<span class="text-xs text-gray-400 flex-shrink-0 ml-1">' + areaStr + '</span>' : '') +
         '</span>' +
         (isNew
           ? '<span class="text-xs font-bold text-yellow-600 flex-shrink-0">UNSAVED</span>'

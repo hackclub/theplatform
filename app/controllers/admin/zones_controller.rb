@@ -26,7 +26,8 @@ class Admin::ZonesController < Admin::BaseController
   end
 
   def map_editor
-    @zones = Zone.order(:name)
+    @zones = Zone.includes(:challenge).order(:name)
+    @challenges = Challenge.order(:title)
   end
 
   def create
