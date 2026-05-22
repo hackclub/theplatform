@@ -119,6 +119,39 @@
   </button>
 </div>
 
+<!-- Confirm Zone Assignment Modal -->
+<div id="assign-confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <div class="bg-white border-2 border-black w-full max-w-sm mx-4">
+    <div class="bg-black text-white px-6 py-4">
+      <h2 class="font-bold text-sm uppercase tracking-wide">Confirm Assignment</h2>
+    </div>
+    <div class="px-6 py-5 space-y-3">
+      <div>
+        <span class="text-xs font-bold uppercase text-gray-400 tracking-wide">Zone</span>
+        <p id="assign-confirm-zone" class="font-semibold text-black text-sm mt-0.5"></p>
+      </div>
+      <div>
+        <span class="text-xs font-bold uppercase text-gray-400 tracking-wide">Current Challenge</span>
+        <p id="assign-confirm-current" class="text-sm mt-0.5"></p>
+      </div>
+      <div>
+        <span class="text-xs font-bold uppercase text-gray-400 tracking-wide">Assigning</span>
+        <p id="assign-confirm-new" class="font-semibold text-black text-sm mt-0.5"></p>
+      </div>
+      <div class="flex gap-3 pt-1">
+        <button onclick="confirmAssignZone()"
+          class="flex-1 px-4 py-2.5 bg-black text-white text-sm font-bold hover:bg-gray-800 transition-colors border-2 border-black">
+          Confirm
+        </button>
+        <button onclick="cancelAssignZone()"
+          class="flex-1 px-4 py-2.5 border-2 border-black text-black text-sm font-bold hover:bg-gray-100 transition-colors">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Unsaved Changes Modal -->
 <div id="unsaved-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50">
   <div class="bg-white border-2 border-black w-full max-w-sm mx-4">
@@ -331,6 +364,7 @@
   // Challenge assignment mode
   var assignChallengeId    = null;
   var assignChallengeTitle = null;
+  var pendingAssignZoneId  = null;
 
   // Drawing state
   var drawingActive  = false;
@@ -723,6 +757,21 @@
     pendingSaveCallback = null;
   }
 
+  function confirmAssignZone() {
+    document.getElementById('assign-confirm-modal').classList.add('hidden');
+    var id = pendingAssignZoneId;
+    pendingAssignZoneId = null;
+    if (!id || !zoneStore[id]) return;
+    document.getElementById('zone-challenge-select').value = assignChallengeId;
+    zoneInputDirty[id] = true;
+    saveSelectedZone();
+  }
+
+  function cancelAssignZone() {
+    document.getElementById('assign-confirm-modal').classList.add('hidden');
+    pendingAssignZoneId = null;
+  }
+
   // ── SELECTION ─────────────────────────────────────────────────────────────
   function selectZone(id) {
     if (selectedId === id) return;
@@ -762,15 +811,21 @@
       li.classList.toggle('bg-gray-100', li.dataset.zoneId === id);
     });
 
-    // Challenge assignment mode: auto-assign and save
+    // Challenge assignment mode: show confirmation before assigning
     if (assignChallengeId) {
-      var currentChal = String(zoneStore[id].challenge_id || '');
-      if (currentChal !== String(assignChallengeId)) {
-        document.getElementById('zone-challenge-select').value = assignChallengeId;
-        zoneInputDirty[id] = true;
-        saveSelectedZone();
-      } else {
+      var currentChalId = zoneStore[id].challenge_id;
+      if (String(currentChalId || '') === String(assignChallengeId)) {
         showFeedback('ok', 'Already assigned to this challenge.');
+      } else {
+        var currentTitle = currentChalId && challengeMap[currentChalId]
+          ? challengeMap[currentChalId] : '(no assigned challenge)';
+        pendingAssignZoneId = id;
+        document.getElementById('assign-confirm-zone').textContent    = zoneStore[id].name || 'Unnamed';
+        document.getElementById('assign-confirm-current').textContent = currentTitle;
+        document.getElementById('assign-confirm-current').className   =
+          'text-sm mt-0.5 ' + (currentChalId ? 'text-black' : 'text-gray-400 italic');
+        document.getElementById('assign-confirm-new').textContent     = assignChallengeTitle;
+        document.getElementById('assign-confirm-modal').classList.remove('hidden');
       }
     }
   }
@@ -1496,9 +1551,11 @@
   window.setAlignView       = setAlignView;
   window.clearSearch        = clearSearch;
   window.submitSearch       = submitSearch;
-  window.handleUnsavedSave  = handleUnsavedSave;
+  window.handleUnsavedSave   = handleUnsavedSave;
   window.handleUnsavedCancel = handleUnsavedCancel;
-  window.exitAssignMode     = function() {
+  window.confirmAssignZone   = confirmAssignZone;
+  window.cancelAssignZone    = cancelAssignZone;
+  window.exitAssignMode      = function() {
     assignChallengeId = null;
     assignChallengeTitle = null;
     document.getElementById('assign-mode-banner').classList.add('hidden');
