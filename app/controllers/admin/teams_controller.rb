@@ -91,6 +91,13 @@ class Admin::TeamsController < Admin::BaseController
   def assign_users
     user_ids = Array(params[:user_ids]).map(&:to_i)
 
+    hca_ids = params[:pending_hca_ids].to_s.split(/[\r\n,]+/).map(&:strip).reject(&:blank?)
+    hca_ids.each do |hca_id|
+      user = User.find_by(hca_id: hca_id) || User.create!(hca_id: hca_id, game_authorized_at: Time.current)
+      user.sync_hca_profile! if user.name.blank?
+      user_ids << user.id unless user_ids.include?(user.id)
+    end
+
     emails = params[:pending_emails].to_s.split(/[\r\n,]+/).map(&:strip).reject(&:blank?)
     emails.each do |email|
       user = User.find_by(email: email) || User.create!(email: email, game_authorized_at: Time.current)

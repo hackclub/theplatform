@@ -102,6 +102,14 @@
   </script>
 
   <div>
+    <label class="filter-label">Add Members by HCA ID</label>
+    <textarea name="pending_hca_ids" rows="4"
+              class="filter-input font-mono text-xs resize-y"
+              placeholder="ident!abc123&#10;ident!def456"><%= @pending_hca_ids %></textarea>
+    <p class="text-xs text-gray-400 mt-1">One HCA public ID per line. Profile info (name, email, avatar) is fetched automatically via the HCA API.</p>
+  </div>
+
+  <div>
     <label class="filter-label">Add Members by Email</label>
     <textarea name="pending_emails" rows="4"
               class="filter-input font-mono text-xs resize-y"
