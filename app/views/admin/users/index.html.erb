@@ -106,10 +106,14 @@
           <tr id="user-<%= user.id %>" class="hover:bg-gray-50 transition-colors">
             <td class="px-6 py-4">
               <%= link_to user_path(user), class: "flex items-center gap-3 hover:opacity-75 transition-opacity" do %>
-                <div class="w-10 h-10 rounded-full bg-[#fbbf24] flex items-center justify-center text-black font-bold text-sm">
-                  <%= user.name&.first&.upcase || '?' %>
-                </div>
-                <span class="font-semibold text-black underline"><%= user.name.presence || user.email %></span>
+                <% if user.avatar_url.present? %>
+                  <img src="<%= user.avatar_url %>" class="w-10 h-10 rounded-full object-cover border-2 border-black flex-shrink-0" alt="">
+                <% else %>
+                  <div class="w-10 h-10 rounded-full bg-[#fbbf24] flex items-center justify-center text-black font-bold text-sm flex-shrink-0">
+                    <%= user.display_initial %>
+                  </div>
+                <% end %>
+                <span class="font-semibold text-black underline"><%= user.display_name == "Player" ? (user.email || user.slack_id || user.hca_id) : user.display_name %></span>
               <% end %>
             </td>
             <td class="px-6 py-4 text-gray-600 font-mono text-sm"><%= user.email %></td>
@@ -162,6 +166,12 @@
           Import Users from CSV
           <%= f.file_field :csv_file, accept: ".csv", class: "hidden", onchange: "this.form.submit()" %>
         </label>
+      <% end %>
+      <%= button_to sync_profiles_admin_users_path, method: :post, class: "btn-primary w-full rounded-xl" do %>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Sync All Slack Profiles
       <% end %>
     </div>
   </div>

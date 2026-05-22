@@ -23,6 +23,7 @@ Rails.application.routes.draw do
     resources :users, only: [] do
       collection do
         post :import
+        post :sync_profiles
       end
     end
     resources :challenges

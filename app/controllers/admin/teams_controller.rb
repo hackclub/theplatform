@@ -94,12 +94,14 @@ class Admin::TeamsController < Admin::BaseController
     emails = params[:pending_emails].to_s.split(/[\r\n,]+/).map(&:strip).reject(&:blank?)
     emails.each do |email|
       user = User.find_by(email: email) || User.create!(email: email, game_authorized_at: Time.current)
+      SlackProfileService.enrich_from_email(user) if user.preferred_name.blank?
       user_ids << user.id unless user_ids.include?(user.id)
     end
 
     slack_ids = params[:pending_slack_ids].to_s.split(/[\r\n,]+/).map(&:strip).reject(&:blank?)
     slack_ids.each do |slack_id|
       user = User.find_by(slack_id: slack_id) || User.create!(slack_id: slack_id, game_authorized_at: Time.current)
+      user.sync_slack_profile!(force: user.preferred_name.blank?)
       user_ids << user.id unless user_ids.include?(user.id)
     end
 

@@ -1,4 +1,21 @@
 class Admin::UsersController < Admin::BaseController
+  def sync_profiles
+    synced = 0
+    User.find_each do |user|
+      next if user.preferred_name.present? && user.slack_synced_at&.> (24.hours.ago)
+
+      if user.slack_id.present?
+        user.sync_slack_profile!(force: true)
+        synced += 1
+      elsif user.email.present?
+        before = user.preferred_name
+        SlackProfileService.enrich_from_email(user)
+        synced += 1 if user.reload.preferred_name != before
+      end
+    end
+    redirect_to admin_root_path, notice: "Synced #{synced} user #{"profile".pluralize(synced)}."
+  end
+
   def import
     unless params[:csv_file].present?
       redirect_to admin_root_path, alert: "No file selected." and return

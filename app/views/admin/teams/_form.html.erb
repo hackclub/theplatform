@@ -18,9 +18,13 @@
           class: "filter-input" %>
   </div>
 
-  <label class="filter-label">Captain</label>
+  <div>
+    <label class="filter-label">Captain</label>
     <%= f.select :captain_id,
-          options_for_select(@captain_options.map { |u| [u.name, u.id] }, @team.captain_id),
+          options_for_select(@captain_options.map { |u|
+            label = u.display_name == "Player" ? (u.email || u.slack_id || u.hca_id || "User ##{u.id}") : u.display_name
+            [label, u.id]
+          }, @team.captain_id),
           { include_blank: "— Select a user —" },
           class: "filter-input" %>
   </div>
@@ -51,14 +55,22 @@
       <% else %>
         <% @users.each do |user| %>
           <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer"
-                 data-name="<%= (user.name.presence || "").downcase %>"
-                 data-email="<%= user.email.downcase %>">
+                 data-name="<%= user.display_name.downcase %>"
+                 data-email="<%= user.email.to_s.downcase %>">
             <input type="checkbox" name="user_ids[]" value="<%= user.id %>"
-                   class="w-4 h-4 accent-black">
+                   class="w-4 h-4 accent-black flex-shrink-0"
+                   <%= "checked" if @team.persisted? && user.team_id == @team.id %>>
+            <% if user.avatar_url.present? %>
+              <img src="<%= user.avatar_url %>" class="w-7 h-7 rounded-full object-cover border border-black flex-shrink-0" alt="">
+            <% else %>
+              <div class="w-7 h-7 rounded-full bg-[#fbbf24] flex items-center justify-center text-black font-bold text-xs flex-shrink-0">
+                <%= user.display_initial %>
+              </div>
+            <% end %>
             <div class="min-w-0 flex-1">
-              <span class="font-medium text-black text-sm"><%= user.name.presence || user.email %></span>
-              <% if user.name.blank? %>
-                <span class="ml-2 text-xs text-amber-600">(not signed up yet)</span>
+              <span class="font-medium text-black text-sm"><%= user.display_name == "Player" ? (user.email || user.slack_id || user.hca_id) : user.display_name %></span>
+              <% if user.preferred_name.blank? && user.name.blank? %>
+                <span class="ml-2 text-xs text-amber-600">(profile not synced)</span>
               <% elsif user.team && user.team_id != @team.id %>
                 <span class="ml-2 text-xs text-gray-400">(currently on <%= user.team.name %>)</span>
               <% end %>
