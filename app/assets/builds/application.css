@@ -2886,6 +2886,10 @@ button, [role="button"], a.btn-game, .btn-game {
   margin-top: 2rem;
 }
 
+.-mt-1 {
+  margin-top: -0.25rem;
+}
+
 .line-clamp-2 {
   overflow: hidden;
   display: -webkit-box;

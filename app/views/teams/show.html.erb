@@ -5,7 +5,7 @@
       <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-0.5">
         <%= link_to @team.house.name, house_path(@team.house), class: "hover:underline" %>
       </p>
-      <h1 class="text-2xl font-black text-black">Team #<%= @team.number %></h1>
+      <h1 class="text-2xl font-black text-black"><%= team_label(@team) %></h1>
     </div>
   </div>
 
@@ -13,6 +13,8 @@
     <% if current_user.admin? %>
       <%= link_to "Admin", admin_team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
       <%= link_to "Edit", edit_admin_team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
+    <% elsif @team.captain == current_user %>
+      <%= link_to "Edit Name", edit_team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
     <% end %>
     <%= link_to "←", :back, class: "btn-game-ghost text-sm px-3 py-2" %>
   </div>

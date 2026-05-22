@@ -1,4 +1,10 @@
 module ApplicationHelper
+  def team_label(team)
+    label = "Team ##{team.number}"
+    label += " – #{team[:name]}" if team.custom_name?
+    label
+  end
+
   def admin_tool(class_name: "", element: "div", **options, &block)
     return unless current_user&.admin?
     concat content_tag(element, class: "admin-tool #{class_name}", **options, &block)

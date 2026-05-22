@@ -1,0 +1,37 @@
+<div class="flex items-center justify-between mb-6">
+  <div class="flex items-center gap-3 min-w-0">
+    <%= image_tag @team.avatar_url, alt: "#{@team.name} Avatar", class: "h-10 w-10 rounded-full flex-shrink-0" %>
+    <div class="min-w-0">
+      <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-0.5">
+        <%= link_to @team.house.name, house_path(@team.house), class: "hover:underline" %>
+      </p>
+      <h1 class="text-2xl font-black text-black">Edit Team Name</h1>
+    </div>
+  </div>
+  <%= link_to "←", team_path(@team), class: "btn-game-ghost text-sm px-3 py-2 flex-shrink-0" %>
+</div>
+
+<div class="neo-card max-w-lg">
+  <%= form_with model: @team, url: team_path(@team), method: :patch do |f| %>
+    <% if @team.errors.any? %>
+      <div class="mb-4 p-3 bg-red-50 border border-red-300 rounded-lg text-red-700 text-sm">
+        <%= @team.errors.full_messages.first %>
+      </div>
+    <% end %>
+
+    <div class="mb-4">
+      <label class="filter-label">Team Name</label>
+      <%= f.text_field :name,
+            class: "filter-input",
+            placeholder: "#{@team.house.name} #{@team.number}",
+            value: @team[:name],
+            maxlength: 25 %>
+      <p class="text-xs text-gray-400 mt-1">Max 25 characters. Leave blank to use the default: "<%= @team.house.name %> <%= @team.number %>".</p>
+    </div>
+
+    <div class="flex gap-3">
+      <%= f.submit "Save", class: "btn-dark" %>
+      <%= link_to "Cancel", team_path(@team), class: "px-6 py-3 border-2 border-black text-black font-bold rounded-lg hover:bg-gray-100 transition-colors" %>
+    </div>
+  <% end %>
+</div>

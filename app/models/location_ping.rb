@@ -1,6 +1,7 @@
 # == Schema Information
 #
 # Table name: location_pings
+# Database name: primary
 #
 #  id         :bigint           not null, primary key
 #  latitude   :decimal(10, 7)   not null

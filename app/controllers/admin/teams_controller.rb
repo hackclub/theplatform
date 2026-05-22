@@ -108,6 +108,6 @@ class Admin::TeamsController < Admin::BaseController
   end
 
   def team_params
-    params.require(:team).permit(:house_id, :captain_id, :number, :airtag_slug, :avatar)
+    params.require(:team).permit(:house_id, :captain_id, :number, :name, :airtag_slug, :avatar)
   end
 end

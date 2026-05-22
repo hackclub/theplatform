@@ -57,9 +57,7 @@
     <div class="px-5 py-4">
       <p class="text-xs font-bold uppercase tracking-wide text-gray-400 mb-1">Team</p>
       <% if @user.team %>
-        <%= link_to team_path(@user.team), class: "font-black text-black hover:underline" do %>
-          #<%= @user.team.number %>
-        <% end %>
+        <%= link_to team_label(@user.team), team_path(@user.team), class: "font-black text-black hover:underline" %>
       <% else %>
         <span class="text-gray-400 font-medium">—</span>
       <% end %>

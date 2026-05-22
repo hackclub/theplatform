@@ -1,10 +1,12 @@
 # == Schema Information
 #
 # Table name: teams
+# Database name: primary
 #
 #  id             :bigint           not null, primary key
 #  airtag_slug    :string
 #  last_synced_at :datetime
+#  name           :string
 #  number         :integer          not null
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
@@ -34,9 +36,18 @@ class Team < ApplicationRecord
 
   validates :number, presence: true, uniqueness: { scope: :house_id }
   validates :airtag_slug, uniqueness: { allow_blank: true }
+  validates :name, length: { maximum: 25 }, allow_blank: true
+
+  before_validation do
+    self[:name] = ActionController::Base.helpers.strip_tags(self[:name]).strip.presence
+  end
 
   def name
-    "#{house.name} #{number}"
+    self[:name].presence || "#{house.name} #{number}"
+  end
+
+  def custom_name?
+    self[:name].present?
   end
 
   def points

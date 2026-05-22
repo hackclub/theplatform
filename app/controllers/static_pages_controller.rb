@@ -35,7 +35,7 @@ class StaticPagesController < ApplicationController
       {
         lat: ping.latitude,
         lng: ping.longitude,
-        teamName: team.name,
+        teamName: "#{team.house.name} ##{team.number}#{team.custom_name? ? " – #{team[:name]}" : ""}",
         timeAgo: helpers.distance_of_time_in_words(ping.pinged_at, Time.now),
         avatarUrl: team.avatar_url,
         backgroundUrl: "https://placehold.co/500/#{house_color}/#{house_color}",

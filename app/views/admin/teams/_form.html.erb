@@ -26,6 +26,11 @@
   </div>
 
   <div>
+    <label class="filter-label">Team Name</label>
+    <%= f.text_field :name, class: "filter-input", placeholder: "Leave blank to use default (House + number)", maxlength: 25 %>
+  </div>
+
+  <div>
     <label class="filter-label">Team Number</label>
     <%= f.number_field :number, class: "filter-input", placeholder: "e.g. 1", min: 1 %>
   </div>

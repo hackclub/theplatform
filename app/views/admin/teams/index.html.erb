@@ -55,7 +55,7 @@
                   <div class="flex items-center gap-2">
                     <%= image_tag team.avatar_url, alt: "#{team.name} Avatar", class: "h-10 w-10 rounded-full" %>
                     <div class="flex flex-col">
-                      <span class="font-bold text-lg">Team <%= team.number %></span>
+                      <span class="font-bold text-lg"><%= team_label(team) %></span>
                       <% if team.airtag_slug.present? %>
                         <span class="font-mono text-xs text-white/60"><%= team.airtag_slug %></span>
                       <% end %>

@@ -45,7 +45,7 @@
       <div class="border-b-2 border-gray-100 last:border-0">
         <div class="px-5 py-3 bg-gray-50 flex items-center justify-between">
           <%= link_to team_path(team), class: "font-black text-black hover:underline text-sm" do %>
-            Team #<%= team.number %>
+            <%= team_label(team) %>
           <% end %>
           <span class="text-xs text-gray-400"><%= team.users.count %> <%= "member".pluralize(team.users.count) %></span>
         </div>
@@ -62,6 +62,9 @@
                     <span class="text-xs text-gray-400 font-mono truncate block"><%= member.email %></span>
                   <% end %>
                 </div>
+                <% if team.captain_id == member.id %>
+                  <span class="badge-role badge-role-admin text-xs flex-shrink-0">Captain</span>
+                <% end %>
                 <% if member.role == "admin" %>
                   <span class="badge-role badge-role-admin text-xs flex-shrink-0">Admin</span>
                 <% end %>
