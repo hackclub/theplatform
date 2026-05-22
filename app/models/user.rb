@@ -103,31 +103,6 @@ class User < ApplicationRecord
     SlackProfileService.new(self).sync(force: force)
   end
 
-  # Fetch name/email/slack_id from HCA via program key, then sync the
-  # Slack avatar. Skips gracefully if HCA_PROGRAM_KEY is not configured.
-  def sync_hca_profile!
-    return self if hca_id.blank?
-
-    data = HCAService.with_program_key.identity(hca_id)
-    identity = data&.dig(:identity)
-    if identity
-      first = identity[:first_name].to_s.strip
-      last  = identity[:last_name].to_s.strip
-      full  = [ first, last ].reject(&:blank?).join(" ")
-
-      attrs = {}
-      attrs[:name]     = full                   if full.present? && name.blank?
-      attrs[:email]    = identity[:primary_email] if identity[:primary_email].present? && email.blank?
-      attrs[:slack_id] = identity[:slack_id]     if identity[:slack_id].present? && slack_id.blank?
-      update!(attrs) if attrs.any?
-    end
-
-    sync_slack_profile!(force: avatar_url.blank?) if slack_id.present?
-    self
-  rescue => e
-    Rails.logger.warn("User#sync_hca_profile!: #{e.class}: #{e.message}")
-    self
-  end
 
   def far_from_team?
     location_pings.last&.far_from_team?

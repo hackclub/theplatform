@@ -94,7 +94,6 @@ class Admin::TeamsController < Admin::BaseController
     hca_ids = params[:pending_hca_ids].to_s.split(/[\r\n,]+/).map(&:strip).reject(&:blank?)
     hca_ids.each do |hca_id|
       user = User.find_by(hca_id: hca_id) || User.create!(hca_id: hca_id, game_authorized_at: Time.current)
-      user.sync_hca_profile! if user.name.blank?
       user_ids << user.id unless user_ids.include?(user.id)
     end
 

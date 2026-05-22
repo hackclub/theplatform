@@ -31,7 +31,6 @@ MAP_API_URL             # Location data API endpoint
 MAP_API_TOKEN           # Bearer token for map API
 SLACK_BOT_TOKEN         # Bot token for Slack API
 SLACK_ERROR_CHANNEL     # Channel ID/name to post uncaught exceptions (e.g. #errors)
-HCA_PROGRAM_KEY         # HCA program key (prgmk.xxx) for server-side identity lookup
 ```
 
 Use a `.env` file (loaded by `dotenv-rails` in development/test).
