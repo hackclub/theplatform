@@ -279,6 +279,10 @@
   }, 0) + 1;
   var searchMarker = null;
 
+  // Challenge lookup
+  var challengeMap = {};
+  CHALLENGES_DATA.forEach(function(c) { challengeMap[c.id] = c.title; });
+
   // Alignment state
   var alignState  = null;  // { original, proposed, previewLayers, changedIds }
   var dirtyZones  = {};    // { id: true } — aligned but not yet saved
@@ -1036,9 +1040,6 @@
     );
     el.classList.remove('hidden');
   }
-
-  var challengeMap = {};
-  CHALLENGES_DATA.forEach(function(c) { challengeMap[c.id] = c.title; });
 
   function refreshZoneList() {
     var list = document.getElementById('zone-list');
