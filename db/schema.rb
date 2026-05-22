@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_22_152552) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,6 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
     t.datetime "fetched_at", null: false
     t.integer "location_count", default: 0, null: false
     t.text "response_body"
+    t.string "slug"
     t.boolean "success", default: true, null: false
     t.datetime "updated_at", null: false
     t.index ["fetched_at"], name: "index_airtag_api_logs_on_fetched_at"
@@ -279,6 +280,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
     t.datetime "created_at", null: false
     t.bigint "house_id", null: false
     t.datetime "last_synced_at"
+    t.string "name"
     t.integer "number", null: false
     t.datetime "updated_at", null: false
     t.index ["captain_id"], name: "index_teams_on_captain_id"

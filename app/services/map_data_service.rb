@@ -28,6 +28,22 @@ class MapDataService
     end
   end
 
+  def fetch_device(slug)
+    fetched_at = Time.current
+    response = @conn.get("/devices/#{slug}")
+    location = response.body
+    locations = location.is_a?(Array) ? location : [ location ]
+    persist_pings(locations)
+    AirtagApiLog.create(fetched_at:, slug:, response_body: locations.to_json, location_count: locations.length, success: true)
+    locations
+  rescue Faraday::TimeoutError => e
+    AirtagApiLog.create(fetched_at: Time.current, slug:, response_body: { error: e.class, message: e.message }.to_json, location_count: 0, success: false)
+    nil
+  rescue Faraday::Error => e
+    AirtagApiLog.create(fetched_at: Time.current, slug:, response_body: { error: e.class, message: e.message }.to_json, location_count: 0, success: false)
+    nil
+  end
+
   private
 
   def fetch_from_api
