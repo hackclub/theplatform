@@ -64,6 +64,9 @@
 
                   <div class="flex items-center gap-2">
                     <span class="badge-role bg-gray-600 text-white"><%= team.points %> pts</span>
+                    <% unless team.captain %>
+                      <span class="badge-role bg-amber-400 text-black">No captain</span>
+                    <% end %>
                     <% if pending.any? %>
                       <span class="badge-role bg-[#fbbf24] text-black"><%= pending.count %> pending</span>
                     <% end %>

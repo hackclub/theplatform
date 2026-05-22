@@ -30,6 +30,13 @@
   </div>
 </div>
 
+<% unless @team.captain %>
+  <div class="neo-card border-amber-400 bg-amber-50 mb-5 flex items-center gap-3">
+    <span class="text-amber-600 font-black text-lg">!</span>
+    <p class="text-amber-800 font-semibold text-sm">This team doesn't have a captain yet.</p>
+  </div>
+<% end %>
+
 <!-- Members -->
 <div class="neo-card-flush mb-5">
   <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">

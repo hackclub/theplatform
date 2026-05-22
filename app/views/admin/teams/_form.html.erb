@@ -43,14 +43,17 @@
 
   <div>
     <label class="filter-label">Members</label>
-    <div class="border-2 border-black rounded-lg overflow-y-auto max-h-64 divide-y divide-gray-100">
+    <input type="text" id="member-search" placeholder="Search by name or email…"
+           class="filter-input mb-2" oninput="filterMembers(this.value)">
+    <div class="border-2 border-black rounded-lg overflow-y-auto max-h-64 divide-y divide-gray-100" id="member-list">
       <% if @users.empty? %>
         <p class="px-4 py-3 text-sm text-gray-400">No users available.</p>
       <% else %>
         <% @users.each do |user| %>
-          <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer">
+          <label class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer"
+                 data-name="<%= (user.name.presence || "").downcase %>"
+                 data-email="<%= user.email.downcase %>">
             <input type="checkbox" name="user_ids[]" value="<%= user.id %>"
-                   <%= "checked" if user.team_id == @team.id %>
                    class="w-4 h-4 accent-black">
             <div class="min-w-0 flex-1">
               <span class="font-medium text-black text-sm"><%= user.name.presence || user.email %></span>
@@ -65,10 +68,26 @@
             <% end %>
           </label>
         <% end %>
+        <p id="member-no-results" class="px-4 py-3 text-sm text-gray-400 hidden">No users match your search.</p>
       <% end %>
     </div>
     <p class="text-xs text-gray-400 mt-1">Users assigned to other teams will be moved to this team.</p>
   </div>
+
+  <script>
+    function filterMembers(query) {
+      var q = query.toLowerCase().trim();
+      var labels = document.querySelectorAll('#member-list label[data-name]');
+      var anyVisible = false;
+      labels.forEach(function(label) {
+        var matches = !q || label.dataset.name.includes(q) || label.dataset.email.includes(q);
+        label.style.display = matches ? '' : 'none';
+        if (matches) anyVisible = true;
+      });
+      var noResults = document.getElementById('member-no-results');
+      if (noResults) noResults.classList.toggle('hidden', anyVisible || !q);
+    }
+  </script>
 
   <div>
     <label class="filter-label">Add Members by Email</label>

@@ -27,6 +27,13 @@
     <div class="font-bold text-black"><%= @team.users.count %></div>
   </div>
 </div>
+<% unless @team.captain %>
+  <div class="neo-card border-amber-400 bg-amber-50 mb-6 flex items-center gap-3">
+    <span class="text-amber-600 font-black text-lg">!</span>
+    <p class="text-amber-800 font-semibold text-sm">This team has no captain assigned. <%= link_to "Assign one", edit_admin_team_path(@team), class: "underline hover:no-underline" %>.</p>
+  </div>
+<% end %>
+
 <div class="neo-card-flush mb-8">
   <div class="px-5 py-4 border-b-2 border-black bg-black text-white flex items-center justify-between">
     <span class="font-bold text-sm uppercase tracking-wide">Members</span>
