@@ -48,6 +48,7 @@
             <th class="text-left px-6 py-4 font-bold text-gray-700">Fetched At</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Status</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Locations</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Last Detected</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Response</th>
           </tr>
         </thead>
@@ -66,6 +67,28 @@
               </td>
               <td class="px-6 py-4 text-sm font-mono text-gray-700">
                 <%= log.location_count %>
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">
+                <% begin %>
+                  <% entries = JSON.parse(log.response_body) %>
+                  <% if entries.is_a?(Array) && entries.any? %>
+                    <div class="space-y-1">
+                      <% entries.each do |entry| %>
+                        <% ts = entry["timestamp"].presence %>
+                        <% if ts %>
+                          <div class="font-mono text-xs">
+                            <span class="text-gray-400"><%= entry["label"] %>:</span>
+                            <%= Time.zone.parse(ts).strftime("%b %-d, %H:%M:%S") rescue ts %>
+                          </div>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  <% else %>
+                    <span class="text-gray-400">—</span>
+                  <% end %>
+                <% rescue %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
               </td>
               <td class="px-6 py-4 text-sm text-gray-600 max-w-2xl">
                 <details>

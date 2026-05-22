@@ -102,9 +102,9 @@
       <p class="text-xs font-bold uppercase tracking-widest text-white/70">Location History · <%= @pings.size %> pings</p>
     </div>
     <div class="px-5 py-3 border-b-2 border-gray-100 flex gap-2">
-      <button id="toggle-airtag" onclick="togglePingLayer('airtag')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-black text-white transition-colors">AirTag</button>
-      <button id="toggle-browser" onclick="togglePingLayer('browser')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Browser</button>
-      <button id="toggle-average" onclick="togglePingLayer('average')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Average</button>
+      <button id="toggle-airtag" onclick="toggleTeamPingLayer('airtag')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-black text-white transition-colors">AirTag</button>
+      <button id="toggle-browser" onclick="toggleTeamPingLayer('browser')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Browser</button>
+      <button id="toggle-average" onclick="toggleTeamPingLayer('average')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Average</button>
     </div>
     <div id="location-history-map" class="w-full" style="height: 400px;"></div>
   </div>
@@ -158,7 +158,7 @@
       var boundsSource = airtagPings.length > 0 ? airtagPings : pings;
       map.fitBounds(L.latLngBounds(boundsSource.map(function(p) { return [p.lat, p.lng]; })), { padding: [20, 20] });
 
-      window.togglePingLayer = function(name) {
+      window.toggleTeamPingLayer = function(name) {
         var layer = layers[name];
         var btn = document.getElementById('toggle-' + name);
         if (map.hasLayer(layer)) {
@@ -174,40 +174,4 @@
     })();
   </script>
 
-  <% airtag_pings = @pings.select { |p| p[:method] == "airtag" }.reverse %>
-  <% if airtag_pings.any? %>
-    <div class="neo-card-flush mt-5">
-      <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
-        <p class="text-xs font-bold uppercase tracking-widest text-white/70">AirTag Ping Log</p>
-        <% if @team.airtag_slug.present? %>
-          <span class="text-white/50 text-xs font-mono"><%= @team.airtag_slug %></span>
-        <% end %>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b-2 border-gray-100 text-left">
-              <th class="px-5 py-2 text-xs font-bold uppercase tracking-wide text-gray-400">Time</th>
-              <th class="px-5 py-2 text-xs font-bold uppercase tracking-wide text-gray-400">Latitude</th>
-              <th class="px-5 py-2 text-xs font-bold uppercase tracking-wide text-gray-400">Longitude</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-100">
-            <% airtag_pings.each_with_index do |ping, i| %>
-              <tr class="<%= i.zero? ? 'bg-red-50' : 'hover:bg-gray-50' %> transition-colors">
-                <td class="px-5 py-2.5 font-mono text-xs text-gray-700 whitespace-nowrap">
-                  <%= ping.pinged_at.strftime("%b %-d, %H:%M:%S") %>
-                  <% if i.zero? %>
-                    <span class="ml-1.5 text-red-500 font-bold">latest</span>
-                  <% end %>
-                </td>
-                <td class="px-5 py-2.5 font-mono text-xs text-gray-700"><%= ping.latitude %></td>
-                <td class="px-5 py-2.5 font-mono text-xs text-gray-700"><%= ping.longitude %></td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  <% end %>
 <% end %>

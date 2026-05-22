@@ -7,8 +7,13 @@ default: &default
   password: <%= ENV["DB_PASSWORD"] %>
 
 development:
-  <<: *default
-  database: hctg_development
+  primary:
+    <<: *default
+    url: <%= ENV["DATABASE_URL"] %>
+  queue:
+    <<: *default
+    url: <%= ENV["DATABASE_URL"] %>
+    migrations_paths: db/queue_migrate
 
 test:
   <<: *default

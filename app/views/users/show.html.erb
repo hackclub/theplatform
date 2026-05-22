@@ -124,9 +124,9 @@
       <p class="text-xs font-bold uppercase tracking-widest text-white/70">Location History · <%= @pings.count %> pings</p>
     </div>
     <div class="px-5 py-3 border-b-2 border-gray-100 flex gap-2">
-      <button id="toggle-airtag" onclick="togglePingLayer('airtag')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-black text-white transition-colors">AirTag</button>
-      <button id="toggle-browser" onclick="togglePingLayer('browser')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Browser</button>
-      <button id="toggle-average" onclick="togglePingLayer('average')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Average</button>
+      <button id="toggle-airtag" onclick="toggleUserPingLayer('airtag')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-black text-white transition-colors">AirTag</button>
+      <button id="toggle-browser" onclick="toggleUserPingLayer('browser')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Browser</button>
+      <button id="toggle-average" onclick="toggleUserPingLayer('average')" class="text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-black bg-white text-black transition-colors">Average</button>
     </div>
     <div id="location-history-map" class="w-full" style="height: 400px;"></div>
   </div>
@@ -180,7 +180,7 @@
       var boundsSource = airtagPings.length > 0 ? airtagPings : pings;
       map.fitBounds(L.latLngBounds(boundsSource.map(function(p) { return [p.lat, p.lng]; })), { padding: [20, 20] });
 
-      window.togglePingLayer = function(name) {
+      window.toggleUserPingLayer = function(name) {
         var layer = layers[name];
         var btn = document.getElementById('toggle-' + name);
         if (map.hasLayer(layer)) {
