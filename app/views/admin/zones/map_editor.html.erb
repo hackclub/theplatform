@@ -34,6 +34,10 @@
         class="hidden absolute left-0 right-0 top-full z-50 border-2 border-t-0 border-black bg-white shadow-lg max-h-64 overflow-y-auto">
       </div>
     </div>
+    <button onclick="submitSearch()"
+      class="px-5 py-2.5 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black flex-shrink-0">
+      Go
+    </button>
     <button id="search-clear-btn" onclick="clearSearch()"
       class="hidden px-3 py-2.5 border-2 border-black text-sm font-bold hover:bg-gray-100 transition-colors flex-shrink-0">
       ✕
@@ -331,6 +335,7 @@
 
     input.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') { hideSearchDropdown(); input.blur(); }
+      if (e.key === 'Enter') { e.preventDefault(); submitSearch(); }
     });
 
     document.addEventListener('click', function(e) {
@@ -338,6 +343,22 @@
         hideSearchDropdown();
       }
     });
+  }
+
+  function submitSearch() {
+    var q = document.getElementById('address-search-input').value.trim();
+    if (!q) return;
+    hideSearchDropdown();
+    setStatus('Searching for "' + escHtml(q) + '"…');
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q), {
+      headers: { Accept: 'application/json' }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(results) {
+      if (!results.length) { setStatus('No results for "' + q + '"'); return; }
+      goToSearchResult(results[0]);
+    })
+    .catch(function() { setStatus('Search failed — try again.'); });
   }
 
   function fetchSearchSuggestions(query) {
@@ -748,6 +769,7 @@
 
   map.on('click', function(e) {
     if (drawingActive) { handleMapClick(e.latlng); return; }
+    if (editingActive) return;
 
     // Find all zones whose polygon contains the click point
     var hits = [];
@@ -1213,6 +1235,7 @@
   // ── KEYBOARD ──────────────────────────────────────────────────────────────
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape' && drawingActive) cancelDrawing();
+    if (e.key === 'Escape' && editingActive) stopShapeEditing();
   });
 
   // ── EXPOSE ────────────────────────────────────────────────────────────────
@@ -1230,5 +1253,6 @@
   window.discardAlignment   = discardAlignment;
   window.setAlignView       = setAlignView;
   window.clearSearch        = clearSearch;
+  window.submitSearch       = submitSearch;
 })();
 </script>
