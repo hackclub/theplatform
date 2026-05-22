@@ -1056,16 +1056,13 @@
       var area = calcAreaSqMiles(z.coordinates || []);
       var areaStr = (z.coordinates && z.coordinates.length >= 3) ? fmtArea(area) : '';
       var isDirty = !!dirtyZones[id];
-      var challengeTitle = z.challenge_id ? challengeMap[z.challenge_id] : null;
       li.dataset.zoneId = id;
       li.className = 'px-4 py-2.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors' +
                      (id === selectedId ? ' bg-gray-100' : '');
       li.innerHTML =
         '<span class="w-2 h-2 rounded-full flex-shrink-0" style="background:' + (z.color || '#111827') + '"></span>' +
         '<span class="font-medium text-black text-sm truncate flex-1">' +
-          (z.name || '<span class="text-gray-400 italic">Unnamed</span>') +
-          (challengeTitle ? '<span class="text-xs text-purple-600 font-medium flex-shrink-0 ml-2 truncate max-w-[8rem]" title="' + escHtml(challengeTitle) + '">' + escHtml(challengeTitle) + '</span>' : '') +
-          (areaStr ? '<span class="text-xs text-gray-400 flex-shrink-0 ml-1">' + areaStr + '</span>' : '') +
+          (z.name || '<span class="text-gray-400 italic">Unnamed</span>') + (areaStr ? '<span class="text-xs text-gray-400 flex-shrink-0 ml-2">' + areaStr + '</span>' : '')
         '</span>' +
         (isNew
           ? '<span class="text-xs font-bold text-yellow-600 flex-shrink-0">UNSAVED</span>'
