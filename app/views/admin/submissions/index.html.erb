@@ -93,7 +93,7 @@
               <% if submission.media.attached? %>
                 <% blob = submission.media.blob %>
                 <% meta = blob.metadata.presence || {} %>
-                <% exif = ExifService.extract(blob) %>
+                <% exif_cache = meta["exif"] || {} %>
                 <% media_url = url_for(submission.media) %>
                 <% modal_meta = {
                      "Filename"    => blob.filename.to_s,
@@ -102,8 +102,8 @@
                      "Uploaded"    => blob.created_at.strftime("%b %d %Y, %H:%M"),
                      "Dimensions"  => (meta["width"] && meta["height"]) ? "#{meta["width"]} × #{meta["height"]}px" : nil,
                      "Duration"    => meta["duration"] ? "#{meta["duration"].round(1)}s" : nil,
-                     "Timestamp"   => exif[:date_time],
-                     "Model"    => exif[:model]
+                     "Timestamp"   => exif_cache["date_time"],
+                     "Model"       => exif_cache["model"]
                    }.compact %>
 
                 <% if blob.content_type.start_with?("image/") %>

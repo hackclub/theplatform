@@ -55,6 +55,8 @@ class Submission < ApplicationRecord
 
   scope :general, -> { where(zone_id: nil) }
 
+  after_create_commit -> { ExtractExifJob.perform_later(media.blob.id) if media.attached? }
+
   after_update_commit if: -> { status_previously_changed?(to: :approved) } do
     message = "Your team's submission for \"#{effective_challenge.title}\" was approved!"
     message += "\n>#{review_note}" if review_note.present?
