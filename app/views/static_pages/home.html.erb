@@ -199,58 +199,11 @@
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
             Your submission is under review.
           </div>
-        <% elsif current_user&.team && !@read_only %>
-          <button onclick="document.getElementById('live-event-modal').classList.remove('hidden')"
-                  class="btn-game w-full text-base bg-red-500 text-white border-red-700 shadow-[4px_4px_0px_0px_rgba(185,28,28,1)] hover:bg-red-600">
-            Register Participation
-          </button>
-        <% elsif !current_user&.team %>
-          <p class="text-sm text-gray-500 italic">You need to be on a team to participate.</p>
         <% end %>
       </div>
     </div>
   </section>
 
-  <%# Live event submit modal %>
-  <% if current_user&.team && !@read_only && !live_done && !live_pending %>
-    <div id="live-event-modal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-red-600 md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(185,28,28,1)] slide-up md:pop-in">
-        <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
-          <div class="min-w-0">
-            <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-red-400">● Live Event</p>
-            <h3 class="font-black text-white text-lg leading-tight truncate"><%= @live_event.title %></h3>
-          </div>
-          <button onclick="document.getElementById('live-event-modal').classList.add('hidden')"
-                  class="text-white/70 hover:text-white text-3xl leading-none ml-4">&times;</button>
-        </div>
-        <div class="px-5 py-5">
-          <% if @live_event.description.present? %>
-            <div class="mb-4 p-3 rounded-xl border-[2px] border-gray-200 bg-gray-50 text-sm text-gray-700">
-              <%= @live_event.description.to_plain_text %>
-            </div>
-          <% end %>
-          <p class="text-sm text-gray-600 mb-4">Head to the event location — staff will be there to verify your team's participation.</p>
-          <%= form_with url: submissions_path, method: :post do |f| %>
-            <%= hidden_field_tag "submission[challenge_id]", @live_event.id %>
-            <div class="flex gap-3">
-              <button type="submit"
-                      class="btn-game flex-1 bg-red-500 text-white border-red-700 shadow-[4px_4px_0px_0px_rgba(185,28,28,1)]">
-                Register Participation
-              </button>
-              <button type="button"
-                      onclick="document.getElementById('live-event-modal').classList.add('hidden')"
-                      class="btn-game-ghost">Cancel</button>
-            </div>
-          <% end %>
-        </div>
-      </div>
-    </div>
-    <script>
-      document.getElementById('live-event-modal').addEventListener('click', function(e) {
-        if (e.target === this) this.classList.add('hidden');
-      });
-    </script>
-  <% end %>
 
   <script>
     (function() {
