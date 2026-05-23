@@ -14,14 +14,14 @@ production:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12
 
-notify_gcal_events:
-  class: GcalNotificationJob
-  schedule: every minute
+  notify_gcal_events:
+    class: GcalNotificationJob
+    schedule: every minute
 
-check_in_reminders:
-  class: CheckInReminderJob
-  schedule: every minute
+  check_in_reminders:
+    class: CheckInReminderJob
+    schedule: every minute
 
-fetch_airtag_locations:
-  class: FetchAirtagLocationsJob
-  schedule: every 2 minutes
+  fetch_airtag_locations:
+    class: FetchAirtagLocationsJob
+    schedule: every 2 minutes
