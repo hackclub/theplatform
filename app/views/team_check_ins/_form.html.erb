@@ -6,6 +6,7 @@
   <% end %>
 
   <%= f.file_field :image, accept: "image/*", capture: "environment",
+        direct_upload: true, data: { compress_self: true },
         id: "check_in_image_input", class: "sr-only" %>
 
   <label for="check_in_image_input" id="check-in-label"
@@ -36,23 +37,58 @@
 
 <script>
   (function () {
-    var input   = document.getElementById("check_in_image_input");
-    var preview = document.getElementById("check-in-preview");
-    var img     = document.getElementById("check-in-preview-img");
-    var submit  = document.getElementById("check-in-submit");
-    var label   = document.getElementById("check-in-label");
+    var input     = document.getElementById("check_in_image_input");
+    var preview   = document.getElementById("check-in-preview");
+    var img       = document.getElementById("check-in-preview-img");
+    var submit    = document.getElementById("check-in-submit");
     var labelText = document.getElementById("check-in-label-text");
 
-    input.addEventListener("change", function () {
+    function compressToJpeg(file) {
+      return new Promise(function (resolve) {
+        var MAX = 1920, QUALITY = 0.82;
+        var el  = new Image();
+        var url = URL.createObjectURL(file);
+        el.onload = function () {
+          URL.revokeObjectURL(url);
+          var w = el.width, h = el.height;
+          if (w > MAX || h > MAX) {
+            var ratio = Math.min(MAX / w, MAX / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          var canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(el, 0, 0, w, h);
+          canvas.toBlob(function (blob) {
+            var name = file.name.replace(/\.[^.]+$/, ".jpg");
+            resolve(new File([blob], name, { type: "image/jpeg", lastModified: Date.now() }));
+          }, "image/jpeg", QUALITY);
+        };
+        el.onerror = function () { resolve(file); };
+        el.src = url;
+      });
+    }
+
+    input.addEventListener("change", async function () {
       var file = input.files[0];
       if (!file) return;
 
-      var url = URL.createObjectURL(file);
-      img.src = url;
+      labelText.querySelector("span:first-child").textContent = "Compressing…";
+      labelText.querySelector("span:last-child").textContent  = "";
+      submit.classList.add("hidden");
+      preview.classList.add("hidden");
+
+      var compressed = await compressToJpeg(file);
+      var dt = new DataTransfer();
+      dt.items.add(compressed);
+      input.files = dt.files;
+
+      var previewUrl = URL.createObjectURL(compressed);
+      img.src = previewUrl;
       preview.classList.remove("hidden");
       submit.classList.remove("hidden");
-      labelText.querySelector("span:first-child").textContent = file.name;
-      labelText.querySelector("span:last-child").textContent = "Tap to choose a different photo";
+      labelText.querySelector("span:first-child").textContent = compressed.name;
+      labelText.querySelector("span:last-child").textContent  = "Tap to choose a different photo";
     });
   })();
 </script>

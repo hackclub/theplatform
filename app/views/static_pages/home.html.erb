@@ -445,6 +445,7 @@
             <div class="mb-4">
               <label class="form-label">Upload Media</label>
               <input type="file" name="submission[media]" accept="image/*,video/*" required
+                     data-direct-upload-url="<%= rails_direct_uploads_path %>"
                      class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-[2px] file:border-black file:rounded-lg file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
               <p class="text-xs text-gray-500 mt-2">Images or video · max 25 MB. All team members must be in frame (one may be the photographer).</p>
             </div>
@@ -598,6 +599,7 @@
               <div class="mb-4">
                 <label class="form-label">Upload Media</label>
                 <input type="file" name="submission[media]" accept="image/*,video/*" required
+                        data-direct-upload-url="<%= rails_direct_uploads_path %>"
                         class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-[2px] file:border-black file:rounded-lg file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
                 <p class="text-xs text-gray-500 mt-2">Images or video · max 25 MB.</p>
                 <% unless challenge.individual_media? %>

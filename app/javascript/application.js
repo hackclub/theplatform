@@ -2,6 +2,61 @@
 
 import "trix"
 import "@rails/actiontext"
+import { start } from "@rails/activestorage"
+
+start()
+
+function compressToJpeg(file) {
+  return new Promise(function (resolve) {
+    var MAX = 1920, QUALITY = 0.82;
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var w = img.width, h = img.height;
+      if (w > MAX || h > MAX) {
+        var ratio = Math.min(MAX / w, MAX / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+      var canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      canvas.toBlob(function (blob) {
+        var name = file.name.replace(/\.[^.]+$/, ".jpg");
+        resolve(new File([blob], name, { type: "image/jpeg", lastModified: Date.now() }));
+      }, "image/jpeg", QUALITY);
+    };
+    img.onerror = function () { resolve(file); };
+    img.src = url;
+  });
+}
+
+window.compressToJpeg = compressToJpeg;
+
+// Global handler for direct-upload image inputs that don't have their own compression script.
+// Inputs that manage their own compression set data-compress-self="true" to opt out.
+document.addEventListener("change", async function (e) {
+  var input = e.target;
+  if (input.type !== "file") return;
+  if (!input.dataset.directUploadUrl) return;
+  if (input.dataset.compressSelf === "true") return;
+  var file = input.files[0];
+  if (!file || !file.type.startsWith("image/")) return;
+
+  var btn = input.closest("form") && input.closest("form").querySelector("[type=submit]");
+  var originalLabel = btn && btn.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = "Compressing…"; }
+
+  try {
+    var compressed = await compressToJpeg(file);
+    var dt = new DataTransfer();
+    dt.items.add(compressed);
+    input.files = dt.files;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = originalLabel; }
+  }
+});
 
 const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
