@@ -3,12 +3,24 @@ class ApplicationController < ActionController::Base
   before_action :refresh_slack_profile
   before_action :enforce_check_in!
 
-  helper_method :current_user, :signed_in?, :current_team, :check_in_deadline, :check_in_minutes_remaining, :game_started?
+  helper_method :current_user, :real_user, :impersonating?, :signed_in?, :current_team, :check_in_deadline, :check_in_minutes_remaining, :game_started?
 
   private
 
+  def real_user
+    @real_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+  end
+
+  def impersonating?
+    session[:impersonating_user_id].present? && real_user&.admin?
+  end
+
   def current_user
-    @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+    @current_user ||= if impersonating?
+      User.find_by(id: session[:impersonating_user_id]) || real_user
+    else
+      real_user
+    end
   end
 
   def game_started?
@@ -31,12 +43,12 @@ class ApplicationController < ActionController::Base
   end
 
   def require_authentication!
-    redirect_to login_path, alert: "Please sign in to continue." unless signed_in?
+    redirect_to login_path, alert: "Please sign in to continue." unless real_user.present?
   end
 
   def enforce_check_in!
     return unless signed_in?
-    return if current_user.admin?
+    return if real_user&.admin?
     return unless current_team&.check_in_required?
     redirect_to new_team_check_in_path, alert: "Time for a team check-in! Submit a group photo to continue."
   end

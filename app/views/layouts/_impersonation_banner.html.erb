@@ -1,0 +1,13 @@
+<% if impersonating? %>
+  <div class="flex items-center justify-between gap-4 bg-amber-400 border-b-2 border-black px-4 py-2 text-sm font-bold text-black">
+    <span>
+      Impersonating <strong><%= current_user.display_name %></strong>
+      (<%= current_user.email || current_user.slack_id || current_user.hca_id %>)
+    </span>
+    <%= button_to admin_impersonation_path, method: :delete,
+          class: "px-3 py-1 text-xs font-bold border-2 border-black rounded-lg hover:bg-black hover:text-amber-400 transition-colors cursor-pointer",
+          form: { class: "inline" } do %>
+      Stop Impersonating
+    <% end %>
+  </div>
+<% end %>

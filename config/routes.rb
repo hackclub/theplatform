@@ -25,6 +25,7 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root to: "users#index"
+    resource :impersonation, only: [ :create, :destroy ]
     resources :users, only: [ :destroy ] do
       collection do
         post :import

@@ -5,7 +5,7 @@ class Admin::BaseController < ApplicationController
   private
 
   def require_admin!
-    unless current_user&.admin?
+    unless real_user&.admin?
       flash[:alert] = "You are not authorized to access this page."
       redirect_to root_path
     end
