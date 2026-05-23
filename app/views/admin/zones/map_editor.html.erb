@@ -279,13 +279,15 @@
             placeholder="Enter zone name">
         </div>
         <div>
-          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Challenge</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide">Challenge</label>
+            <button id="btn-filter-unassigned" onclick="toggleUnassignedFilter()"
+              class="px-1.5 py-0.5 border border-gray-300 text-gray-400 text-[10px] font-bold rounded hover:border-black hover:text-black transition-colors">
+              Unassigned only
+            </button>
+          </div>
           <select id="zone-challenge-select"
             class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 bg-white">
-            <option value="">— None —</option>
-            <% @challenges.each do |challenge| %>
-              <option value="<%= challenge.id %>"><%= challenge.title %></option>
-            <% end %>
           </select>
         </div>
         <div class="flex gap-2">
@@ -374,6 +376,9 @@
 
   // Zone list filter
   var filterUnmatched = false;
+
+  // Challenge dropdown filter
+  var filterUnassigned = false;
 
   // Drawing state
   var drawingActive  = false;
@@ -802,7 +807,7 @@
     }
     document.getElementById('zone-external-id-input').value = zoneStore[id].external_id || '';
     document.getElementById('zone-name-input').value = zoneStore[id].name || '';
-    document.getElementById('zone-challenge-select').value = zoneStore[id].challenge_id || '';
+    renderChallengeOptions(zoneStore[id].challenge_id);
 
     var areaDisplay = document.getElementById('zone-area-display');
     var areaValue   = document.getElementById('zone-area-value');
@@ -1316,6 +1321,26 @@
     setStatus('Area so far: ' + fmtAreaPair(area) + ' · ' + drawingPath.length + ' vertices placed.');
   }
 
+  function renderChallengeOptions(currentChallengeId) {
+    var sel = document.getElementById('zone-challenge-select');
+    var assignedIds = {};
+    if (filterUnassigned) {
+      Object.keys(zoneStore).forEach(function(id) {
+        var cid = zoneStore[id].challenge_id;
+        if (cid && String(id) !== String(selectedId)) assignedIds[cid] = true;
+      });
+    }
+    var options = '<option value="">— None —</option>';
+    CHALLENGES_DATA.forEach(function(c) {
+      var isAssigned = filterUnassigned && assignedIds[c.id];
+      var isCurrent  = String(c.id) === String(currentChallengeId);
+      if (!isAssigned || isCurrent) {
+        options += '<option value="' + c.id + '"' + (isCurrent ? ' selected' : '') + '>' + escHtml(c.title) + '</option>';
+      }
+    });
+    sel.innerHTML = options;
+  }
+
   function showFeedback(type, msg) {
     var el = document.getElementById('zone-save-feedback');
     el.textContent = msg;
@@ -1548,6 +1573,19 @@
   });
 
   // ── FILTER ────────────────────────────────────────────────────────────────
+  window.toggleUnassignedFilter = function() {
+    filterUnassigned = !filterUnassigned;
+    var btn = document.getElementById('btn-filter-unassigned');
+    if (filterUnassigned) {
+      btn.classList.add('border-black', 'text-black', 'bg-gray-100');
+      btn.classList.remove('border-gray-300', 'text-gray-400');
+    } else {
+      btn.classList.remove('border-black', 'text-black', 'bg-gray-100');
+      btn.classList.add('border-gray-300', 'text-gray-400');
+    }
+    if (selectedId) renderChallengeOptions(zoneStore[selectedId] && zoneStore[selectedId].challenge_id);
+  };
+
   window.toggleUnmatchedFilter = function() {
     filterUnmatched = !filterUnmatched;
     var btn = document.getElementById('btn-filter-unmatched');
