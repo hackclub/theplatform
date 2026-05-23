@@ -34,6 +34,8 @@ class Zone
     scope :active, -> { where(stealing_claim_id: nil) }
 
     after_create_commit do
+      next if GameSetting.instance.read_only? || GameSetting.instance.night_mode?
+
       team.users.each do |user|
         Notification.create!(user:, notifiable: self, message: "Your team has claimed #{zone.name}! #{zone.name} will now award your team #{zone.effective_points_per_hour} pts/hr.", link: Rails.application.routes.url_helpers.root_url)
       end
