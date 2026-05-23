@@ -23,40 +23,14 @@
     var btn   = document.getElementById("submission-submit-btn");
     if (!input) return;
 
-    function compressToJpeg(file) {
-      return new Promise(function (resolve) {
-        var MAX = 1920, QUALITY = 0.82;
-        var img = new Image();
-        var url = URL.createObjectURL(file);
-        img.onload = function () {
-          URL.revokeObjectURL(url);
-          var w = img.width, h = img.height;
-          if (w > MAX || h > MAX) {
-            var ratio = Math.min(MAX / w, MAX / h);
-            w = Math.round(w * ratio);
-            h = Math.round(h * ratio);
-          }
-          var canvas = document.createElement("canvas");
-          canvas.width = w; canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          canvas.toBlob(function (blob) { if (!blob) { resolve(file); return; }
-            var name = file.name.replace(/\.[^.]+$/, ".jpg");
-            resolve(new File([blob], name, { type: "image/jpeg", lastModified: Date.now() }));
-          }, "image/jpeg", QUALITY);
-        };
-        img.onerror = function () { resolve(file); };
-        img.src = url;
-      });
-    }
-
     input.addEventListener("change", async function () {
       var file = input.files[0];
       if (!file || !file.type.startsWith("image/")) return;
 
       btn.disabled = true;
-      btn.textContent = "Compressing…";
+      btn.textContent = "Compressing\u2026";
       try {
-        var compressed = await compressToJpeg(file);
+        var compressed = await window.compressToJpeg(file);
         var dt = new DataTransfer();
         dt.items.add(compressed);
         input.files = dt.files;
