@@ -54,9 +54,22 @@ class Notification < ApplicationRecord
   def notify_slack
     return if user.slack_id.nil?
 
-    message_with_link = "#{message}\n#{"<#{link}|See more on the platform>" if link.present?}"
-
+    message_with_link = "#{message}\n#{"<#{absolute_link(link)}|See more on the platform>" if link.present?}"
     Notification.send_slack_message(user.slack_id, message_with_link)
+  end
+
+  def absolute_link(url)
+    base = ENV.fetch("APP_URL", nil)
+    return url if base.blank?
+
+    uri = URI.parse(url)
+    base_uri = URI.parse(base)
+    uri.scheme = base_uri.scheme
+    uri.host   = base_uri.host
+    uri.port   = base_uri.port
+    uri.to_s
+  rescue URI::InvalidURIError
+    url
   end
 
   def unique_notification
