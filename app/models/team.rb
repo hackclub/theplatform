@@ -31,6 +31,7 @@ class Team < ApplicationRecord
   has_many :location_pings, dependent: :destroy
   has_many :claims, class_name: "Zone::Claim"
   has_many :submissions
+  has_many :point_adjustments, dependent: :destroy
 
   has_one_attached :avatar
 
@@ -42,7 +43,7 @@ class Team < ApplicationRecord
   end
 
   def points
-    claims.sum(&:points) + submissions.approved.general.sum { |sub| sub.effective_challenge.value }
+    claims.sum(&:points) + submissions.approved.general.sum { |sub| sub.effective_challenge.value } + point_adjustments.sum(:amount)
   end
 
   def pending_zones

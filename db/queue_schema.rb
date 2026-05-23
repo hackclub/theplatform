@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_23_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_035352) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -128,6 +128,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_000001) do
     t.bigint "user_id", null: false
     t.index ["notifiable_type", "notifiable_id"], name: "index_notifications_on_notifiable"
     t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
+  create_table "point_adjustments", force: :cascade do |t|
+    t.bigint "admin_user_id", null: false
+    t.integer "amount"
+    t.datetime "created_at", null: false
+    t.text "reason"
+    t.bigint "team_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["admin_user_id"], name: "index_point_adjustments_on_admin_user_id"
+    t.index ["team_id"], name: "index_point_adjustments_on_team_id"
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
@@ -350,6 +361,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_000001) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "challenges", "users"
   add_foreign_key "location_pings", "teams"
+  add_foreign_key "point_adjustments", "teams"
+  add_foreign_key "point_adjustments", "users", column: "admin_user_id"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

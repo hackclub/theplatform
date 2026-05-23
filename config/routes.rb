@@ -32,7 +32,9 @@ Rails.application.routes.draw do
     end
     resources :challenges
     resources :houses
-    resources :teams
+    resources :teams do
+      resources :point_adjustments, only: [ :create, :destroy ]
+    end
     resources :zones, only: [ :index, :show, :edit, :update, :destroy, :create ] do
       collection do
         post :import

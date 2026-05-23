@@ -39,6 +39,8 @@ class Admin::TeamsController < Admin::BaseController
     @submissions = Submission.where(team: @team)
                              .includes(:challenge, :user, :reviewed_by_user, { zone: :challenge }, { media_attachment: :blob })
                              .order(created_at: :desc)
+
+    @point_adjustments = @team.point_adjustments.includes(:admin_user).order(created_at: :desc)
   end
 
   def new

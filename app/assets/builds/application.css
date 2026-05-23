@@ -3170,6 +3170,10 @@ button, [role="button"], a.btn-game, .btn-game {
   width: 100%;
 }
 
+.w-36 {
+  width: 9rem;
+}
+
 .min-w-0 {
   min-width: 0px;
 }
@@ -3180,6 +3184,10 @@ button, [role="button"], a.btn-game, .btn-game {
 
 .min-w-\[200px\] {
   min-width: 200px;
+}
+
+.min-w-48 {
+  min-width: 12rem;
 }
 
 .max-w-2xl {
@@ -3695,6 +3703,11 @@ button, [role="button"], a.btn-game, .btn-game {
 .border-amber-500 {
   --tw-border-opacity: 1;
   border-color: rgb(245 158 11 / var(--tw-border-opacity, 1));
+}
+
+.border-red-200 {
+  --tw-border-opacity: 1;
+  border-color: rgb(254 202 202 / var(--tw-border-opacity, 1));
 }
 
 .bg-\[\#0039A6\] {
@@ -4423,6 +4436,11 @@ button, [role="button"], a.btn-game, .btn-game {
   color: rgb(255 255 255 / 0.4);
 }
 
+.text-green-600 {
+  --tw-text-opacity: 1;
+  color: rgb(22 163 74 / var(--tw-text-opacity, 1));
+}
+
 .underline {
   text-decoration-line: underline;
 }
@@ -5048,6 +5066,11 @@ nav.pagy.series-nav a[role="separator"] {
   border-color: rgb(0 0 0 / var(--tw-border-opacity, 1));
 }
 
+.hover\:border-red-400:hover {
+  --tw-border-opacity: 1;
+  border-color: rgb(248 113 113 / var(--tw-border-opacity, 1));
+}
+
 .hover\:bg-black:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1));
@@ -5140,6 +5163,11 @@ nav.pagy.series-nav a[role="separator"] {
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
 
+.hover\:text-red-800:hover {
+  --tw-text-opacity: 1;
+  color: rgb(153 27 27 / var(--tw-text-opacity, 1));
+}
+
 .hover\:underline:hover {
   text-decoration-line: underline;
 }
@@ -5194,6 +5222,11 @@ nav.pagy.series-nav a[role="separator"] {
 .focus\:ring-\[\#fbbf24\]:focus {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(251 191 36 / var(--tw-ring-opacity, 1));
+}
+
+.focus\:ring-black:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(0 0 0 / var(--tw-ring-opacity, 1));
 }
 
 .active\:translate-x-\[2px\]:active {
