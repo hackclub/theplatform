@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_23_200006) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_200008) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -127,6 +127,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_200006) do
     t.index ["team_id", "pinged_at"], name: "index_location_pings_on_team_id_and_pinged_at", unique: true
     t.index ["team_id"], name: "index_location_pings_on_team_id"
     t.index ["user_id"], name: "index_location_pings_on_user_id"
+  end
+
+  create_table "map_pins", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "created_by_user_id", null: false
+    t.text "description"
+    t.decimal "latitude", precision: 10, scale: 7, null: false
+    t.decimal "longitude", precision: 10, scale: 7, null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_user_id"], name: "index_map_pins_on_created_by_user_id"
   end
 
   create_table "notifications", force: :cascade do |t|
@@ -386,6 +397,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_200006) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "challenges", "users"
   add_foreign_key "location_pings", "teams"
+  add_foreign_key "map_pins", "users", column: "created_by_user_id"
   add_foreign_key "point_adjustments", "teams"
   add_foreign_key "point_adjustments", "users", column: "admin_user_id"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

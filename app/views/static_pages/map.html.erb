@@ -38,6 +38,12 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
       </svg>
     <% end %>
+    <button type="button" id="place-pin-fab" onclick="togglePinMode()" class="fab" title="Place custom pin">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+    </button>
     <% end %>
     <button type="button" onclick="recenterMap()" class="fab" aria-label="Recenter map">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -63,6 +69,39 @@
     <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-black"></span>Claimed</span>
   </div>
 
+
+  <%# Admin pin placement form — hidden until a location is chosen %>
+  <% if current_user.admin? %>
+  <div id="pin-form-overlay" class="hidden absolute bottom-24 left-1/2 -translate-x-1/2 z-40 w-80 max-w-[calc(100vw-2rem)]">
+    <div class="neo-card-flush border-[3px] border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] bg-white">
+      <div class="px-4 py-3 bg-black text-white flex items-center justify-between">
+        <span class="font-black text-sm uppercase tracking-wide">New Pin</span>
+        <button type="button" onclick="cancelPin()" class="text-white/70 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="px-4 py-3 space-y-2">
+        <input id="pin-title" type="text" placeholder="Title (required)"
+               class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50">
+        <textarea id="pin-description" placeholder="Description (optional)" rows="2"
+                  class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 resize-none"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="cancelPin()"
+                  class="flex-1 px-3 py-2 border-2 border-black text-sm font-bold hover:bg-gray-100 transition-colors">
+            Cancel
+          </button>
+          <button type="button" id="pin-save-btn" onclick="savePin()"
+                  class="flex-1 px-3 py-2 bg-black text-white border-2 border-black text-sm font-bold hover:bg-gray-800 transition-colors">
+            Save Pin
+          </button>
+        </div>
+        <p id="pin-error" class="hidden text-xs text-red-600 font-medium"></p>
+      </div>
+    </div>
+  </div>
+  <% end %>
 
   <%# Bottom sheet / side panel %>
   <div id="map-sheet" class="map-sheet" data-state="collapsed">
@@ -129,6 +168,8 @@
     var airtagMarkers = <%= raw @airtag_markers.to_json %>;
     var zones   = <%= raw @zones.to_json %>;
     var teams   = <%= raw @teams.to_json %>;
+    var mapPins = <%= raw @map_pins.to_json %>;
+    var isAdmin = <%= raw current_user.admin?.to_json %>;
 
     console.log(`[map] Data loaded — ${airtagMarkers.length} AirTag marker(s), ${zones.length} zone(s), ${teams.length} team(s)`);
 
@@ -393,7 +434,151 @@
     });
     console.log(`[map] Zones rendered — ${zones.length - skippedZones} polygon(s) added, ${skippedZones} skipped (no coordinates)`);
 
-    map.on('click', function() { deselectZone(); });
+    map.on('click', function(e) {
+      deselectZone();
+      if (isAdmin && pinPlacementMode) {
+        placeTempPin(e.latlng.lat, e.latlng.lng);
+      }
+    });
+
+    // ── Custom map pins ──
+    var pinIcon = L.divIcon({
+      className: '',
+      html: '<div style="width:28px;height:34px;position:relative">'
+          + '<div style="width:28px;height:28px;background:#ef4444;border:3px solid #111827;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:2px 2px 0 #111827"></div>'
+          + '<div style="width:8px;height:8px;background:white;border-radius:50%;position:absolute;top:7px;left:7px"></div>'
+          + '</div>',
+      iconSize: [28, 34],
+      iconAnchor: [14, 34],
+      popupAnchor: [0, -36]
+    });
+
+    var pinMarkers = {};
+
+    function buildPinPopup(pin) {
+      var html = '<div style="font-size:13px;min-width:150px;max-width:220px">';
+      html += '<p style="font-weight:800;margin:0 0 4px;font-size:14px">' + escapeHtml(pin.title) + '</p>';
+      if (pin.description) {
+        html += '<p style="color:#374151;margin:0 0 8px;white-space:pre-wrap">' + escapeHtml(pin.description) + '</p>';
+      }
+      if (isAdmin) {
+        html += '<button onclick="deletePin(' + pin.id + ')" '
+              + 'style="font-size:11px;font-weight:700;color:#dc2626;border:2px solid #dc2626;'
+              + 'background:white;padding:2px 8px;cursor:pointer;width:100%">Delete pin</button>';
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function addPinToMap(pin) {
+      var marker = L.marker([pin.lat, pin.lng], { icon: pinIcon }).addTo(map);
+      marker.bindPopup(buildPinPopup(pin), { maxWidth: 240 });
+      pinMarkers[pin.id] = marker;
+    }
+
+    mapPins.forEach(function(pin) { addPinToMap(pin); });
+
+    // ── Admin pin placement ──
+    var pinPlacementMode = false;
+    var tempPinMarker    = null;
+    var pendingLat       = null;
+    var pendingLng       = null;
+
+    window.togglePinMode = function() {
+      pinPlacementMode = !pinPlacementMode;
+      var fab = document.getElementById('place-pin-fab');
+      if (fab) {
+        fab.style.background    = pinPlacementMode ? '#111827' : '';
+        fab.style.color         = pinPlacementMode ? 'white'   : '';
+        fab.style.borderColor   = pinPlacementMode ? '#111827' : '';
+      }
+      document.getElementById('map').style.cursor = pinPlacementMode ? 'crosshair' : '';
+      if (!pinPlacementMode) cancelPin();
+    };
+
+    function placeTempPin(lat, lng) {
+      if (tempPinMarker) { map.removeLayer(tempPinMarker); }
+      pendingLat = lat;
+      pendingLng = lng;
+      tempPinMarker = L.marker([lat, lng], { icon: pinIcon, opacity: 0.6 }).addTo(map);
+      var overlay = document.getElementById('pin-form-overlay');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        document.getElementById('pin-title').focus();
+      }
+    }
+
+    window.cancelPin = function() {
+      if (tempPinMarker) { map.removeLayer(tempPinMarker); tempPinMarker = null; }
+      pendingLat = pendingLng = null;
+      var overlay = document.getElementById('pin-form-overlay');
+      if (overlay) overlay.classList.add('hidden');
+      var errEl = document.getElementById('pin-error');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      var titleEl = document.getElementById('pin-title');
+      var descEl  = document.getElementById('pin-description');
+      if (titleEl) titleEl.value = '';
+      if (descEl)  descEl.value  = '';
+    };
+
+    window.savePin = function() {
+      var title = (document.getElementById('pin-title').value || '').trim();
+      var desc  = (document.getElementById('pin-description').value || '').trim();
+      var errEl = document.getElementById('pin-error');
+
+      if (!title) {
+        errEl.textContent = 'Title is required.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (pendingLat === null) return;
+
+      var btn = document.getElementById('pin-save-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+
+      fetch('<%= admin_map_pins_path %>', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json',
+                   'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+        body: JSON.stringify({ title: title, description: desc, latitude: pendingLat, longitude: pendingLng })
+      })
+      .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+      .then(function(res) {
+        if (res.ok) {
+          addPinToMap(res.data);
+          cancelPin();
+          // Stay in pin mode so admin can keep placing
+        } else {
+          errEl.textContent = res.data.error || 'Failed to save pin.';
+          errEl.classList.remove('hidden');
+        }
+      })
+      .catch(function() {
+        errEl.textContent = 'Network error. Please try again.';
+        errEl.classList.remove('hidden');
+      })
+      .finally(function() {
+        btn.disabled = false;
+        btn.textContent = 'Save Pin';
+      });
+    };
+
+    window.deletePin = function(id) {
+      if (!confirm('Delete this pin?')) return;
+      fetch('<%= admin_map_pins_path %>/' + id, {
+        method: 'DELETE',
+        headers: { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' }
+      }).then(function(r) {
+        if (r.ok || r.status === 204) {
+          if (pinMarkers[id]) { map.removeLayer(pinMarkers[id]); delete pinMarkers[id]; }
+        }
+      });
+    };
 
     // Ensure Leaflet sizes correctly after layout settles
     setTimeout(function() {
