@@ -74,7 +74,8 @@ function startLocationWatch() {
       } else if (err.code !== 1) {
         console.warn(`[location] Geolocation error (code ${err.code}): ${err.message}`);
       }
-    }
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
   );
 }
 
