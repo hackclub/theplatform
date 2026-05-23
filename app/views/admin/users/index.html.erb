@@ -6,7 +6,7 @@
 <%= render 'admin/nav' %>
 
 <!-- Stats Cards -->
-<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+<div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
   <div class="neo-card">
     <div class="text-4xl font-bold text-black mb-2"><%= @users.count %></div>
     <div class="text-gray-600 font-medium">Total Users</div>
@@ -31,6 +31,11 @@
       <%= @users.count { |u| u.role == "admin" } %>
     </div>
     <div class="text-white font-medium">Admins</div>
+  </div>
+
+  <div class="neo-card">
+    <div class="text-4xl font-bold text-gray-400 mb-2"><%= @stub_users.count %></div>
+    <div class="text-gray-600 font-medium">Stubs</div>
   </div>
 </div>
 
@@ -156,6 +161,53 @@
     </table>
   </div>
 </div>
+
+<!-- Stub Users Table -->
+<% if @stub_users.any? %>
+  <div class="neo-card-flush mb-8">
+    <div class="bg-gray-600 text-white px-6 py-4 flex items-center justify-between">
+      <h2 class="text-xl font-bold">Stub Users</h2>
+      <span class="text-white/60 text-sm"><%= @stub_users.count %> stubs</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-100 border-b-2 border-gray-200">
+          <tr>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Identifier</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Team</th>
+            <th class="text-left px-6 py-4 font-bold text-gray-700">Joined</th>
+            <th class="px-6 py-4"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% @stub_users.each do |user| %>
+            <tr id="stub-user-<%= user.id %>" class="hover:bg-gray-50 transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-gray-700">
+                <%= user.email || user.slack_id || user.hca_id || "(no identifier)" %>
+              </td>
+              <td class="px-6 py-4">
+                <% if user.team.present? %>
+                  <%= link_to admin_teams_path(anchor: "team-#{user.team.id}"), class: "badge-team hover:opacity-80 transition-opacity" do %>
+                    <%= user.team.house.name %> <%= number_to_words(user.team.number) %>
+                  <% end %>
+                <% else %>
+                  <span class="text-gray-400 text-sm">—</span>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 text-gray-600 text-sm"><%= user.created_at.strftime("%b %d, %Y") %></td>
+              <td class="px-6 py-4 text-right">
+                <%= button_to admin_user_path(user), method: :delete, data: { turbo_confirm: "Remove stub user #{user.email || user.slack_id || user.hca_id}?" }, class: "px-3 py-1 text-xs font-bold border-2 border-red-500 text-red-500 rounded-lg hover:bg-red-50 transition-colors cursor-pointer" do %>
+                  Remove
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% end %>
 
 <!-- Quick Actions -->
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

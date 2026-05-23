@@ -139,6 +139,7 @@ class Admin::UsersController < Admin::BaseController
 
     @users = @users.reverse if sort_dir == :desc
 
+    @stub_users = User.includes(team: :house).all.select(&:stub?)
     @teams   = Team.includes(:house).map(&:name).uniq.sort
     @roles   = User.pluck(:role).uniq.compact.sort
     @numbers = Team.pluck(:number).uniq.compact.sort
