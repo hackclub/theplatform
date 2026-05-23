@@ -7,6 +7,10 @@ class ExtractExifJob < ApplicationJob
     return if blob.metadata.key?("exif")
 
     result = ExifService.extract(blob)
-    blob.update!(metadata: blob.metadata.merge("exif" => result.transform_keys(&:to_s)))
+
+    blob.with_lock do
+      next if blob.metadata.key?("exif")
+      blob.update_column(:metadata, blob.metadata.merge("exif" => result.transform_keys(&:to_s)).to_json)
+    end
   end
 end
