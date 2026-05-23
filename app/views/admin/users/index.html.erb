@@ -115,6 +115,9 @@
                 <% end %>
                 <div>
                   <span class="font-semibold text-black underline"><%= user.display_name == "Player" ? (user.email || user.slack_id || user.hca_id) : user.display_name %></span>
+                  <% if user.stub? %>
+                    <span class="inline-block ml-1 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-gray-200 text-gray-500 rounded">Stub</span>
+                  <% end %>
                   <% if user.name.present? %>
                     <span class="block text-xs text-gray-400"><%= user.name %></span>
                   <% end %>

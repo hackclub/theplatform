@@ -81,6 +81,10 @@ class User < ApplicationRecord
     game_authorized_at.present? || AllowedEmail.allows?(email)
   end
 
+  def stub?
+    hca_access_token.blank?
+  end
+
   def house
     team&.house
   end
