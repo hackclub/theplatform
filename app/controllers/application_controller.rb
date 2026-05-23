@@ -22,6 +22,10 @@ class ApplicationController < ActionController::Base
 
   def signed_in? = current_user.present?
 
+  def current_team
+    @current_team ||= current_user&.team
+  end
+
   def require_authentication!
     redirect_to login_path, alert: "Please sign in to continue." unless signed_in?
   end
