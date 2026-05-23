@@ -2,7 +2,11 @@ class StaticPagesController < ApplicationController
   skip_before_action :require_authentication!, only: [ :login ]
 
   def home
-    @game_started = GameSetting.instance.game_started
+    setting = GameSetting.instance
+    @game_started = setting.game_started
+    @night_mode   = setting.night_mode?
+    @read_only    = setting.read_only?
+    @closed_score = setting.closed_score?
     if @game_started
       @general_challenges = Challenge.general.order(:title)
       @has_quests = @general_challenges.any?
@@ -107,6 +111,8 @@ class StaticPagesController < ApplicationController
   private
 
   def load_leaderboard
+    return if @closed_score
+
     @house_rows = House.order(:name).map do |house|
       { house: house, total: house.points, team_count: house.teams.size }
     end.sort_by { |row| [ -row[:total], row[:house].name ] }

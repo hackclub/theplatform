@@ -1,15 +1,20 @@
 class SubmissionsController < ApplicationController
   def create
+    setting = GameSetting.instance
+    return redirect_to root_path, alert: "Submissions are currently disabled." if setting.read_only?
+
     if params[:submission][:challenge_id].present?
       create_general
     else
-      create_zone
+      create_zone(setting)
     end
   end
 
   private
 
-  def create_zone
+  def create_zone(setting = GameSetting.instance)
+    return redirect_to root_path, alert: "Zone challenges are disabled during night mode." if setting.night_mode?
+
     zone = Zone.find(params[:submission][:zone_id])
     team = current_user.team
 

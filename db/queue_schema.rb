@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_23_200002) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_200003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -88,9 +88,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_200002) do
 
   create_table "game_settings", force: :cascade do |t|
     t.integer "check_in_interval_hours", default: 2, null: false
+    t.boolean "closed_score", default: false, null: false
     t.datetime "created_at", null: false
     t.boolean "game_started", default: false, null: false
     t.datetime "game_started_at"
+    t.boolean "night_mode", default: false, null: false
+    t.boolean "read_only", default: false, null: false
     t.datetime "tracking_start_at"
     t.datetime "updated_at", null: false
   end

@@ -5,8 +5,11 @@
 #
 #  id                      :bigint           not null, primary key
 #  check_in_interval_hours :integer          default(2), not null
+#  closed_score            :boolean          default(FALSE), not null
 #  game_started            :boolean          default(FALSE), not null
 #  game_started_at         :datetime
+#  night_mode              :boolean          default(FALSE), not null
+#  read_only               :boolean          default(FALSE), not null
 #  tracking_start_at       :datetime
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null

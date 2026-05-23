@@ -200,11 +200,13 @@
             <p class="text-sm font-medium text-gray-700 mb-3">You're first here. Claim it before anyone else.</p>
           <% end %>
 
-          <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
-                  class="btn-game-primary w-full text-base">
-            <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
-            <span>Claim this zone</span>
-          </button>
+          <% unless @read_only || @night_mode %>
+            <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
+                    class="btn-game-primary w-full text-base">
+              <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+              <span>Claim this zone</span>
+            </button>
+          <% end %>
         </div>
 
       <% elsif @zone_alert.pending? || @zone_alert.challenged? %>
@@ -250,10 +252,12 @@
             <% else %>
               <p class="text-sm font-medium text-gray-700 mb-3">Still pending — challenge for this zone.</p>
             <% end %>
-            <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
-                    class="btn-game-primary w-full text-base">
-              <span>Submit your claim</span>
-            </button>
+            <% unless @read_only || @night_mode %>
+              <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
+                      class="btn-game-primary w-full text-base">
+                <span>Submit your claim</span>
+              </button>
+            <% end %>
           <% end %>
         </div>
 
@@ -299,7 +303,7 @@
           </div>
         <% end%>
 
-        <% unless current_user.house == @zone_claiming_submission.team.house %>
+        <% unless current_user.house == @zone_claiming_submission.team.house || @read_only || @night_mode %>
           <div class="w-full p-5 pt-0">
             <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
                     class="btn-game-primary w-full text-base">
@@ -313,7 +317,7 @@
   </section>
 
   <%# ── Submit Claim Modal ── %>
-  <% if @zone_alert.unclaimed? || (@zone_alert.pending? && !@zone_team_pending_sub) || (@zone_alert.claimed? && current_user.house != @zone_alert.claims.last.team.house) %>
+  <% if !@read_only && !@night_mode && (@zone_alert.unclaimed? || (@zone_alert.pending? && !@zone_team_pending_sub) || (@zone_alert.claimed? && current_user.house != @zone_alert.claims.last.team.house)) %>
     <div id="submit-modal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
       <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-black md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] slide-up md:pop-in">
         <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
@@ -444,7 +448,7 @@
 
                 <div class="flex flex-col items-end gap-2 flex-shrink-0">
                   <span class="pill-yellow border-[2px] border-black"><%= challenge.value %> pts</span>
-                  <% if current_user&.team && !completed && !in_review %>
+                  <% if current_user&.team && !completed && !in_review && !@read_only %>
                     <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.remove('hidden')"
                             class="btn-game-dark text-xs px-3 py-1.5">
                       Submit
@@ -470,7 +474,7 @@
     <% completed     = !!approved_sub %>
     <% in_review     = !!pending_sub %>
 
-    <% if current_user&.team && !completed && !in_review %>
+    <% if current_user&.team && !completed && !in_review && !@read_only %>
       <div id="challenge-modal-<%= challenge.id %>" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
         <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-black md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] slide-up md:pop-in">
           <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
@@ -515,22 +519,23 @@
 <%# ─────────────────────────────────────
     LEADERBOARD — houses + your house's teams
     ───────────────────────────────────── %>
-<section class="slide-up-3 mt-7">
-  <div class="flex items-center justify-between mb-3 px-1">
-    <h2 class="text-xl font-black tracking-tight">Leaderboard</h2>
-    <% if @house_rows&.any? %>
-      <span class="pill-gray"><%= @house_rows.size %> houses</span>
-    <% end %>
-  </div>
+<% unless @closed_score %>
+  <section class="slide-up-3 mt-7">
+    <div class="flex items-center justify-between mb-3 px-1">
+      <h2 class="text-xl font-black tracking-tight">Leaderboard</h2>
+      <% if @house_rows&.any? %>
+        <span class="pill-gray"><%= @house_rows.size %> houses</span>
+      <% end %>
+    </div>
 
-  <% if @house_rows.blank? %>
-    <div class="neo-card-flush px-5 py-4 text-sm text-gray-500 italic">No houses yet.</div>
-  <% else %>
-    <div class="neo-card-flush overflow-hidden">
-      <% @house_rows.each_with_index do |row, i| %>
-        <%
-          rank        = i + 1
-          house       = row[:house]
+    <% if @house_rows.blank? %>
+      <div class="neo-card-flush px-5 py-4 text-sm text-gray-500 italic">No houses yet.</div>
+    <% else %>
+      <div class="neo-card-flush overflow-hidden">
+        <% @house_rows.each_with_index do |row, i| %>
+          <%
+            rank        = i + 1
+            house       = row[:house]
           total       = row[:total]
           team_count  = row[:team_count]
           is_yours    = @current_house&.id == house.id
@@ -552,6 +557,7 @@
     </div>
   <% end %>
 </section>
+<% end %>
 
 <% if current_user&.team.present? && @current_house %>
   <%
@@ -582,7 +588,7 @@
   <% end %>
 <% end %>
 
-<% if @current_house && @team_rows&.any? %>
+<% if @current_house && @team_rows&.any? && !@closed_score %>
   <section class="slide-up-4 mt-5 mb-3">
     <div class="flex items-center justify-between mb-3 px-1">
       <div class="flex items-center gap-2 min-w-0">
@@ -621,4 +627,4 @@
     </div>
   </section>
 <% end %>
-
+<% end %>
