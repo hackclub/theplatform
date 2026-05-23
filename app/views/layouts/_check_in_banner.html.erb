@@ -1,4 +1,4 @@
-<% if signed_in? && (!current_user.admin? || debug_check_in_mode?) && current_team %>
+<% if signed_in? && (!current_user.admin? || debug_check_in_mode?) && (current_team || debug_check_in_mode?) %>
   <% mins = check_in_minutes_remaining %>
   <% if mins && mins > 0 && mins <= 20 %>
     <% if mins <= 5 %>
