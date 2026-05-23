@@ -43,6 +43,7 @@ function sendPing(position) {
 
 let locationWatchId = null;
 let lastPingSentAt = 0;
+let permissionGranted = false; // true once Permissions API or a successful fix confirms 'granted'
 
 function startLocationWatch() {
   if (!navigator.geolocation) {
@@ -56,6 +57,7 @@ function startLocationWatch() {
   console.log('[location] Starting watchPosition (throttle: 60s between pings)');
   locationWatchId = navigator.geolocation.watchPosition(
     (position) => {
+      permissionGranted = true;
       hideLocationBlocked();
       const now = Date.now();
       const elapsed = now - lastPingSentAt;
@@ -67,9 +69,12 @@ function startLocationWatch() {
       }
     },
     (err) => {
-      if (err.code === err.PERMISSION_DENIED) {
+      if (err.code === 1 /* PERMISSION_DENIED */ && !permissionGranted) {
+        // Safari can return PERMISSION_DENIED from watchPosition even when the
+        // site is set to "Allow" (OS-level vs browser-level grant mismatch).
+        // We suppress the overlay if the Permissions API already confirmed 'granted'.
         showLocationBlocked();
-      } else {
+      } else if (err.code !== 1) {
         console.warn(`[location] Geolocation error (code ${err.code}): ${err.message}`);
       }
     }
@@ -83,5 +88,22 @@ window.retryLocationPermission = function() {
 
 if (document.getElementById('location-permission-overlay')) {
   console.log('[location] Location overlay found — starting watch');
+
+  // Use the Permissions API as the source of truth where available.
+  // Safari can return PERMISSION_DENIED from watchPosition even when the
+  // site is set to "Allow" (e.g. OS-level vs browser-level grant mismatch).
+  // If the API reports 'granted', we trust it and never show the overlay.
+  if (navigator.permissions) {
+    navigator.permissions.query({ name: 'geolocation' }).then((status) => {
+      if (status.state === 'granted') permissionGranted = true;
+      if (status.state === 'denied') showLocationBlocked();
+
+      status.addEventListener('change', () => {
+        if (status.state === 'granted') { permissionGranted = true; hideLocationBlocked(); }
+        if (status.state === 'denied')  { permissionGranted = false; showLocationBlocked(); }
+      });
+    }).catch(() => {});
+  }
+
   startLocationWatch();
 }
