@@ -16,7 +16,27 @@
       <p class="text-white/60 text-sm mt-0.5">Click the map to set the pin location</p>
     </div>
     <div class="p-4 space-y-4">
-      <div id="pin-picker-map" style="height:340px;border:2px solid black"></div>
+      <div id="search-container">
+        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Search Location</label>
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <input id="address-search-input" type="text" autocomplete="off"
+                   class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50"
+                   placeholder="Search for an address or place…">
+            <div id="search-dropdown"
+                 class="hidden absolute left-0 right-0 top-full z-50 border-2 border-t-0 border-black bg-white shadow-lg max-h-64 overflow-y-auto"></div>
+          </div>
+          <button onclick="submitSearch()"
+                  class="px-4 py-2 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black flex-shrink-0">
+            Go
+          </button>
+          <button id="search-clear-btn" onclick="clearSearch()"
+                  class="hidden px-3 py-2 border-2 border-black text-sm font-bold hover:bg-gray-100 transition-colors flex-shrink-0">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="pin-picker-map" style="height:300px;border:2px solid black"></div>
 
       <div id="pick-hint" class="text-sm text-gray-500 font-medium text-center py-2">
         Click the map above to choose a location
@@ -148,6 +168,93 @@
       L.marker([pin.lat, pin.lng], { icon: makePinIcon(pin.color), opacity: 0.6 }).addTo(map)
         .bindPopup('<strong>' + escapeHtml(pin.title) + '</strong>');
     });
+
+    // ── Address search ──
+    var searchMarker = null;
+    var searchDebounce = null;
+
+    function hideDropdown() {
+      document.getElementById('search-dropdown').classList.add('hidden');
+    }
+
+    (function initSearch() {
+      var input    = document.getElementById('address-search-input');
+      var dropdown = document.getElementById('search-dropdown');
+      input.addEventListener('input', function() {
+        clearTimeout(searchDebounce);
+        var q = input.value.trim();
+        if (q.length < 2) { hideDropdown(); return; }
+        dropdown.innerHTML = '<div class="px-4 py-2.5 text-sm text-gray-400">Searching\u2026</div>';
+        dropdown.classList.remove('hidden');
+        searchDebounce = setTimeout(function() { fetchSuggestions(q); }, 320);
+      });
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') { hideDropdown(); input.blur(); }
+        if (e.key === 'Enter')  { e.preventDefault(); submitSearch(); }
+      });
+      document.addEventListener('click', function(e) {
+        if (!document.getElementById('search-container').contains(e.target)) hideDropdown();
+      });
+    })();
+
+    function fetchSuggestions(q) {
+      fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=' + encodeURIComponent(q), {
+        headers: { Accept: 'application/json' }
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(results) {
+        var dropdown = document.getElementById('search-dropdown');
+        if (!results.length) {
+          dropdown.innerHTML = '<div class="px-4 py-2.5 text-sm text-gray-500">No results for \u201c' + escapeHtml(q) + '\u201d</div>';
+          return;
+        }
+        dropdown.innerHTML = '';
+        results.forEach(function(r) {
+          var item = document.createElement('div');
+          item.className = 'px-4 py-2.5 cursor-pointer hover:bg-gray-50 border-t border-gray-100 first:border-t-0';
+          var primary = r.name || r.display_name.split(',')[0];
+          item.innerHTML = '<div class="font-medium text-black text-sm truncate">' + escapeHtml(primary) + '</div>'
+                         + '<div class="text-xs text-gray-400 truncate mt-0.5">' + escapeHtml(r.display_name) + '</div>';
+          item.addEventListener('click', function() { goToResult(r); });
+          dropdown.appendChild(item);
+        });
+      })
+      .catch(function() {
+        document.getElementById('search-dropdown').innerHTML =
+          '<div class="px-4 py-2.5 text-sm text-red-500">Search failed \u2014 try again.</div>';
+      });
+    }
+
+    window.submitSearch = function() {
+      var q = document.getElementById('address-search-input').value.trim();
+      if (!q) return;
+      hideDropdown();
+      fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q), {
+        headers: { Accept: 'application/json' }
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(results) { if (results.length) goToResult(results[0]); })
+      .catch(function() {});
+    };
+
+    function goToResult(r) {
+      var lat = parseFloat(r.lat), lng = parseFloat(r.lon);
+      hideDropdown();
+      document.getElementById('address-search-input').value = r.name || r.display_name.split(',')[0];
+      document.getElementById('search-clear-btn').classList.remove('hidden');
+      map.flyTo([lat, lng], 16, { duration: 0.8 });
+      if (searchMarker) map.removeLayer(searchMarker);
+      searchMarker = L.circleMarker([lat, lng], {
+        radius: 10, color: '#000', weight: 3, fillColor: '#3b82f6', fillOpacity: 1
+      }).addTo(map).bindPopup(escapeHtml(r.display_name)).openPopup();
+    }
+
+    window.clearSearch = function() {
+      document.getElementById('address-search-input').value = '';
+      document.getElementById('search-clear-btn').classList.add('hidden');
+      hideDropdown();
+      if (searchMarker) { map.removeLayer(searchMarker); searchMarker = null; }
+    };
 
     map.on('click', function(e) {
       pendingLat = e.latlng.lat;
