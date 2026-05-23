@@ -65,9 +65,13 @@ class Submission < ApplicationRecord
 
     if zone_id.nil?
       ch = effective_challenge
-      points_msg = ch&.graded_at_closing? \
-        ? "Your team has been awarded #{ch.value} base points for completing \"#{ch.title}\" — final points will be determined at the closing ceremony!" \
-        : "Your team has been awarded #{ch.value} points for completing \"#{ch.title}\"#{"\n#{review_note}" if review_note.present?}!"
+      points_msg = if ch&.live_event?
+        "Your team's submission for the live event \"#{ch.title}\" was accepted! Points will be awarded by the event organisers."
+      elsif ch&.graded_at_closing?
+        "Your team has been awarded #{ch.value} base points for completing \"#{ch.title}\" — final points will be determined at the closing ceremony!"
+      else
+        "Your team has been awarded #{ch.value} points for completing \"#{ch.title}\"#{"\n#{review_note}" if review_note.present?}!"
+      end
       team.users.each do |user|
         Notification.create!(user:, notifiable: self, message: points_msg)
       end

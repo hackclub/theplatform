@@ -48,7 +48,12 @@ class Team < ApplicationRecord
   end
 
   def points
-    claims.sum(&:points) + submissions.approved.general.sum { |sub| sub.effective_challenge.value } + point_adjustments.sum(:amount)
+    claims.sum(&:points) +
+      submissions.approved.general.sum { |sub|
+        ch = sub.effective_challenge
+        (ch&.live_event? || ch&.graded_at_closing?) ? 0 : ch.value
+      } +
+      point_adjustments.sum(:amount)
   end
 
   def pending_zones

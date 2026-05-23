@@ -5,11 +5,14 @@
 #
 #  id                :bigint           not null, primary key
 #  description       :text
+#  ends_at           :datetime
 #  general           :boolean          default(FALSE), not null
 #  graded_at_closing :boolean          default(FALSE), not null
 #  individual_media  :boolean          default(FALSE), not null
 #  last_synced_at    :datetime
+#  live_event        :boolean          default(FALSE), not null
 #  must_keep_item    :boolean          default(FALSE), not null
+#  starts_at         :datetime
 #  status            :integer          default(0), not null
 #  title             :string           not null
 #  value             :integer          default(100), not null

@@ -153,7 +153,7 @@ class Admin::ChallengesController < Admin::BaseController
   end
 
   def challenge_params
-    p = params.require(:challenge).permit(:title, :description, :value, :general, :must_keep_item, :individual_media, :graded_at_closing, zone_ids: [])
+    p = params.require(:challenge).permit(:title, :description, :value, :general, :must_keep_item, :individual_media, :graded_at_closing, :live_event, :starts_at, :ends_at, zone_ids: [])
     p[:zone_ids] = Array(p[:zone_ids]).reject(&:blank?).map(&:to_i)
     p
   end

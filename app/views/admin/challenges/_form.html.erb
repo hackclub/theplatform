@@ -10,8 +10,31 @@
     </div>
   <% end %>
 
+  <!-- Live event toggle -->
+  <div class="neo-card bg-red-50 border-red-200">
+    <label class="flex items-start gap-3 cursor-pointer">
+      <%= f.check_box :live_event, class: "mt-0.5 w-4 h-4 border-2 border-red-600 flex-shrink-0", id: "challenge_live_event" %>
+      <span>
+        <span class="block font-bold text-black text-sm">Live Event</span>
+        <span class="block text-xs text-gray-500 mt-0.5">Prominently featured on the home screen while active. Points are managed manually by admins.</span>
+      </span>
+    </label>
+  </div>
+
+  <!-- Live event time fields -->
+  <div id="live-event-times-section" class="grid grid-cols-2 gap-4 hidden">
+    <div>
+      <label class="filter-label">Starts At</label>
+      <%= f.datetime_local_field :starts_at, value: @challenge.starts_at&.strftime("%Y-%m-%dT%H:%M"), class: "filter-input" %>
+    </div>
+    <div>
+      <label class="filter-label">Ends At</label>
+      <%= f.datetime_local_field :ends_at, value: @challenge.ends_at&.strftime("%Y-%m-%dT%H:%M"), class: "filter-input" %>
+    </div>
+  </div>
+
   <!-- General toggle -->
-  <div class="neo-card bg-gray-50">
+  <div id="general-toggle-section" class="neo-card bg-gray-50">
     <label class="flex items-start gap-3 cursor-pointer">
       <%= f.check_box :general, class: "mt-0.5 w-4 h-4 border-2 border-black flex-shrink-0", id: "challenge_general" %>
       <span>
@@ -96,15 +119,28 @@
 
   <script>
     (function() {
-      var cb = document.getElementById('challenge_general');
-      var zoneSection = document.getElementById('zone-assignment-section');
-      var keepSection = document.getElementById('must-keep-item-section');
+      var generalCb   = document.getElementById('challenge_general');
+      var liveEventCb = document.getElementById('challenge_live_event');
+      var zoneSection       = document.getElementById('zone-assignment-section');
+      var keepSection       = document.getElementById('must-keep-item-section');
+      var generalSection    = document.getElementById('general-toggle-section');
+      var liveTimesSection  = document.getElementById('live-event-times-section');
+
       function toggle() {
-        zoneSection.style.display = cb.checked ? 'none' : '';
-        keepSection.style.display = cb.checked ? '' : 'none';
+        var isLive    = liveEventCb.checked;
+        var isGeneral = isLive || generalCb.checked;
+
+        liveTimesSection.style.display  = isLive ? '' : 'none';
+        generalSection.style.display    = isLive ? 'none' : '';
+        zoneSection.style.display       = isGeneral ? 'none' : '';
+        keepSection.style.display       = isGeneral ? '' : 'none';
+
+        if (isLive) generalCb.checked = true;
       }
+
       toggle();
-      cb.addEventListener('change', toggle);
+      generalCb.addEventListener('change', toggle);
+      liveEventCb.addEventListener('change', toggle);
     })();
   </script>
 

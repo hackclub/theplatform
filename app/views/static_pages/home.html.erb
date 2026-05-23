@@ -144,6 +144,144 @@
 </section>
 
 <%# ─────────────────────────────────────
+    LIVE EVENT — prominently featured
+    ───────────────────────────────────── %>
+<% if @live_event %>
+  <%
+    live_sub   = current_user&.team ? Submission.where(challenge: @live_event, team: current_user.team).order(created_at: :desc).first : nil
+    live_done  = live_sub&.approved?
+    live_pending = live_sub&.pending?
+  %>
+  <section class="slide-up-1 mt-6 mb-5">
+    <div class="live-event-card pop-in">
+      <div class="live-stripes h-2"></div>
+
+      <div class="live-event-header">
+        <span class="live-dot relative"></span>
+        <div class="min-w-0 flex-1">
+          <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-red-400">Live Event · Now</p>
+          <h2 class="text-white text-xl md:text-2xl font-black leading-tight truncate"><%= @live_event.title %></h2>
+        </div>
+        <% if live_done %>
+          <span class="pill-green border-[2px] border-white/20 flex-shrink-0">Submitted</span>
+        <% elsif live_pending %>
+          <span class="pill-yellow border-[2px] border-white/20 flex-shrink-0">In Review</span>
+        <% else %>
+          <span class="pill-red border-[2px] border-white/20 flex-shrink-0">● Live</span>
+        <% end %>
+      </div>
+
+      <div class="px-5 py-4 border-b-[2px] border-black/10 flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-red-500 border-[2px] border-black flex items-center justify-center flex-shrink-0 flex-shrink-0">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+        </div>
+        <div class="min-w-0 flex-1">
+          <% if @live_event.description.present? %>
+            <p class="text-sm text-gray-700 leading-relaxed line-clamp-3"><%= @live_event.description.to_plain_text %></p>
+          <% end %>
+          <p class="text-xs text-gray-400 mt-1.5 font-medium">
+            Ends in <span id="live-event-countdown" class="font-black text-red-500 tabular-nums">—</span>
+          </p>
+        </div>
+        <span class="pill-dark border-[2px] border-black flex-shrink-0"><%= @live_event.value %> base pts</span>
+      </div>
+
+      <div class="px-5 py-4">
+        <% if live_done %>
+          <div class="flex items-center gap-2 text-sm text-emerald-700 font-bold">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            Submission accepted — awaiting points from organisers.
+          </div>
+        <% elsif live_pending %>
+          <div class="flex items-center gap-2 text-sm text-amber-700 font-bold">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+            Your submission is under review.
+          </div>
+        <% elsif current_user&.team && !@read_only %>
+          <button onclick="document.getElementById('live-event-modal').classList.remove('hidden')"
+                  class="btn-game w-full text-base bg-red-500 text-white border-red-700 shadow-[4px_4px_0px_0px_rgba(185,28,28,1)] hover:bg-red-600">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+            Submit to this event
+          </button>
+        <% elsif !current_user&.team %>
+          <p class="text-sm text-gray-500 italic">You need to be on a team to participate.</p>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <%# Live event submit modal %>
+  <% if current_user&.team && !@read_only && !live_done && !live_pending %>
+    <div id="live-event-modal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-red-600 md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(185,28,28,1)] slide-up md:pop-in">
+        <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-red-400">● Live Event</p>
+            <h3 class="font-black text-white text-lg leading-tight truncate"><%= @live_event.title %></h3>
+          </div>
+          <button onclick="document.getElementById('live-event-modal').classList.add('hidden')"
+                  class="text-white/70 hover:text-white text-3xl leading-none ml-4">&times;</button>
+        </div>
+        <div class="px-5 py-5">
+          <% if @live_event.description.present? %>
+            <div class="mb-4 p-3 rounded-xl border-[2px] border-gray-200 bg-gray-50 text-sm text-gray-700">
+              <%= @live_event.description.to_plain_text %>
+            </div>
+          <% end %>
+          <%= form_with url: submissions_path, method: :post, multipart: true do |f| %>
+            <%= hidden_field_tag "submission[challenge_id]", @live_event.id %>
+            <div class="mb-4">
+              <label class="form-label">Upload Media</label>
+              <input type="file" name="submission[media]" accept="image/*,video/*" required
+                     class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-[2px] file:border-red-600 file:rounded-lg file:font-bold file:bg-red-500 file:text-white hover:file:bg-red-600 file:cursor-pointer file:transition-colors">
+              <p class="text-xs text-gray-500 mt-2">Images or video · max 25 MB.</p>
+              <% unless @live_event.individual_media? %>
+                <p class="text-xs text-gray-500">All team members must be in frame (one may be the photographer).</p>
+              <% end %>
+            </div>
+            <div class="flex gap-3">
+              <button type="submit"
+                      class="btn-game flex-1 bg-red-500 text-white border-red-700 shadow-[4px_4px_0px_0px_rgba(185,28,28,1)]">
+                Submit
+              </button>
+              <button type="button"
+                      onclick="document.getElementById('live-event-modal').classList.add('hidden')"
+                      class="btn-game-ghost">Cancel</button>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <script>
+      document.getElementById('live-event-modal').addEventListener('click', function(e) {
+        if (e.target === this) this.classList.add('hidden');
+      });
+    </script>
+  <% end %>
+
+  <script>
+    (function() {
+      var end = new Date("<%= @live_event.ends_at.utc.iso8601 %>").valueOf();
+      var el  = document.getElementById('live-event-countdown');
+      function update() {
+        var diff = end - Date.now();
+        if (diff <= 0) { el.textContent = 'ended'; return; }
+        var h = Math.floor(diff / 3600000);
+        var m = Math.floor((diff % 3600000) / 60000);
+        var s = Math.floor((diff % 60000) / 1000);
+        el.textContent = h > 0
+          ? h + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0')
+          : String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+        setTimeout(update, 1000);
+      }
+      update();
+    })();
+  </script>
+<% end %>
+
+<%# ─────────────────────────────────────
     ZONE ALERT — Pokemon Go-style hero
     ───────────────────────────────────── %>
 <% if @zone_alert && @game_started %>
