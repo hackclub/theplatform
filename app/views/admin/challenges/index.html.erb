@@ -19,7 +19,7 @@
     <div class="text-gray-600 font-medium">With Zones</div>
   </div>
   <div class="neo-card">
-    <div class="text-4xl font-bold text-black mb-2"><%= @challenges.count { |c| c.zones.none? } %></div>
+    <div class="text-4xl font-bold text-black mb-2"><%= @challenges.count { |c| !c.general? && c.zones.none? } %></div>
     <div class="text-gray-600 font-medium">No Zones</div>
   </div>
 </div>
@@ -129,7 +129,7 @@
                       <% end %>
                     <% end %>
                   </div>
-                <% else %>
+                <% elsif !challenge.general? %>
                   <%= link_to map_editor_admin_zones_path(challenge: challenge.id),
                         class: "inline-flex items-center gap-1 px-2 py-0.5 border-2 border-orange-400 text-orange-600 text-xs font-bold rounded hover:bg-orange-50 transition-colors" do %>
                     <span>!</span> No zones

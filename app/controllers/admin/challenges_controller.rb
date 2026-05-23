@@ -8,7 +8,7 @@ class Admin::ChallengesController < Admin::BaseController
     scope = scope.where(general: true)  if params[:type] == "general"
     scope = scope.where(general: false) if params[:type] == "zone"
 
-    scope = scope.where.missing(:zones)          if params[:zones] == "none"
+    scope = scope.where(general: false).where.missing(:zones) if params[:zones] == "none"
     scope = scope.joins(:zones).distinct         if params[:zones] == "has"
 
     @challenges = case params[:sort]
