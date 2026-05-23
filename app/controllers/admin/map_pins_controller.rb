@@ -1,4 +1,11 @@
 class Admin::MapPinsController < Admin::BaseController
+  def index
+    @map_pins = MapPin.includes(:created_by_user).order(created_at: :desc)
+    @map_pins_json = @map_pins.map do |p|
+      { id: p.id, title: p.title, description: p.description, lat: p.latitude.to_f, lng: p.longitude.to_f, color: p.color || "#ef4444" }
+    end
+  end
+
   def create
     pin = MapPin.new(
       title: params[:title].to_s.strip,

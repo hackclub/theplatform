@@ -1,0 +1,270 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+    <p class="text-gray-600 mt-2">Manage map pins</p>
+  </div>
+</div>
+
+<%= render 'admin/nav' %>
+
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+  <%# Left: map picker + form %>
+  <div class="neo-card-flush">
+    <div class="bg-black text-white px-6 py-4">
+      <h2 class="text-xl font-bold">Drop a New Pin</h2>
+      <p class="text-white/60 text-sm mt-0.5">Click the map to set the pin location</p>
+    </div>
+    <div class="p-4 space-y-4">
+      <div id="pin-picker-map" style="height:340px;border:2px solid black"></div>
+
+      <div id="pick-hint" class="text-sm text-gray-500 font-medium text-center py-2">
+        Click the map above to choose a location
+      </div>
+
+      <div id="pin-form" class="hidden space-y-3">
+        <div class="flex gap-3">
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-gray-600 mb-1 uppercase tracking-wide">Latitude</label>
+            <input id="pin-lat" type="text" readonly
+                   class="w-full px-3 py-2 border-2 border-black bg-gray-50 text-sm font-mono">
+          </div>
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-gray-600 mb-1 uppercase tracking-wide">Longitude</label>
+            <input id="pin-lng" type="text" readonly
+                   class="w-full px-3 py-2 border-2 border-black bg-gray-50 text-sm font-mono">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1 uppercase tracking-wide">Title <span class="text-red-500">*</span></label>
+          <input id="pin-title" type="text" placeholder="e.g. Water station"
+                 class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1 uppercase tracking-wide">Description</label>
+          <textarea id="pin-description" placeholder="Optional details…" rows="2"
+                    class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1 uppercase tracking-wide">Color</label>
+          <div class="flex items-center gap-2 flex-wrap">
+            <% [["#ef4444","Red"],["#f97316","Orange"],["#eab308","Yellow"],["#22c55e","Green"],["#3b82f6","Blue"],["#a855f7","Purple"],["#ec4899","Pink"],["#111827","Black"]].each do |hex, name| %>
+              <button type="button" data-color="<%= hex %>" onclick="selectColor('<%= hex %>')"
+                      title="<%= name %>"
+                      class="color-swatch w-7 h-7 rounded-full border-2 border-transparent hover:scale-110 transition-transform"
+                      style="background-color: <%= hex %>"></button>
+            <% end %>
+            <input id="pin-color-custom" type="color" value="#ef4444"
+                   onchange="selectColor(this.value)"
+                   class="w-8 h-8 rounded cursor-pointer border-2 border-black" title="Custom color">
+          </div>
+        </div>
+
+        <p id="pin-error" class="hidden text-xs text-red-600 font-medium"></p>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="resetPicker()"
+                  class="flex-1 px-3 py-2 border-2 border-black text-sm font-bold hover:bg-gray-100 transition-colors">
+            Clear
+          </button>
+          <button type="button" id="pin-save-btn" onclick="savePin()"
+                  class="flex-1 px-3 py-2 bg-black text-white border-2 border-black text-sm font-bold hover:bg-gray-800 transition-colors">
+            Save Pin
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# Right: existing pins list %>
+  <div class="neo-card-flush">
+    <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+      <h2 class="text-xl font-bold">Existing Pins</h2>
+      <span class="bg-white/20 text-white text-xs font-bold px-2 py-0.5 rounded-full"><%= @map_pins.count %></span>
+    </div>
+
+    <% if @map_pins.empty? %>
+      <div class="px-6 py-12 text-center text-gray-400">No pins yet.</div>
+    <% else %>
+      <ul class="divide-y divide-gray-100" id="pins-list">
+        <% @map_pins.each do |pin| %>
+          <li id="pin-row-<%= pin.id %>" class="flex items-start gap-3 px-5 py-4">
+            <span class="w-4 h-4 rounded-full flex-shrink-0 mt-0.5 border-2 border-black/30"
+                  style="background-color: <%= pin.color || '#ef4444' %>"></span>
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-black text-sm"><%= pin.title %></p>
+              <% if pin.description.present? %>
+                <p class="text-gray-500 text-xs mt-0.5 line-clamp-2"><%= pin.description %></p>
+              <% end %>
+              <p class="text-gray-400 text-xs mt-1 font-mono">
+                <%= pin.latitude.to_f.round(5) %>, <%= pin.longitude.to_f.round(5) %>
+                &nbsp;·&nbsp; <%= pin.created_by_user.name %> &nbsp;·&nbsp; <%= time_ago_in_words(pin.created_at) %> ago
+              </p>
+            </div>
+            <%= button_to admin_map_pin_path(pin), method: :delete,
+                  class: "px-3 py-1 bg-red-500 text-white text-xs font-bold rounded hover:bg-red-600 transition-colors flex-shrink-0 self-center",
+                  form: { data: { turbo_confirm: "Delete \"#{pin.title}\"?" } } do %>
+              Delete
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  (function() {
+    var existingPins = <%= raw @map_pins_json.to_json %>;
+    var selectedColor = '#ef4444';
+    var pendingMarker = null;
+    var pendingLat = null;
+    var pendingLng = null;
+
+    var map = L.map('pin-picker-map').setView([40.7549, -73.9840], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors', maxZoom: 19
+    }).addTo(map);
+
+    function makePinIcon(color) {
+      var c = color || '#ef4444';
+      return L.divIcon({
+        className: '',
+        html: '<div style="width:28px;height:34px;position:relative">'
+            + '<div style="width:28px;height:28px;background:' + c + ';border:3px solid #111827;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:2px 2px 0 #111827"></div>'
+            + '<div style="width:8px;height:8px;background:white;border-radius:50%;position:absolute;top:7px;left:7px"></div>'
+            + '</div>',
+        iconSize: [28, 34], iconAnchor: [14, 34], popupAnchor: [0, -36]
+      });
+    }
+
+    existingPins.forEach(function(pin) {
+      L.marker([pin.lat, pin.lng], { icon: makePinIcon(pin.color), opacity: 0.6 }).addTo(map)
+        .bindPopup('<strong>' + escapeHtml(pin.title) + '</strong>');
+    });
+
+    map.on('click', function(e) {
+      pendingLat = e.latlng.lat;
+      pendingLng = e.latlng.lng;
+      if (pendingMarker) map.removeLayer(pendingMarker);
+      pendingMarker = L.marker([pendingLat, pendingLng], { icon: makePinIcon(selectedColor) }).addTo(map);
+      document.getElementById('pin-lat').value = pendingLat.toFixed(7);
+      document.getElementById('pin-lng').value = pendingLng.toFixed(7);
+      document.getElementById('pick-hint').classList.add('hidden');
+      document.getElementById('pin-form').classList.remove('hidden');
+      document.getElementById('pin-title').focus();
+    });
+
+    window.selectColor = function(hex) {
+      selectedColor = hex;
+      document.querySelectorAll('.color-swatch').forEach(function(el) {
+        el.style.borderColor = el.dataset.color === hex ? '#111827' : 'transparent';
+        el.style.transform   = el.dataset.color === hex ? 'scale(1.2)' : '';
+      });
+      document.getElementById('pin-color-custom').value = hex;
+      if (pendingMarker) pendingMarker.setIcon(makePinIcon(hex));
+    };
+
+    selectColor(selectedColor);
+
+    window.resetPicker = function() {
+      if (pendingMarker) { map.removeLayer(pendingMarker); pendingMarker = null; }
+      pendingLat = pendingLng = null;
+      document.getElementById('pin-form').classList.add('hidden');
+      document.getElementById('pick-hint').classList.remove('hidden');
+      document.getElementById('pin-title').value = '';
+      document.getElementById('pin-description').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+      selectColor('#ef4444');
+    };
+
+    window.savePin = function() {
+      var title = (document.getElementById('pin-title').value || '').trim();
+      var desc  = (document.getElementById('pin-description').value || '').trim();
+      var errEl = document.getElementById('pin-error');
+
+      if (!title) {
+        errEl.textContent = 'Title is required.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (pendingLat === null) return;
+
+      var btn = document.getElementById('pin-save-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+
+      fetch('<%= admin_map_pins_path %>', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json',
+                   'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+        body: JSON.stringify({ title: title, description: desc, latitude: pendingLat, longitude: pendingLng, color: selectedColor })
+      })
+      .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+      .then(function(res) {
+        if (res.ok) {
+          addPinRow(res.data);
+          L.marker([res.data.lat, res.data.lng], { icon: makePinIcon(res.data.color), opacity: 0.6 }).addTo(map)
+            .bindPopup('<strong>' + escapeHtml(res.data.title) + '</strong>');
+          resetPicker();
+        } else {
+          errEl.textContent = res.data.error || 'Failed to save pin.';
+          errEl.classList.remove('hidden');
+        }
+      })
+      .catch(function() {
+        errEl.textContent = 'Network error. Please try again.';
+        errEl.classList.remove('hidden');
+      })
+      .finally(function() {
+        btn.disabled = false;
+        btn.textContent = 'Save Pin';
+      });
+    };
+
+    function addPinRow(pin) {
+      var list = document.getElementById('pins-list');
+      if (!list) {
+        document.querySelector('[data-empty-pins]')?.remove();
+        list = document.createElement('ul');
+        list.id = 'pins-list';
+        list.className = 'divide-y divide-gray-100';
+        document.querySelector('.neo-card-flush:last-child').appendChild(list);
+      }
+      var li = document.createElement('li');
+      li.id = 'pin-row-' + pin.id;
+      li.className = 'flex items-start gap-3 px-5 py-4';
+      li.innerHTML = '<span class="w-4 h-4 rounded-full flex-shrink-0 mt-0.5 border-2 border-black/30" style="background-color:' + escapeHtml(pin.color) + '"></span>'
+        + '<div class="flex-1 min-w-0"><p class="font-bold text-black text-sm">' + escapeHtml(pin.title) + '</p>'
+        + (pin.description ? '<p class="text-gray-500 text-xs mt-0.5">' + escapeHtml(pin.description) + '</p>' : '')
+        + '<p class="text-gray-400 text-xs mt-1 font-mono">' + pin.lat.toFixed(5) + ', ' + pin.lng.toFixed(5) + ' · just now</p></div>'
+        + '<button onclick="deletePinRow(' + pin.id + ')" class="px-3 py-1 bg-red-500 text-white text-xs font-bold rounded hover:bg-red-600 transition-colors flex-shrink-0 self-center">Delete</button>';
+      list.insertBefore(li, list.firstChild);
+    }
+
+    window.deletePinRow = function(id) {
+      if (!confirm('Delete this pin?')) return;
+      fetch('<%= admin_map_pins_path %>/' + id, {
+        method: 'DELETE',
+        headers: { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' }
+      }).then(function(r) {
+        if (r.ok || r.status === 204) {
+          var row = document.getElementById('pin-row-' + id);
+          if (row) row.remove();
+        }
+      });
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    setTimeout(function() { map.invalidateSize(); }, 50);
+  })();
+</script>
