@@ -85,28 +85,23 @@ window.retryLocationPermission = function() {
 };
 
 if (document.getElementById('location-permission-overlay')) {
-  // Only auto-start if permission is already granted — no dialog needed so no
-  // user gesture required. For all other states, show the overlay and let the
-  // button tap invoke startLocationWatch() directly as the user gesture.
-  // watchPosition MUST be called synchronously from a click event on iOS Safari.
-  //
-  // Safari (especially iOS) does not support navigator.permissions.query for
-  // 'geolocation' — it either rejects or returns non-standard results depending
-  // on the version. We detect Safari and skip the Permissions API entirely,
-  // always showing the overlay so the user gesture triggers watchPosition.
+  // Always show the overlay first — only hide it when watchPosition actually
+  // succeeds. This prevents the race where a Permissions API 'granted' result
+  // causes watchPosition to fire from a .then() without a user gesture, silently
+  // doing nothing on iOS Safari.
+  showLocationBlocked();
+
+  // Safari (including iOS) does not reliably support navigator.permissions.query
+  // for geolocation — skip it and require the button tap as the user gesture.
   const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
   if (!isSafari && navigator.permissions) {
     navigator.permissions.query({ name: 'geolocation' }).then((status) => {
       if (status.state === 'granted') {
         permissionGranted = true;
-        startLocationWatch();
-      } else {
-        showLocationBlocked();
+        startLocationWatch(); // overlay hides when success callback fires
       }
-    }).catch(() => showLocationBlocked());
-  } else {
-    // Safari or no Permissions API — show overlay, let button tap handle it
-    showLocationBlocked();
+    }).catch(() => {});
   }
+  // For Safari or no Permissions API: overlay stays, button tap triggers watchPosition
 }
