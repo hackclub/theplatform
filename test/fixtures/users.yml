@@ -3,23 +3,24 @@
 # Table name: users
 # Database name: primary
 #
-#  id                 :bigint           not null, primary key
-#  avatar_url         :string
-#  email              :string
-#  game_authorized_at :datetime
-#  hca_access_token   :text
-#  last_synced_at     :datetime
-#  name               :string
-#  phone_number       :string
-#  preferred_name     :string
-#  role               :string           default("member"), not null
-#  slack_synced_at    :datetime
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
-#  airtable_id        :string
-#  hca_id             :string
-#  slack_id           :string
-#  team_id            :bigint
+#  id                    :bigint           not null, primary key
+#  avatar_url            :string
+#  bypass_location_modal :boolean          default(FALSE), not null
+#  email                 :string
+#  game_authorized_at    :datetime
+#  hca_access_token      :text
+#  last_synced_at        :datetime
+#  name                  :string
+#  phone_number          :string
+#  preferred_name        :string
+#  role                  :string           default("member"), not null
+#  slack_synced_at       :datetime
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  airtable_id           :string
+#  hca_id                :string
+#  slack_id              :string
+#  team_id               :bigint
 #
 # Indexes
 #

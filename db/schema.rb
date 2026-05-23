@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_23_200001) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_200002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -316,6 +316,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_200001) do
   create_table "users", force: :cascade do |t|
     t.string "airtable_id"
     t.string "avatar_url"
+    t.boolean "bypass_location_modal", default: false, null: false
     t.datetime "created_at", null: false
     t.string "email"
     t.datetime "game_authorized_at"

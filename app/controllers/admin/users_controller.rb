@@ -161,6 +161,6 @@ class Admin::UsersController < Admin::BaseController
   private
 
   def user_params
-    params.require(:user).permit(:phone_number)
+    params.require(:user).permit(:phone_number, :bypass_location_modal)
   end
 end

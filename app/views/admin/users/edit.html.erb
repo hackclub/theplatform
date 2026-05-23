@@ -24,6 +24,22 @@
       <p class="text-xs text-gray-500 mt-1">Typically only set for heads of house.</p>
     </div>
 
+    <div class="flex items-center justify-between gap-6">
+      <div>
+        <label class="filter-label">Bypass Location Modal</label>
+        <p class="text-xs text-gray-500 mt-1">Skip the "Location Access Required" overlay for this user.</p>
+      </div>
+      <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+        <%= f.check_box :bypass_location_modal, class: "sr-only peer" %>
+        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer
+                    peer-checked:after:translate-x-full peer-checked:after:border-white
+                    after:content-[''] after:absolute after:top-[2px] after:left-[2px]
+                    after:bg-white after:border-gray-300 after:border after:rounded-full
+                    after:h-5 after:w-5 after:transition-all
+                    peer-checked:bg-black border-2 border-black"></div>
+      </label>
+    </div>
+
     <div class="flex gap-4">
       <%= f.submit "Save", class: "btn-dark" %>
       <%= link_to "Cancel", admin_root_path, class: "px-6 py-3 border-2 border-black text-black font-bold rounded-lg hover:bg-gray-100 transition-colors" %>

@@ -235,6 +235,7 @@
         </script>
       <% end %>
       <%# ─── Location permission overlay ─── %>
+      <% unless current_user&.bypass_location_modal? %>
       <div id="location-permission-overlay" class="hidden fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-6">
         <div class="bg-white rounded-3xl border-[3px] border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] max-w-sm w-full p-8 text-center">
           <div class="w-16 h-16 bg-[#fbbf24] rounded-2xl border-[3px] border-black flex items-center justify-center mx-auto mb-5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
@@ -252,6 +253,7 @@
           <p class="text-xs text-gray-400 leading-relaxed">If the dialog doesn't appear, open your browser or device settings and enable location for this site, then tap the button again.</p>
         </div>
       </div>
+      <% end %>
     <% else %>
       <%= render 'layouts/flash' %>
       <%= yield %>
