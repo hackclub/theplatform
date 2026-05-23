@@ -2975,6 +2975,10 @@ button, [role="button"], a.btn-game, .btn-game {
   margin-top: 2rem;
 }
 
+.mb-7 {
+  margin-bottom: 1.75rem;
+}
+
 .line-clamp-2 {
   overflow: hidden;
   display: -webkit-box;
@@ -3887,6 +3891,11 @@ button, [role="button"], a.btn-game, .btn-game {
   border-color: rgb(251 146 60 / var(--tw-border-opacity, 1));
 }
 
+.border-green-600 {
+  --tw-border-opacity: 1;
+  border-color: rgb(22 163 74 / var(--tw-border-opacity, 1));
+}
+
 .bg-\[\#0039A6\] {
   --tw-bg-opacity: 1;
   background-color: rgb(0 57 166 / var(--tw-bg-opacity, 1));
@@ -4122,6 +4131,11 @@ button, [role="button"], a.btn-game, .btn-game {
   background-color: rgb(55 65 81 / var(--tw-bg-opacity, 1));
 }
 
+.bg-green-600 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(22 163 74 / var(--tw-bg-opacity, 1));
+}
+
 .object-contain {
   -o-object-fit: contain;
      object-fit: contain;
@@ -4339,6 +4353,10 @@ button, [role="button"], a.btn-game, .btn-game {
 
 .pt-8 {
   padding-top: 2rem;
+}
+
+.pb-4 {
+  padding-bottom: 1rem;
 }
 
 .text-left {
@@ -5504,6 +5522,11 @@ nav.pagy.series-nav a[role="separator"] {
   background-color: rgb(255 247 237 / var(--tw-bg-opacity, 1));
 }
 
+.hover\:bg-green-700:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(21 128 61 / var(--tw-bg-opacity, 1));
+}
+
 .hover\:text-amber-400:hover {
   --tw-text-opacity: 1;
   color: rgb(251 191 36 / var(--tw-text-opacity, 1));
@@ -5649,6 +5672,10 @@ nav.pagy.series-nav a[role="separator"] {
 
 .disabled\:opacity-30:disabled {
   opacity: 0.3;
+}
+
+.disabled\:opacity-40:disabled {
+  opacity: 0.4;
 }
 
 .group:hover .group-hover\:bg-black\/40 {

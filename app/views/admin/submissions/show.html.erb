@@ -171,10 +171,18 @@
           <% if blob.content_type.start_with?("image/") %>
             <%= image_tag rails_blob_path(@submission.media, disposition: "inline"),
                   class: "max-w-full max-h-[400px] object-contain border-2 border-black" %>
+            <div class="mt-2">
+              <%= link_to "Download photo", rails_blob_path(@submission.media, disposition: "attachment"),
+                    class: "btn-game-ghost text-sm px-4 py-2" %>
+            </div>
           <% elsif blob.content_type.start_with?("video/") %>
             <video controls class="max-w-full max-h-[400px] border-2 border-black">
               <source src="<%= rails_blob_path(@submission.media, disposition: "inline") %>" type="<%= blob.content_type %>">
             </video>
+            <div class="mt-2">
+              <%= link_to "Download video", rails_blob_path(@submission.media, disposition: "attachment"),
+                    class: "btn-game-ghost text-sm px-4 py-2" %>
+            </div>
           <% else %>
             <%= link_to "Download file", rails_blob_path(@submission.media, disposition: "attachment"),
                   class: "btn-game-ghost text-sm px-4 py-2" %>
