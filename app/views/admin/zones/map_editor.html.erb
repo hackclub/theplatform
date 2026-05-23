@@ -1596,6 +1596,10 @@
       btn.classList.remove('bg-white', 'text-black', 'border-white');
       btn.classList.add('text-white/70', 'border-white/40');
     }
+    Object.keys(polyIndex).forEach(function(id) {
+      var hasChallenge = !!(zoneStore[id] && zoneStore[id].challenge_id);
+      if (polyIndex[id]) polyIndex[id].setStyle({ opacity: filterUnmatched && hasChallenge ? 0 : 1, fillOpacity: filterUnmatched && hasChallenge ? 0 : (id === selectedId ? 0.35 : 0.15) });
+    });
     refreshZoneList();
   };
 
