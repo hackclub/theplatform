@@ -43,6 +43,9 @@ Rails.application.routes.draw do
     end
     resources :houses
     resources :teams do
+      member do
+        post :refresh_airtag
+      end
       resources :point_adjustments, only: [ :create, :destroy ]
     end
     resources :zones, only: [ :index, :show, :edit, :update, :destroy, :create ] do

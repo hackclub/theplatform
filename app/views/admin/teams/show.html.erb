@@ -13,6 +13,9 @@
   <div class="flex gap-2">
     <%= link_to "Public Profile", team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
     <%= link_to "Edit", edit_admin_team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
+    <% if @team.airtag_slug.present? %>
+      <%= button_to "↻ Refresh AirTag", refresh_airtag_admin_team_path(@team), method: :post, class: "btn-game-ghost text-sm px-3 py-2" %>
+    <% end %>
     <%= link_to "← Back to Teams", admin_teams_path, class: "btn-dark" %>
   </div>
 </div>

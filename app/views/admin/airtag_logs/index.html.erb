@@ -32,6 +32,64 @@
   </div>
 </div>
 
+<% if @airtag_teams.any? %>
+<div class="neo-card-flush mb-6">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">AirTag Status</h2>
+    <span class="text-white/60 text-sm"><%= @airtag_teams.size %> devices</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-100 border-b-2 border-gray-200">
+        <tr>
+          <th class="text-left px-6 py-3 font-bold text-gray-700">Team</th>
+          <th class="text-left px-6 py-3 font-bold text-gray-700">Slug</th>
+          <th class="text-left px-6 py-3 font-bold text-gray-700">Last Detected</th>
+          <th class="text-left px-6 py-3 font-bold text-gray-700">Coordinates</th>
+          <th class="text-left px-6 py-3 font-bold text-gray-700">Status</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <% @airtag_teams.each do |team| %>
+          <% ping = @last_ping_by_team[team.id] %>
+          <% fresh = ping && ping.pinged_at > 15.minutes.ago %>
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-6 py-3 font-semibold text-black whitespace-nowrap">
+              <%= link_to team.name, admin_team_path(team), class: "hover:underline" %>
+            </td>
+            <td class="px-6 py-3 font-mono text-xs text-gray-600"><%= team.airtag_slug %></td>
+            <td class="px-6 py-3 text-sm text-gray-700 whitespace-nowrap">
+              <% if ping %>
+                <div class="font-mono text-xs"><%= ping.pinged_at.strftime("%b %-d, %H:%M:%S") %></div>
+                <div class="text-xs text-gray-400"><%= time_ago_in_words(ping.pinged_at) %> ago</div>
+              <% else %>
+                <span class="text-gray-400">Never detected</span>
+              <% end %>
+            </td>
+            <td class="px-6 py-3 font-mono text-xs text-gray-600">
+              <% if ping %>
+                <%= ping.latitude %>, <%= ping.longitude %>
+              <% else %>
+                <span class="text-gray-400">—</span>
+              <% end %>
+            </td>
+            <td class="px-6 py-3">
+              <% if ping.nil? %>
+                <span class="px-2 py-0.5 text-xs font-bold rounded bg-gray-100 text-gray-500 border border-gray-300">No data</span>
+              <% elsif fresh %>
+                <span class="px-2 py-0.5 text-xs font-bold rounded bg-green-100 text-green-800 border border-green-300">Fresh</span>
+              <% else %>
+                <span class="px-2 py-0.5 text-xs font-bold rounded bg-red-100 text-red-800 border border-red-300">Stale</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% end %>
+
 <div class="neo-card-flush">
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
     <h2 class="text-xl font-bold">AirTag Logs</h2>
