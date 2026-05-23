@@ -244,18 +244,18 @@
 </script>
 
 <!-- Map + Sidebar -->
-<div class="flex gap-6" style="height: calc(100vh - 22rem); min-height: 500px;">
+<div class="flex gap-6 items-start">
 
   <!-- Map -->
-  <div class="flex-1 neo-card-flush overflow-hidden" style="isolation: isolate">
+  <div class="flex-1 neo-card-flush overflow-hidden sticky top-4" style="height: calc(100vh - 22rem); min-height: 500px; isolation: isolate">
     <div id="map" class="w-full h-full"></div>
   </div>
 
   <!-- Sidebar -->
-  <div class="w-80 flex flex-col gap-4 min-h-0">
+  <div class="w-80 flex flex-col gap-4">
 
     <!-- Selected zone panel -->
-    <div id="zone-panel" class="neo-card-flush hidden flex-shrink-0">
+    <div id="zone-panel" class="neo-card-flush hidden">
       <div class="bg-black text-white px-4 py-3 flex items-center justify-between">
         <span class="font-bold text-sm uppercase tracking-wide">Selected Zone</span>
         <button onclick="deselectZone()" class="text-white/60 hover:text-white text-lg leading-none">✕</button>
@@ -307,7 +307,7 @@
     </div>
 
     <!-- Zone list -->
-    <div class="neo-card-flush flex flex-col flex-1 min-h-0">
+    <div class="neo-card-flush flex flex-col">
       <div class="bg-black text-white px-4 py-3 flex items-center justify-between flex-shrink-0">
         <span class="font-bold text-sm uppercase tracking-wide">Zones</span>
         <div class="flex items-center gap-2">
@@ -318,7 +318,7 @@
           <span id="zone-count" class="text-sm font-bold opacity-70">0</span>
         </div>
       </div>
-      <ul id="zone-list" class="divide-y divide-gray-100 overflow-y-auto flex-1"></ul>
+      <ul id="zone-list" class="divide-y divide-gray-100" style="min-height: 400px"></ul>
     </div>
 
   </div>
