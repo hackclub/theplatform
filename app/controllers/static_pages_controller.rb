@@ -45,6 +45,9 @@ class StaticPagesController < ApplicationController
 
     is_admin = current_user&.admin?
 
+    my_ping = current_user&.team&.best_location_ping
+    @my_location = my_ping ? { lat: my_ping.latitude.to_f, lng: my_ping.longitude.to_f } : nil
+
     @airtag_markers = Team.includes(:users).all.filter_map do |team|
       ping = team.best_location_ping
       next if ping.nil?

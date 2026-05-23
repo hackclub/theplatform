@@ -132,14 +132,16 @@
 
     console.log(`[map] Data loaded — ${airtagMarkers.length} AirTag marker(s), ${zones.length} zone(s), ${teams.length} team(s)`);
 
+    var myLocation   = <%= raw @my_location.to_json %>;
+
     var zoneIndex = {};
     zones.forEach(function(z) { zoneIndex[String(z.id)] = z; });
 
     var polyIndex = {};
     var selectedId = null;
     var map;
-    var defaultCenter = [40.7549, -73.9840];
-    var defaultZoom = 13;
+    var defaultCenter = myLocation ? [myLocation.lat, myLocation.lng] : [40.7549, -73.9840];
+    var defaultZoom   = myLocation ? 16 : 13;
 
     // ── Sheet expand/collapse ──
     // When the sheet covers part of the map, we shift the map so the
