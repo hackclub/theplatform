@@ -54,7 +54,7 @@ class StaticPagesController < ApplicationController
     is_admin = current_user&.admin?
 
     @map_pins = MapPin.includes(:created_by_user).all.map do |p|
-      { id: p.id, title: p.title, description: p.description, lat: p.latitude.to_f, lng: p.longitude.to_f }
+      { id: p.id, title: p.title, description: p.description, lat: p.latitude.to_f, lng: p.longitude.to_f, color: p.color || "#ef4444" }
     end
 
     my_ping = current_user&.team&.best_location_ping

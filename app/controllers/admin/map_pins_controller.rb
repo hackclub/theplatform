@@ -5,6 +5,7 @@ class Admin::MapPinsController < Admin::BaseController
       description: params[:description].to_s.strip.presence,
       latitude: params[:latitude],
       longitude: params[:longitude],
+      color: params[:color].to_s.strip.presence || "#ef4444",
       created_by_user: current_user
     )
     if pin.save
@@ -13,7 +14,8 @@ class Admin::MapPinsController < Admin::BaseController
         title: pin.title,
         description: pin.description,
         lat: pin.latitude.to_f,
-        lng: pin.longitude.to_f
+        lng: pin.longitude.to_f,
+        color: pin.color
       }, status: :created
     else
       render json: { error: pin.errors.full_messages.to_sentence }, status: :unprocessable_entity

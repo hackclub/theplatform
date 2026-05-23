@@ -24,4 +24,7 @@ class MapPin < ApplicationRecord
   belongs_to :created_by_user, class_name: "User"
   validates :title, presence: true
   validates :latitude, :longitude, presence: true
+  validates :color, presence: true, format: { with: /\A#[0-9a-fA-F]{6}\z/, message: "must be a valid hex color" }
+
+  before_validation -> { self.color ||= "#ef4444" }
 end

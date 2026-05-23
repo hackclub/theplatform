@@ -87,6 +87,20 @@
                class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50">
         <textarea id="pin-description" placeholder="Description (optional)" rows="2"
                   class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 resize-none"></textarea>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1 uppercase tracking-wide">Color</label>
+          <div class="flex items-center gap-2 flex-wrap">
+            <% [["#ef4444","Red"],["#f97316","Orange"],["#eab308","Yellow"],["#22c55e","Green"],["#3b82f6","Blue"],["#a855f7","Purple"],["#ec4899","Pink"],["#111827","Black"]].each do |hex, name| %>
+              <button type="button" data-color="<%= hex %>" onclick="selectPinColor('<%= hex %>')"
+                      title="<%= name %>"
+                      class="pin-color-swatch w-6 h-6 rounded-full border-2 border-transparent hover:scale-110 transition-transform"
+                      style="background-color: <%= hex %>"></button>
+            <% end %>
+            <input id="pin-color-custom" type="color" value="#ef4444"
+                   onchange="selectPinColor(this.value)"
+                   class="w-7 h-7 rounded cursor-pointer border-2 border-black" title="Custom color">
+          </div>
+        </div>
         <div class="flex gap-2">
           <button type="button" onclick="cancelPin()"
                   class="flex-1 px-3 py-2 border-2 border-black text-sm font-bold hover:bg-gray-100 transition-colors">
@@ -442,22 +456,45 @@
     });
 
     // ── Custom map pins ──
-    var pinIcon = L.divIcon({
-      className: '',
-      html: '<div style="width:28px;height:34px;position:relative">'
-          + '<div style="width:28px;height:28px;background:#ef4444;border:3px solid #111827;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:2px 2px 0 #111827"></div>'
-          + '<div style="width:8px;height:8px;background:white;border-radius:50%;position:absolute;top:7px;left:7px"></div>'
-          + '</div>',
-      iconSize: [28, 34],
-      iconAnchor: [14, 34],
-      popupAnchor: [0, -36]
-    });
+    function makePinIcon(color) {
+      var c = color || '#ef4444';
+      return L.divIcon({
+        className: '',
+        html: '<div style="width:28px;height:34px;position:relative">'
+            + '<div style="width:28px;height:28px;background:' + c + ';border:3px solid #111827;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:2px 2px 0 #111827"></div>'
+            + '<div style="width:8px;height:8px;background:white;border-radius:50%;position:absolute;top:7px;left:7px"></div>'
+            + '</div>',
+        iconSize: [28, 34],
+        iconAnchor: [14, 34],
+        popupAnchor: [0, -36]
+      });
+    }
+
+    var selectedPinColor = '#ef4444';
+
+    window.selectPinColor = function(hex) {
+      selectedPinColor = hex;
+      document.querySelectorAll('.pin-color-swatch').forEach(function(el) {
+        el.style.borderColor = el.dataset.color === hex ? '#111827' : 'transparent';
+        el.style.transform   = el.dataset.color === hex ? 'scale(1.2)' : '';
+      });
+      var customInput = document.getElementById('pin-color-custom');
+      if (customInput) customInput.value = hex;
+      if (tempPinMarker) {
+        tempPinMarker.setIcon(makePinIcon(hex));
+      }
+    };
+
+    // Set initial selected state for default color
+    selectPinColor(selectedPinColor);
 
     var pinMarkers = {};
 
     function buildPinPopup(pin) {
       var html = '<div style="font-size:13px;min-width:150px;max-width:220px">';
-      html += '<p style="font-weight:800;margin:0 0 4px;font-size:14px">' + escapeHtml(pin.title) + '</p>';
+      html += '<p style="font-weight:800;margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:6px">'
+            + '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + escapeHtml(pin.color || '#ef4444') + ';flex-shrink:0;border:1.5px solid #111827"></span>'
+            + escapeHtml(pin.title) + '</p>';
       if (pin.description) {
         html += '<p style="color:#374151;margin:0 0 8px;white-space:pre-wrap">' + escapeHtml(pin.description) + '</p>';
       }
@@ -475,7 +512,7 @@
     }
 
     function addPinToMap(pin) {
-      var marker = L.marker([pin.lat, pin.lng], { icon: pinIcon }).addTo(map);
+      var marker = L.marker([pin.lat, pin.lng], { icon: makePinIcon(pin.color) }).addTo(map);
       marker.bindPopup(buildPinPopup(pin), { maxWidth: 240 });
       pinMarkers[pin.id] = marker;
     }
@@ -504,7 +541,7 @@
       if (tempPinMarker) { map.removeLayer(tempPinMarker); }
       pendingLat = lat;
       pendingLng = lng;
-      tempPinMarker = L.marker([lat, lng], { icon: pinIcon, opacity: 0.6 }).addTo(map);
+      tempPinMarker = L.marker([lat, lng], { icon: makePinIcon(selectedPinColor), opacity: 0.6 }).addTo(map);
       var overlay = document.getElementById('pin-form-overlay');
       if (overlay) {
         overlay.classList.remove('hidden');
@@ -523,6 +560,7 @@
       var descEl  = document.getElementById('pin-description');
       if (titleEl) titleEl.value = '';
       if (descEl)  descEl.value  = '';
+      selectPinColor('#ef4444');
     };
 
     window.savePin = function() {
@@ -545,7 +583,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json',
                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
-        body: JSON.stringify({ title: title, description: desc, latitude: pendingLat, longitude: pendingLng })
+        body: JSON.stringify({ title: title, description: desc, latitude: pendingLat, longitude: pendingLng, color: selectedPinColor })
       })
       .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
       .then(function(res) {
