@@ -41,6 +41,15 @@
         </span>
       </label>
     </div>
+    <div class="neo-card bg-gray-50">
+      <label class="flex items-start gap-3 cursor-pointer">
+        <%= f.check_box :graded_at_closing, class: "mt-0.5 w-4 h-4 border-2 border-black flex-shrink-0" %>
+        <span>
+          <span class="block font-bold text-black text-sm">Keep Item / Graded at Closing</span>
+          <span class="block text-xs text-gray-500 mt-0.5">Teams receive base points on approval. Final points are determined at the closing ceremony and adjusted manually. Implies the item must be kept.</span>
+        </span>
+      </label>
+    </div>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_23_200003) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_200004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -75,6 +75,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_200003) do
     t.datetime "created_at", null: false
     t.text "description"
     t.boolean "general", default: false, null: false
+    t.boolean "graded_at_closing", default: false, null: false
     t.boolean "individual_media", default: false, null: false
     t.datetime "last_synced_at"
     t.boolean "must_keep_item", default: false, null: false

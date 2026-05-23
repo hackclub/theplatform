@@ -4,18 +4,19 @@
 # Table name: challenges
 # Database name: primary
 #
-#  id               :bigint           not null, primary key
-#  description      :text
-#  general          :boolean          default(FALSE), not null
-#  individual_media :boolean          default(FALSE), not null
-#  last_synced_at   :datetime
-#  must_keep_item   :boolean          default(FALSE), not null
-#  status           :integer          default(0), not null
-#  title            :string           not null
-#  value            :integer          default(100), not null
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  user_id          :bigint
+#  id                :bigint           not null, primary key
+#  description       :text
+#  general           :boolean          default(FALSE), not null
+#  graded_at_closing :boolean          default(FALSE), not null
+#  individual_media  :boolean          default(FALSE), not null
+#  last_synced_at    :datetime
+#  must_keep_item    :boolean          default(FALSE), not null
+#  status            :integer          default(0), not null
+#  title             :string           not null
+#  value             :integer          default(100), not null
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  user_id           :bigint
 #
 # Indexes
 #

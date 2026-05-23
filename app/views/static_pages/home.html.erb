@@ -438,8 +438,17 @@
                   <% if challenge.description.present? %>
                     <div class="text-sm text-gray-600"><%= challenge.description %></div>
                   <% end %>
-                  <% if challenge.must_keep_item? %>
-                    <p class="text-xs text-gray-500 mt-1.5 italic">Bring the item to the closing ceremony.</p>
+                  <% if challenge.must_keep_item? || challenge.graded_at_closing? %>
+                    <div class="mt-2 flex items-start gap-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                      <span class="flex-shrink-0">⚠️</span>
+                      <span>You must keep this item until the closing ceremony!</span>
+                    </div>
+                  <% end %>
+                  <% if challenge.individual_media? %>
+                    <div class="mt-2 flex items-start gap-1.5 text-xs text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">
+                      <span class="flex-shrink-0">ℹ️</span>
+                      <span>You don't need to include all team members in the photo/video!</span>
+                    </div>
                   <% end %>
                   <% if last_rejected && !completed && !in_review %>
                     <p class="text-xs text-red-600 mt-1.5">Rejected: <%= last_rejected.rejection_reason %></p>
@@ -447,7 +456,7 @@
                 </div>
 
                 <div class="flex flex-col items-end gap-2 flex-shrink-0">
-                  <span class="pill-yellow border-[2px] border-black"><%= challenge.value %> pts</span>
+                  <span class="pill-yellow border-[2px] border-black"><%= challenge.value %> <%= challenge.graded_at_closing? ? "base pts" : "pts" %></span>
                   <% if current_user&.team && !completed && !in_review && !@read_only %>
                     <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.remove('hidden')"
                             class="btn-game-dark text-xs px-3 py-1.5">
@@ -486,6 +495,18 @@
                     class="text-white/70 hover:text-white text-3xl leading-none ml-4">&times;</button>
           </div>
           <div class="px-5 py-5">
+            <% if challenge.must_keep_item? || challenge.graded_at_closing? %>
+              <div class="mb-4 flex items-start gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5">
+                <span class="flex-shrink-0">⚠️</span>
+                <span>You must keep this item until the closing ceremony!</span>
+              </div>
+            <% end %>
+            <% if challenge.individual_media? %>
+              <div class="mb-4 flex items-start gap-2 text-sm text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2.5">
+                <span class="flex-shrink-0">ℹ️</span>
+                <span>You don't need to include all team members in the photo/video!</span>
+              </div>
+            <% end %>
             <%= form_with url: submissions_path, method: :post, multipart: true do |f| %>
               <%= hidden_field_tag "submission[challenge_id]", challenge.id %>
               <div class="mb-4">
@@ -626,5 +647,4 @@
       <% end %>
     </div>
   </section>
-<% end %>
 <% end %>
