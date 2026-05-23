@@ -3,11 +3,16 @@ class StaticPagesController < ApplicationController
 
   def home
     @game_started = GameSetting.instance.game_started
-    @general_challenges = Challenge.general.order(:title)
-    if current_user&.team && @general_challenges.any?
-      subs = Submission.where(challenge_id: @general_challenges.map(&:id), team_id: current_user.team_id)
-                       .order(created_at: :desc)
-      @team_general_subs = subs.group_by(&:challenge_id)
+    if @game_started
+      @general_challenges = Challenge.general.order(:title)
+      @has_quests = @general_challenges.any?
+      if current_user&.team && @has_quests
+        subs = Submission.where(challenge_id: @general_challenges.map(&:id), team_id: current_user.team_id)
+                         .order(created_at: :desc)
+        @team_general_subs = subs.group_by(&:challenge_id)
+      end
+    else
+      @has_quests = Challenge.general.exists?
     end
     @teammates = current_user&.team&.users&.where&.not(id: current_user.id)&.order(:id)&.to_a || []
     load_leaderboard
@@ -25,6 +30,7 @@ class StaticPagesController < ApplicationController
   end
 
   def map
+    @game_started = GameSetting.instance.game_started
     @challenges = Challenge.includes(:zones).order(:title)
 
     @airtag_markers = Team.includes(:users).all.filter_map do |team|
