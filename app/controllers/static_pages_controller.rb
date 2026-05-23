@@ -7,9 +7,11 @@ class StaticPagesController < ApplicationController
     @night_mode   = setting.night_mode?
     @read_only    = setting.read_only?
     @closed_score = setting.closed_score?
-    if @game_started
-      mock_id = session[:mock_live_challenge_id] if real_user&.admin?
-      @live_event = mock_id ? Challenge.find_by(id: mock_id) : Challenge.running_live_events.first
+    mock_id = session[:mock_live_challenge_id] if real_user&.admin?
+    @live_event = if mock_id
+      Challenge.find_by(id: mock_id)
+    elsif @game_started
+      Challenge.running_live_events.first
     end
     if @game_started
       @general_challenges = Challenge.general.order(:title)
