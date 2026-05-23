@@ -33,6 +33,8 @@ class StaticPagesController < ApplicationController
     @game_started = GameSetting.instance.game_started
     @challenges = Challenge.includes(:zones).order(:title)
 
+    is_admin = current_user&.admin?
+
     @airtag_markers = Team.includes(:users).all.filter_map do |team|
       ping = team.last_location_ping
       next if ping.nil?
@@ -41,7 +43,7 @@ class StaticPagesController < ApplicationController
       {
         lat: ping.latitude,
         lng: ping.longitude,
-        teamName: team.name,
+        teamName: (is_admin || @game_started) ? team.name : "Team #{team.number}",
         timeAgo: helpers.distance_of_time_in_words(ping.pinged_at, Time.now),
         avatarUrl: team.avatar_url,
         backgroundUrl: "https://placehold.co/500/#{house_color}/#{house_color}",
@@ -56,13 +58,17 @@ class StaticPagesController < ApplicationController
 
     check_zone_alert
 
-    @zones = Zone.includes(:challenge, :claims).map do |zone|
+    sorted_zones = Zone.includes(:challenge, :claims).order(:id).to_a
+    @zones = sorted_zones.each_with_index.map do |zone, index|
       coords = JSON.parse(zone.coordinates || "[]") rescue []
       last_claim = zone.claims.last
       challenge = zone.challenge
+      position = index + 1
+      claim_team_name = last_claim && (is_admin || @game_started) ? last_claim.team.name : last_claim ? "Team #{last_claim.team.number}" : nil
       {
         "id"          => zone.external_id || zone.id.to_s,
         "name"        => zone.name,
+        "position"    => position,
         "coordinates" => coords,
         "challenge"   => challenge && @game_started ? {
           "title"       => challenge.title,
@@ -73,7 +79,7 @@ class StaticPagesController < ApplicationController
         "current_claim" => last_claim ? {
           "duration_seconds" => last_claim.duration_seconds,
           "team" => {
-            "name" => last_claim.team.name,
+            "name" => claim_team_name,
             "house" => {
               "name" => last_claim.team.house.name,
               "color" => last_claim.team.house.color
@@ -81,6 +87,11 @@ class StaticPagesController < ApplicationController
           }
         } : nil
       }
+    end
+
+    if @zone_alert
+      alert_id = (@zone_alert.external_id || @zone_alert.id).to_s
+      @zone_alert_position = @zones.find { |z| z["id"].to_s == alert_id }&.dig("position")
     end
   end
 

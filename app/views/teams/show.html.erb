@@ -90,7 +90,7 @@
         <div class="px-5 py-3 flex items-center gap-3">
           <div class="flex-1 min-w-0">
             <p class="font-semibold text-black text-sm truncate"><%= sub.effective_challenge&.title || "—" %></p>
-            <% if sub.zone.present? %>
+            <% if sub.zone.present? && (game_started? || current_user.admin?) %>
               <p class="text-xs text-gray-400 truncate">Zone: <%= sub.zone.name %></p>
             <% end %>
             <p class="text-xs text-gray-400 truncate">by <%= link_to sub.user.display_name, user_path(sub.user), class: "hover:underline" %></p>

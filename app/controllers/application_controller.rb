@@ -3,12 +3,16 @@ class ApplicationController < ActionController::Base
   before_action :refresh_slack_profile
   before_action :enforce_check_in!
 
-  helper_method :current_user, :signed_in?, :current_team, :check_in_deadline, :check_in_minutes_remaining
+  helper_method :current_user, :signed_in?, :current_team, :check_in_deadline, :check_in_minutes_remaining, :game_started?
 
   private
 
   def current_user
     @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+  end
+
+  def game_started?
+    @_game_started ||= GameSetting.instance.game_started
   end
 
   # Lazily backfill cached Slack profile (avatar + preferred name) for users

@@ -109,7 +109,7 @@
         <div class="px-5 py-3 flex items-center gap-3">
           <div class="flex-1 min-w-0">
             <p class="font-semibold text-black text-sm truncate"><%= sub.effective_challenge&.title || "—" %></p>
-            <p class="text-xs text-gray-400"><%= sub.team.name %> · <%= time_ago_in_words(sub.created_at) %> ago</p>
+            <p class="text-xs text-gray-400"><%= team_display_name(sub.team) %> · <%= time_ago_in_words(sub.created_at) %> ago</p>
           </div>
           <span class="<%= status_classes[sub.status] %> flex-shrink-0"><%= sub.status.capitalize %></span>
         </div>
