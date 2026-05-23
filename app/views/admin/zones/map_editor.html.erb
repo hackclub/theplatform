@@ -63,6 +63,10 @@
     class="px-5 py-2.5 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors">
     ⟷ Align Zones
   </button>
+  <button id="btn-transit" onclick="toggleTransit()"
+    class="px-5 py-2.5 border-2 border-gray-300 text-gray-400 font-bold text-sm hover:bg-gray-100 transition-colors">
+    🚇 Transit
+  </button>
   <label class="flex items-center gap-1.5 text-sm text-gray-600 font-medium">
     <input id="align-threshold" type="number" value="15" min="1" max="500"
       class="px-2 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 w-16 text-center">
@@ -1622,6 +1626,107 @@
     });
     refreshZoneList();
   };
+
+  // ── TRANSIT LINES ─────────────────────────────────────────────────────────
+  var transitActive  = false;
+  var transitLayers  = [];
+  var transitDebounce = null;
+  var transitLoading  = false;
+
+  var TRANSIT_ROUTE_COLORS = {
+    subway:      null,   // use OSM colour tag
+    metro:       null,
+    rail:        '#6B7280',
+    light_rail:  '#10B981',
+    tram:        '#F59E0B',
+    monorail:    '#8B5CF6',
+    funicular:   '#EC4899'
+  };
+
+  function toggleTransit() {
+    transitActive = !transitActive;
+    var btn = document.getElementById('btn-transit');
+    if (transitActive) {
+      btn.classList.remove('border-gray-300', 'text-gray-400');
+      btn.classList.add('border-black', 'text-black', 'bg-gray-100');
+      fetchTransitLines();
+    } else {
+      btn.classList.add('border-gray-300', 'text-gray-400');
+      btn.classList.remove('border-black', 'text-black', 'bg-gray-100');
+      clearTransitLines();
+      btn.textContent = '🚇 Transit';
+    }
+  }
+
+  function clearTransitLines() {
+    transitLayers.forEach(function(l) { map.removeLayer(l); });
+    transitLayers = [];
+  }
+
+  function fetchTransitLines() {
+    if (!transitActive) return;
+    if (transitLoading) return;
+    transitLoading = true;
+    var btn = document.getElementById('btn-transit');
+    btn.textContent = '🚇 Loading…';
+
+    var b = map.getBounds();
+    var bbox = b.getSouth().toFixed(5) + ',' + b.getWest().toFixed(5) + ',' +
+               b.getNorth().toFixed(5) + ',' + b.getEast().toFixed(5);
+    var query =
+      '[out:json][timeout:30][bbox:' + bbox + '];' +
+      '(relation["route"~"subway|metro|rail|light_rail|tram|monorail|funicular"];);' +
+      'out geom;';
+
+    fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      body: 'data=' + encodeURIComponent(query)
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      clearTransitLines();
+      renderTransitLines(data);
+      btn.textContent = '🚇 Transit';
+    })
+    .catch(function() {
+      btn.textContent = '🚇 Transit';
+      setStatus('Transit data fetch failed — try again.');
+    })
+    .finally(function() { transitLoading = false; });
+  }
+
+  function renderTransitLines(data) {
+    var elements = data.elements || [];
+    elements.forEach(function(el) {
+      if (el.type !== 'relation' || !el.members) return;
+      var tags     = el.tags || {};
+      var routeType = tags.route || '';
+      var color    = tags.colour || tags.color ||
+                     TRANSIT_ROUTE_COLORS[routeType] || '#6B7280';
+      var label    = [tags.ref, tags.name].filter(Boolean).join(' — ') || routeType;
+
+      el.members.forEach(function(member) {
+        if (member.type !== 'way' || !member.geometry || member.geometry.length < 2) return;
+        var coords = member.geometry.map(function(pt) { return [pt.lat, pt.lon]; });
+        var line = L.polyline(coords, {
+          color: color, weight: 4, opacity: 0.75,
+          interactive: true
+        }).addTo(map);
+        if (label) {
+          line.bindTooltip(label, { sticky: true, className: 'zt' });
+        }
+        transitLayers.push(line);
+      });
+    });
+  }
+
+  map.on('moveend', function() {
+    if (!transitActive || transitLoading) return;
+    clearTimeout(transitDebounce);
+    transitDebounce = setTimeout(fetchTransitLines, 600);
+  });
+
+  window.toggleTransit = toggleTransit;
 
   // ── EXPOSE ────────────────────────────────────────────────────────────────
   window.startDrawing       = startDrawing;
