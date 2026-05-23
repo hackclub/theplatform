@@ -41,8 +41,8 @@ class StaticPagesController < ApplicationController
 
       house_color = team.house.color.slice(1..)
       {
-        lat: ping.latitude,
-        lng: ping.longitude,
+        lat: ping.latitude.to_f,
+        lng: ping.longitude.to_f,
         teamName: (is_admin || @game_started) ? team.name : "Team #{team.number}",
         timeAgo: helpers.distance_of_time_in_words(ping.pinged_at, Time.now),
         avatarUrl: team.avatar_url,
