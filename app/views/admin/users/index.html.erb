@@ -113,7 +113,12 @@
                     <%= user.display_initial %>
                   </div>
                 <% end %>
-                <span class="font-semibold text-black underline"><%= user.display_name == "Player" ? (user.email || user.slack_id || user.hca_id) : user.display_name %></span>
+                <div>
+                  <span class="font-semibold text-black underline"><%= user.display_name == "Player" ? (user.email || user.slack_id || user.hca_id) : user.display_name %></span>
+                  <% if user.name.present? %>
+                    <span class="block text-xs text-gray-400"><%= user.name %></span>
+                  <% end %>
+                </div>
               <% end %>
             </td>
             <td class="px-6 py-4 text-gray-600 font-mono text-sm"><%= user.email %></td>
