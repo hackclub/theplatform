@@ -86,7 +86,7 @@ class StaticPagesController < ApplicationController
     sorted_zones = Zone.includes(:challenge, :claims).order(:id).to_a
     @zones = sorted_zones.each_with_index.map do |zone, index|
       coords = JSON.parse(zone.coordinates || "[]") rescue []
-      last_claim = zone.claims.last
+      last_claim = zone.claims.order(:id).last
       challenge = zone.challenge
       position = index + 1
       claim_team_name = last_claim && (is_admin || @game_started) ? last_claim.team.name : last_claim ? "Team #{last_claim.team.number}" : nil
