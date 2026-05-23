@@ -22,7 +22,7 @@
   </div>
 
   <!-- Live event time fields -->
-  <div id="live-event-times-section" class="grid grid-cols-2 gap-4 hidden">
+  <div id="live-event-times-section" class="grid grid-cols-2 gap-4" style="display:none">
     <div>
       <label class="filter-label">Starts At</label>
       <%= f.datetime_local_field :starts_at, value: @challenge.starts_at&.strftime("%Y-%m-%dT%H:%M"), class: "filter-input" %>
