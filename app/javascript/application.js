@@ -30,16 +30,31 @@ function sendPing(position) {
   });
 }
 
-function pingPosition() {
+let locationWatchId = null;
+let lastPingSentAt = 0;
+
+function startLocationWatch() {
   if (!navigator.geolocation) return;
-  navigator.geolocation.getCurrentPosition(sendPing, (err) => {
-    if (err.code === err.PERMISSION_DENIED) showLocationBlocked();
-  });
+  if (locationWatchId !== null) {
+    navigator.geolocation.clearWatch(locationWatchId);
+  }
+  locationWatchId = navigator.geolocation.watchPosition(
+    (position) => {
+      hideLocationBlocked();
+      const now = Date.now();
+      if (now - lastPingSentAt >= 60_000) {
+        lastPingSentAt = now;
+        sendPing(position);
+      }
+    },
+    (err) => {
+      if (err.code === err.PERMISSION_DENIED) showLocationBlocked();
+    }
+  );
 }
 
-window.retryLocationPermission = pingPosition;
+window.retryLocationPermission = startLocationWatch;
 
 if (document.getElementById('location-permission-overlay')) {
-  pingPosition();
-  setInterval(pingPosition, 60 * 1000);
+  startLocationWatch();
 }
