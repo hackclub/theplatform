@@ -93,6 +93,15 @@ class StaticPagesController < ApplicationController
       alert_id = (@zone_alert.external_id || @zone_alert.id).to_s
       @zone_alert_position = @zones.find { |z| z["id"].to_s == alert_id }&.dig("position")
     end
+
+    @teams = Team.includes(:house).order(:number).map do |team|
+      {
+        "id"     => team.id,
+        "name"   => (is_admin || @game_started) ? team.name : "Team #{team.number}",
+        "number" => team.number,
+        "house"  => { "name" => team.house.name, "color" => team.house.color }
+      }
+    end
   end
 
   private
