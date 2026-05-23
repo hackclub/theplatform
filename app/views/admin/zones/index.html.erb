@@ -14,24 +14,29 @@
 <!-- Stats -->
 <div class="grid grid-cols-3 gap-6 mb-8">
   <div class="neo-card">
-    <div class="text-4xl font-bold text-black mb-2"><%= @zones.count %></div>
+    <div class="text-4xl font-bold text-black mb-2"><%= @total_zones_count %></div>
     <div class="text-gray-600 font-medium">Total Zones</div>
   </div>
   <div class="neo-card">
-    <div class="text-4xl font-bold text-black mb-2"><%= @zones.count(&:challenge_id) %></div>
+    <div class="text-4xl font-bold text-black mb-2"><%= @total_zones_count - @unmatched_zones_count %></div>
     <div class="text-gray-600 font-medium">Matched</div>
   </div>
-  <div class="neo-card">
-    <div class="text-4xl font-bold text-black mb-2"><%= @zones.count { |z| z.challenge_id.nil? } %></div>
+  <%= link_to admin_zones_path(filter: "unmatched"), class: "neo-card hover:bg-gray-50 transition-colors" do %>
+    <div class="text-4xl font-bold text-black mb-2"><%= @unmatched_zones_count %></div>
     <div class="text-gray-600 font-medium">Unmatched</div>
-  </div>
+  <% end %>
 </div>
 
 
 <!-- Zones Table -->
 <div class="neo-card-flush">
-  <div class="bg-black text-white px-6 py-4">
-    <h2 class="text-xl font-bold">All Zones</h2>
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold"><%= @filter_unmatched ? "Unmatched Zones" : "All Zones" %></h2>
+    <% if @filter_unmatched %>
+      <%= link_to "Show all", admin_zones_path, class: "px-3 py-1 bg-white text-black text-sm font-bold rounded hover:bg-gray-200 transition-colors" %>
+    <% else %>
+      <%= link_to "Show unmatched only", admin_zones_path(filter: "unmatched"), class: "px-3 py-1 border border-white text-white text-sm font-bold rounded hover:bg-white/10 transition-colors" %>
+    <% end %>
   </div>
 
   <% if @zones.empty? %>

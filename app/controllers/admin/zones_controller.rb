@@ -2,7 +2,11 @@ class Admin::ZonesController < Admin::BaseController
   before_action :set_zone, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    @zones = Zone.includes(:challenge, :claims).order(Arel.sql("CASE WHEN external_id ~ '^[0-9]+$' THEN external_id::integer ELSE NULL END IS NULL, CASE WHEN external_id ~ '^[0-9]+$' THEN external_id::integer ELSE NULL END, external_id, name"))
+    zones = Zone.includes(:challenge, :claims).order(Arel.sql("CASE WHEN external_id ~ '^[0-9]+$' THEN external_id::integer ELSE NULL END IS NULL, CASE WHEN external_id ~ '^[0-9]+$' THEN external_id::integer ELSE NULL END, external_id, name"))
+    @filter_unmatched = params[:filter] == "unmatched"
+    @zones = @filter_unmatched ? zones.where(challenge_id: nil) : zones
+    @total_zones_count     = zones.size
+    @unmatched_zones_count = zones.count { |z| z.challenge_id.nil? }
     @challenges = Challenge.order(:title)
     @users = User.order(:name)
     @pagy_zone_versions, @zone_versions = pagy(
