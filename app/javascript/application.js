@@ -43,7 +43,7 @@ function sendPing(position) {
 
 let locationWatchId = null;
 let lastPingSentAt = 0;
-let permissionGranted = false; // true once Permissions API or a successful fix confirms 'granted'
+let permissionGranted = false;
 
 function startLocationWatch() {
   if (!navigator.geolocation) {
@@ -70,9 +70,6 @@ function startLocationWatch() {
     },
     (err) => {
       if (err.code === 1 /* PERMISSION_DENIED */ && !permissionGranted) {
-        // Safari can return PERMISSION_DENIED from watchPosition even when the
-        // site is set to "Allow" (OS-level vs browser-level grant mismatch).
-        // We suppress the overlay if the Permissions API already confirmed 'granted'.
         showLocationBlocked();
       } else if (err.code !== 1) {
         console.warn(`[location] Geolocation error (code ${err.code}): ${err.message}`);
@@ -87,23 +84,37 @@ window.retryLocationPermission = function() {
 };
 
 if (document.getElementById('location-permission-overlay')) {
-  console.log('[location] Location overlay found — starting watch');
+  console.log('[location] Location overlay found — checking permission state');
 
-  // Use the Permissions API as the source of truth where available.
-  // Safari can return PERMISSION_DENIED from watchPosition even when the
-  // site is set to "Allow" (e.g. OS-level vs browser-level grant mismatch).
-  // If the API reports 'granted', we trust it and never show the overlay.
+  // iOS Safari silently denies geolocation calls made without a user gesture,
+  // so we never call watchPosition on page load unless permission is already
+  // granted. Instead we show the overlay immediately and let the user's tap
+  // on "Enable Location Access" serve as the required gesture.
   if (navigator.permissions) {
     navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-      if (status.state === 'granted') permissionGranted = true;
-      if (status.state === 'denied') showLocationBlocked();
+      console.log(`[location] Permissions API state: ${status.state}`);
+
+      if (status.state === 'granted') {
+        permissionGranted = true;
+        startLocationWatch(); // safe to auto-start, permission already granted
+      } else {
+        // 'prompt' or 'denied' — show overlay; user tap will trigger startLocationWatch
+        showLocationBlocked();
+      }
 
       status.addEventListener('change', () => {
-        if (status.state === 'granted') { permissionGranted = true; hideLocationBlocked(); }
+        console.log(`[location] Permission state changed: ${status.state}`);
+        if (status.state === 'granted') { permissionGranted = true; startLocationWatch(); hideLocationBlocked(); }
         if (status.state === 'denied')  { permissionGranted = false; showLocationBlocked(); }
       });
-    }).catch(() => {});
+    }).catch(() => {
+      // Permissions API unavailable (older Safari) — show overlay and require tap
+      console.log('[location] Permissions API unavailable — showing overlay, waiting for user gesture');
+      showLocationBlocked();
+    });
+  } else {
+    // No Permissions API — show overlay and require tap
+    console.log('[location] Permissions API not present — showing overlay, waiting for user gesture');
+    showLocationBlocked();
   }
-
-  startLocationWatch();
 }
