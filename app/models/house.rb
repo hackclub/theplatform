@@ -23,6 +23,15 @@ class House < ApplicationRecord
   has_many :users, through: :teams
 
   validates :name, presence: true, uniqueness: true
+  validate :head_of_house_must_be_admin
+
+  private
+
+  def head_of_house_must_be_admin
+    return if head_of_house.nil? || head_of_house.admin?
+
+    errors.add(:head_of_house, "must be an admin")
+  end
 
   def points
     teams.sum(&:points)
