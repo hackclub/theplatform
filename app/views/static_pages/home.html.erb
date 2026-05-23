@@ -656,6 +656,34 @@
             <span class="lb-points-suffix">pts</span>
           </div>
         </div>
+        <% row[:teams].each do |team_row| %>
+          <% t = team_row[:team]; tp = team_row[:points]; members = t.users.to_a %>
+          <div class="flex items-center gap-3 pl-10 pr-4 py-2 border-t border-gray-100 bg-white">
+            <div class="w-1 self-stretch rounded-full flex-shrink-0" style="background: <%= house.color || '#fbbf24' %>; opacity: 0.4;"></div>
+            <div class="flex items-center -space-x-2 flex-shrink-0">
+              <% members.first(4).each do |member| %>
+                <% if member.avatar_url.present? %>
+                  <img src="<%= member.avatar_url %>" alt="<%= member.display_name %>"
+                       class="w-6 h-6 rounded-full border-2 border-white object-cover"
+                       title="<%= member.display_name %>">
+                <% else %>
+                  <div class="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center text-[9px] font-black"
+                       style="background: <%= house.color || '#fbbf24' %>;"
+                       title="<%= member.display_name %>">
+                    <%= member.display_initial %>
+                  </div>
+                <% end %>
+              <% end %>
+              <% if members.size > 4 %>
+                <div class="w-6 h-6 rounded-full border-2 border-white bg-gray-200 flex items-center justify-center text-[9px] font-black text-gray-600">
+                  +<%= members.size - 4 %>
+                </div>
+              <% end %>
+            </div>
+            <p class="text-sm font-bold text-black truncate flex-1"><%= t.name %></p>
+            <span class="text-sm font-black text-black tabular-nums flex-shrink-0"><%= tp %><span class="text-xs font-semibold text-gray-400 ml-0.5">pts</span></span>
+          </div>
+        <% end %>
       <% end %>
     </div>
   <% end %>

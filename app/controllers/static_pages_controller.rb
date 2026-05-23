@@ -119,8 +119,10 @@ class StaticPagesController < ApplicationController
   def load_leaderboard
     return if @closed_score
 
-    @house_rows = House.order(:name).map do |house|
-      { house: house, total: house.points, team_count: house.teams.size }
+    @house_rows = House.includes(teams: :users).order(:name).map do |house|
+      team_rows = house.teams.map { |t| { team: t, points: t.points } }
+                             .sort_by { |r| [ -r[:points], r[:team].number ] }
+      { house: house, total: house.points, team_count: house.teams.size, teams: team_rows }
     end.sort_by { |row| [ -row[:total], row[:house].name ] }
 
     @current_house = current_user&.house
