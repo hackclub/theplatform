@@ -74,7 +74,8 @@ function startLocationWatch() {
       } else if (err.code !== 1) {
         console.warn(`[location] Geolocation error (code ${err.code}): ${err.message}`);
       }
-    }
+    },
+    { enableHighAccuracy: true }
   );
 }
 
@@ -88,7 +89,14 @@ if (document.getElementById('location-permission-overlay')) {
   // user gesture required. For all other states, show the overlay and let the
   // button tap invoke startLocationWatch() directly as the user gesture.
   // watchPosition MUST be called synchronously from a click event on iOS Safari.
-  if (navigator.permissions) {
+  //
+  // Safari (especially iOS) does not support navigator.permissions.query for
+  // 'geolocation' — it either rejects or returns non-standard results depending
+  // on the version. We detect Safari and skip the Permissions API entirely,
+  // always showing the overlay so the user gesture triggers watchPosition.
+  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+  if (!isSafari && navigator.permissions) {
     navigator.permissions.query({ name: 'geolocation' }).then((status) => {
       if (status.state === 'granted') {
         permissionGranted = true;
@@ -98,6 +106,7 @@ if (document.getElementById('location-permission-overlay')) {
       }
     }).catch(() => showLocationBlocked());
   } else {
+    // Safari or no Permissions API — show overlay, let button tap handle it
     showLocationBlocked();
   }
 }
