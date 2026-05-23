@@ -5,8 +5,8 @@
 <% if blocked %>
   <div class="fixed inset-0 z-50 bg-black/90 flex items-end md:items-center justify-center p-4">
     <div class="w-full md:max-w-md bg-white border-[3px] border-black rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden slide-up md:pop-in">
-      <div class="bg-black text-white px-5 py-5">
-        <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24] mb-1">Urgent</p>
+      <div class="bg-black text-white px-5 py-5 rounded-t-2xl">
+        <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24] mb-1">Check-in required</p>
         <h1 class="text-2xl font-black leading-tight">Time to check in!</h1>
         <p class="text-sm text-white/70 mt-1">Snap a group photo to keep playing.</p>
       </div>
@@ -19,21 +19,36 @@
     </div>
   </div>
 <% else %>
-  <%# Full-bleed header %>
-  <div class="-mx-4 md:-mx-6 lg:-mx-10 -mt-4 lg:-mt-10 bg-black text-white px-6 pt-10 pb-8 mb-6 border-b-[3px] border-black">
-    <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24] mb-1">Team check-in</p>
-    <h1 class="text-3xl font-black leading-tight">Submit a group photo</h1>
-    <% if (dl = check_in_deadline) %>
-      <p class="text-white/60 text-sm mt-2">
-        Due by <strong class="text-white"><%= dl.strftime("%H:%M") %></strong>
-        · <%= distance_of_time_in_words(Time.current, dl) %> from now
-      </p>
-    <% end %>
-  </div>
-
-  <div class="neo-card-flush">
-    <div class="px-5 py-5">
-      <%= render 'form', check_in: @check_in %>
+  <section class="slide-up">
+    <%# Page header %>
+    <div class="mb-6">
+      <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-gray-400 mb-1">Team check-in</p>
+      <h1 class="text-3xl font-black leading-tight">Group photo</h1>
     </div>
-  </div>
+
+    <%# Explanation card %>
+    <div class="neo-card-flush mb-4">
+      <div class="px-5 py-4 flex items-start gap-4">
+        <div class="w-10 h-10 rounded-xl bg-[#fbbf24] border-[2px] border-black flex items-center justify-center flex-shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-black text-black leading-tight mb-1">What is this?</p>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            Your team needs to submit a group photo periodically so organizers can confirm everyone is together and having fun.
+            Any team member can submit — once approved, your whole team stays in the game.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <%# Form card %>
+    <div class="neo-card-flush">
+      <div class="px-5 py-5">
+        <%= render 'form', check_in: @check_in %>
+      </div>
+    </div>
+  </section>
 <% end %>
