@@ -1,7 +1,7 @@
 class Admin::AirtagLogsController < Admin::BaseController
   def index
     @logs = AirtagApiLog.order(fetched_at: :desc).limit(500).to_a
-    @next_refresh_at = @logs.first&.fetched_at&.+ 5.minutes
+    @next_refresh_at = @logs.first&.fetched_at&.+ 2.minutes
     @airtag_ping_count = LocationPing.airtag.count
   end
 
