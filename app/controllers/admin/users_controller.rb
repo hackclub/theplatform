@@ -56,6 +56,19 @@ class Admin::UsersController < Admin::BaseController
     redirect_to admin_root_path, alert: "Invalid CSV: #{e.message}"
   end
 
+  def edit
+    @user = User.find(params[:id])
+  end
+
+  def update
+    @user = User.find(params[:id])
+    if @user.update(user_params)
+      redirect_to admin_root_path, notice: "#{@user.display_name} updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
   def destroy
     user = User.find(params[:id])
     unless user.stub?
@@ -143,5 +156,11 @@ class Admin::UsersController < Admin::BaseController
     @teams   = Team.includes(:house).map(&:name).uniq.sort
     @roles   = User.pluck(:role).uniq.compact.sort
     @numbers = Team.pluck(:number).uniq.compact.sort
+  end
+
+  private
+
+  def user_params
+    params.require(:user).permit(:phone_number)
   end
 end
