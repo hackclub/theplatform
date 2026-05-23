@@ -34,7 +34,12 @@ Rails.application.routes.draw do
         delete :purge_stubs
       end
     end
-    resources :challenges
+    resources :challenges do
+      collection do
+        get  :export
+        post :import
+      end
+    end
     resources :houses
     resources :teams do
       resources :point_adjustments, only: [ :create, :destroy ]

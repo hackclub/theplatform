@@ -156,6 +156,45 @@
   <% end %>
 </div>
 
+<!-- Import / Export -->
+<div class="neo-card-flush mt-8">
+  <div class="bg-black text-white px-6 py-4">
+    <h2 class="text-xl font-bold">Import / Export</h2>
+  </div>
+  <div class="px-6 py-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- Export -->
+    <div>
+      <h3 class="font-bold text-black mb-2">Export Challenges</h3>
+      <p class="text-sm text-gray-600 mb-4">Downloads a JSON file with all challenges (title, description, value, flags). Zone associations are not included.</p>
+      <div class="flex items-center gap-3">
+        <%= link_to "Download JSON", export_admin_challenges_path, class: "btn-dark" %>
+        <span class="text-sm text-gray-500"><%= Challenge.count %> challenge<%= Challenge.count == 1 ? "" : "s" %></span>
+      </div>
+    </div>
+
+    <!-- Import -->
+    <div>
+      <h3 class="font-bold text-black mb-2">Import Challenges</h3>
+      <p class="text-sm text-gray-600 mb-1">Challenges are matched by <strong>title</strong> — existing ones are updated, new ones are created. Zone assignments are not affected.</p>
+      <%= form_with url: import_admin_challenges_path, method: :post, multipart: true, class: "mt-4 space-y-4" do |f| %>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Upload file</label>
+          <%= f.file_field :file, accept: ".json,application/json",
+                class: "block w-full text-sm text-gray-700 border-2 border-black px-3 py-2 cursor-pointer file:mr-3 file:py-1.5 file:px-4 file:border-0 file:border-r-2 file:border-black file:text-sm file:font-bold file:bg-gray-100 file:cursor-pointer hover:file:bg-gray-200" %>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Or paste JSON</label>
+          <%= f.text_area :raw_json, rows: 5,
+                placeholder: '{ "challenges": [...] }',
+                class: "block w-full font-mono text-xs border-2 border-black px-3 py-2 focus:outline-none resize-y" %>
+        </div>
+        <%= f.submit "Import", class: "btn-dark",
+              data: { turbo_confirm: "This will create or overwrite challenges. Continue?" } %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
 <!-- Challenge Audit Log -->
 <div class="neo-card-flush mt-8">
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
