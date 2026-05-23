@@ -210,7 +210,12 @@
         </dl>
       </div>
 
-      <% if @exif && !@exif[:error] %>
+      <% if @exif_pending %>
+        <div class="neo-card">
+          <p class="text-xs font-bold uppercase tracking-wide text-gray-400 mb-1">EXIF Data</p>
+          <p class="text-xs text-gray-400 italic">Extraction in progress — refresh to check.</p>
+        </div>
+      <% elsif @exif && !@exif[:error] %>
         <div class="neo-card-flush">
           <div class="px-5 py-3 border-b-2 border-black bg-black text-white">
             <span class="font-bold text-sm uppercase tracking-wide">EXIF Data</span>
