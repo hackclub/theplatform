@@ -149,6 +149,9 @@
             </td>
             <td class="px-6 py-4 text-gray-600 text-sm"><%= user.created_at.strftime("%b %d, %Y") %></td>
             <td class="px-6 py-4 text-right flex items-center justify-end gap-2">
+              <%= link_to edit_admin_user_path(user), class: "px-3 py-1 text-xs font-bold border-2 border-gray-400 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors" do %>
+                Edit
+              <% end %>
               <%= button_to admin_impersonation_path, method: :post, params: { user_id: user.id }, class: "px-3 py-1 text-xs font-bold border-2 border-blue-500 text-blue-500 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer" do %>
                 Impersonate
               <% end %>

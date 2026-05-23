@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_23_100002) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -322,6 +322,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_100002) do
     t.string "hca_id"
     t.datetime "last_synced_at"
     t.string "name"
+    t.string "phone_number"
     t.string "preferred_name"
     t.string "role", default: "member", null: false
     t.string "slack_id"

@@ -553,6 +553,35 @@
   <% end %>
 </section>
 
+<% if current_user&.team.present? && @current_house %>
+  <%
+    head = @current_house.head_of_house
+  %>
+  <% if head.present? %>
+    <section class="slide-up-4 mt-5">
+      <h2 class="text-xl font-black tracking-tight mb-3 px-1">Head of House</h2>
+      <div class="neo-card flex items-center gap-4">
+        <% if head.avatar_url.present? %>
+          <img src="<%= head.avatar_url %>" class="w-12 h-12 rounded-full object-cover border-[3px] border-black flex-shrink-0" alt="">
+        <% else %>
+          <div class="w-12 h-12 rounded-full border-[3px] border-black flex items-center justify-center font-black text-lg flex-shrink-0"
+               style="background: <%= @current_house.color || '#fbbf24' %>; color: #000;">
+            <%= head.display_initial %>
+          </div>
+        <% end %>
+        <div class="min-w-0">
+          <p class="font-black text-lg leading-tight truncate"><%= head.display_name %></p>
+          <% if head.phone_number.present? %>
+            <a href="tel:<%= head.phone_number %>" class="text-sm text-gray-600 hover:underline font-mono"><%= head.phone_number %></a>
+          <% else %>
+            <p class="text-sm text-gray-400 italic">No phone number on file</p>
+          <% end %>
+        </div>
+      </div>
+    </section>
+  <% end %>
+<% end %>
+
 <% if @current_house && @team_rows&.any? %>
   <section class="slide-up-4 mt-5 mb-3">
     <div class="flex items-center justify-between mb-3 px-1">

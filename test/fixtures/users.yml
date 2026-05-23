@@ -10,6 +10,7 @@
 #  hca_access_token   :text
 #  last_synced_at     :datetime
 #  name               :string
+#  phone_number       :string
 #  preferred_name     :string
 #  role               :string           default("member"), not null
 #  slack_synced_at    :datetime
