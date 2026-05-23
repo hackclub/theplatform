@@ -1,5 +1,5 @@
 <% if impersonating? %>
-  <div class="flex items-center justify-between gap-4 bg-amber-400 border-b-2 border-black px-4 py-2 text-sm font-bold text-black">
+  <div class="relative z-10 flex items-center justify-between gap-4 bg-amber-400 border-b-2 border-black px-4 py-2 text-sm font-bold text-black">
     <span>
       Impersonating <strong><%= current_user.display_name %></strong>
       (<%= current_user.email || current_user.slack_id || current_user.hca_id %>)
