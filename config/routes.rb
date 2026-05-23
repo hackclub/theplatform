@@ -82,7 +82,6 @@ Rails.application.routes.draw do
       get  :export
       post :import
     end
-    resources :map_pins, only: [ :create, :destroy ]
   end
   get "/auth/hack_club/callback", to: "sessions#create"
   get "/auth/failure", to: "sessions#failure"
