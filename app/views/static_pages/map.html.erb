@@ -93,12 +93,12 @@
         <ul id="zone-list" class="divide-y divide-gray-100 overflow-y-auto flex-1">
           <% @zones.each do |zone| %>
             <% status = zone["status"] %>
-            <% dot_class = status == "pending" ? "bg-[#fbbf24]" : status == "claimed" ? "bg-black" : "bg-gray-300" %>
+            <% dot_color = status == "pending" ? "#fbbf24" : status == "claimed" ? zone["current_claim"]["team"]["house"]["color"] : "#d1d5db" %>
             <li data-zone-id="<%= zone["id"] %>" class="zone-row">
               <button type="button"
                       onclick="<%= "toggleZone('#{zone["id"]}')" if @game_started %>"
                       class="zone-row-button">
-                <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 <%= dot_class %>"></span>
+                <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: <%= dot_color %>"></span>
                 <span class="font-bold text-black text-sm truncate flex-1 text-left"><%= (game_started? || current_user.admin?) ? (zone["name"].presence || "Zone #{zone["id"]}") : "Team #{zone["position"]}" %></span>
                 <% if zone["challenge"] && zone["challenge"]["value"] %>
                   <span class="text-[10px] font-bold text-gray-500 tabular-nums"><%= zone["challenge"]["value"] %>pts/hr</span>
@@ -363,12 +363,24 @@
       }
       var latlngs = zone.coordinates.map(function(c) { return [c.lat, c.lng]; });
       var status = zone.status;
-      var color = zone.current_claim ? zone.current_claim.team.house.color : '#111827';
-      if (status === "pending") color += "88";
+      var strokeColor, fillColor, fillOpacity;
+      if (status === "claimed") {
+        strokeColor = zone.current_claim.team.house.color;
+        fillColor   = strokeColor;
+        fillOpacity = 0.2;
+      } else if (status === "pending") {
+        strokeColor = "#fbbf24";
+        fillColor   = "#fbbf24";
+        fillOpacity = 0.15;
+      } else {
+        strokeColor = "#111827";
+        fillColor   = "#111827";
+        fillOpacity = 0.1;
+      }
 
       var poly = L.polygon(latlngs, {
-        color: color, opacity: 0.9, weight: 2,
-        fillColor: color, fillOpacity: 0.15
+        color: strokeColor, opacity: 0.9, weight: 2,
+        fillColor: fillColor, fillOpacity: fillOpacity
       }).addTo(map);
 
       polyIndex[String(zone.id)] = poly;
