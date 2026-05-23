@@ -34,6 +34,15 @@
         <%= f.number_field :check_in_interval_hours, min: 0, max: 24, step: 1,
               class: "w-24 px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none text-center" %>
       </div>
+      <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
+        <div>
+          <p class="font-bold text-black">AirTag Tracking Start Time</p>
+          <p class="text-sm text-gray-500">Pings before this time are ignored. Leave blank to accept all pings.</p>
+        </div>
+        <%= f.datetime_local_field :tracking_start_at,
+              value: setting.tracking_start_at&.strftime("%Y-%m-%dT%H:%M"),
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none" %>
+      </div>
       <%= f.submit "Save", class: "btn-dark mt-2" %>
     <% end %>
   </div>

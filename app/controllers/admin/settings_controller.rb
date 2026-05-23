@@ -67,7 +67,7 @@ class Admin::SettingsController < Admin::BaseController
   private
 
   def game_setting_params
-    params.require(:game_setting).permit(:game_started, :check_in_interval_hours)
+    params.require(:game_setting).permit(:game_started, :check_in_interval_hours, :tracking_start_at)
   end
 
   def perform_import(data)

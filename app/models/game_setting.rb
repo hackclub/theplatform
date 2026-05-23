@@ -7,6 +7,7 @@
 #  check_in_interval_hours :integer          default(2), not null
 #  game_started            :boolean          default(FALSE), not null
 #  game_started_at         :datetime
+#  tracking_start_at       :datetime
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #
