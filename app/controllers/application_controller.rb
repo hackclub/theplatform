@@ -43,7 +43,9 @@ class ApplicationController < ActionController::Base
   end
 
   def require_authentication!
-    redirect_to login_path, alert: "Please sign in to continue." unless real_user.present?
+    return if real_user.present?
+    alert = request.path == root_path ? nil : "Please sign in to continue."
+    redirect_to login_path, alert: alert
   end
 
   def debug_check_in_mode?
