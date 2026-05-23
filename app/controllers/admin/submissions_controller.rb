@@ -35,7 +35,15 @@ class Admin::SubmissionsController < Admin::BaseController
       .includes(:challenge, :user, :team, :reviewed_by_user, { zone: :challenge }, { media_attachment: :blob })
       .find(@submission.id)
 
-    @exif = ExifService.extract(@submission.media.blob) if @submission.media.attached?
+    if @submission.media.attached?
+      blob = @submission.media.blob
+      if blob.metadata.key?("exif")
+        @exif = blob.metadata["exif"].transform_keys(&:to_sym)
+      else
+        @exif_pending = true
+        ExtractExifJob.perform_later(blob.id)
+      end
+    end
 
     team     = @submission.team
     sub_time = @submission.created_at

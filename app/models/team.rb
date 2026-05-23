@@ -79,6 +79,10 @@ class Team < ApplicationRecord
   end
 
   def best_location_ping
+    if force_geolocation?
+      return location_pings.browser.order(:pinged_at).last
+    end
+
     airtag = last_location_ping
     return airtag unless airtag
 
@@ -91,7 +95,7 @@ class Team < ApplicationRecord
   end
 
   def current_zone
-    ping = last_location_ping
+    ping = best_location_ping
     return unless ping
 
     Zone.from_location_ping(ping)
