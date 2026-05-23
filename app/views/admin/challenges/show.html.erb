@@ -58,7 +58,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
-          <% @challenge.zones.includes(:team).order(:name).each do |zone| %>
+          <% @challenge.zones.includes(claims: :team).order(:name).each do |zone| %>
             <tr class="hover:bg-gray-50 transition-colors">
               <td class="px-4 py-3">
                 <p class="font-semibold text-black text-sm"><%= zone.name.presence || "—" %></p>
