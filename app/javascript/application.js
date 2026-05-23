@@ -85,23 +85,12 @@ window.retryLocationPermission = function() {
 };
 
 if (document.getElementById('location-permission-overlay')) {
-  // Always show the overlay first — only hide it when watchPosition actually
-  // succeeds. This prevents the race where a Permissions API 'granted' result
-  // causes watchPosition to fire from a .then() without a user gesture, silently
-  // doing nothing on iOS Safari.
-  showLocationBlocked();
-
-  // Safari (including iOS) does not reliably support navigator.permissions.query
-  // for geolocation — skip it and require the button tap as the user gesture.
-  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-
-  if (!isSafari && navigator.permissions) {
-    navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-      if (status.state === 'granted') {
-        permissionGranted = true;
-        startLocationWatch(); // overlay hides when success callback fires
-      }
-    }).catch(() => {});
-  }
-  // For Safari or no Permissions API: overlay stays, button tap triggers watchPosition
+  // Call watchPosition directly instead of gating on the Permissions API.
+  // Safari's permissions.query is buggy — it returns "prompt" even after the
+  // user has granted permission, which causes the overlay to re-appear on
+  // every page load. By calling watchPosition directly:
+  //   - If already granted: succeeds silently, no prompt shown
+  //   - If not yet asked: browser shows the native prompt automatically
+  //   - If denied: error callback fires, we show the overlay
+  startLocationWatch();
 }
