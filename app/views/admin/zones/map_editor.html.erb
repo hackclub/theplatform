@@ -703,6 +703,16 @@
     return COLORS[(idx >= 0 ? idx : keys.length) % COLORS.length];
   }
 
+  function basePolyStyle(id) {
+    var z = zoneStore[id];
+    if (!z) return {};
+    return {
+      color: z.color, fillColor: z.color,
+      fillOpacity: 0.15, weight: 2,
+      dashArray: z.challenge_id ? null : '6 4'
+    };
+  }
+
   function addZoneToMap(zoneData) {
     if (!zoneData.coordinates || zoneData.coordinates.length < 3) return;
 
@@ -719,7 +729,7 @@
       fillColor: color,
       fillOpacity: isTemp ? 0.2 : 0.15,
       weight: isTemp ? 3 : 2,
-      dashArray: isTemp ? '8 5' : null
+      dashArray: isTemp ? '8 5' : (zoneData.challenge_id ? null : '6 4')
     }).addTo(map);
 
     poly.bindTooltip(zoneData.name || 'Unnamed', { sticky: false, className: 'zt' });
@@ -743,9 +753,11 @@
 
   function resetZoneStyle(id) {
     if (!polyIndex[id] || !zoneStore[id]) return;
-    var c  = zoneStore[id].color;
-    var tp = parseInt(id, 10) < 0;
-    polyIndex[id].setStyle({ weight: 2, fillOpacity: tp ? 0.2 : 0.15, color: c, dashArray: tp ? '8 5' : null });
+    var c       = zoneStore[id].color;
+    var tp      = parseInt(id, 10) < 0;
+    var hasChal = !!zoneStore[id].challenge_id;
+    polyIndex[id].setStyle({ weight: 2, fillOpacity: tp ? 0.2 : 0.15, color: c,
+                             dashArray: tp ? '8 5' : (hasChal ? null : '6 4') });
   }
 
   function maybeDeselect(afterFn) {
@@ -797,7 +809,8 @@
     if (selectedId) resetZoneStyle(selectedId);
     selectedId = id;
     if (polyIndex[id]) {
-      polyIndex[id].setStyle({ weight: 4, fillOpacity: 0.35 });
+      var hasChal = zoneStore[id] && !!zoneStore[id].challenge_id;
+      polyIndex[id].setStyle({ weight: 4, fillOpacity: 0.35, dashArray: hasChal ? null : '6 4' });
       var coords = zoneStore[id].coordinates;
       if (coords && coords.length > 0) {
         var lat = coords.reduce(function(s, c) { return s + c.lat; }, 0) / coords.length;
@@ -1082,7 +1095,7 @@
                              external_id: saved.external_id, challenge_id: challengeId ? parseInt(challengeId, 10) : null, color: null };
         var newColor = colorForId(newId);
         zoneStore[newId].color = newColor;
-        poly.setStyle({ color: newColor, fillColor: newColor, weight: 2, fillOpacity: 0.15, dashArray: null });
+        poly.setStyle({ color: newColor, fillColor: newColor, weight: 2, fillOpacity: 0.15, dashArray: challengeId ? null : '6 4' });
         poly.bindTooltip(saved.name || 'Unnamed', { sticky: false, className: 'zt' });
         if (editingMarkers[id]) {
           editingMarkers[newId] = editingMarkers[id];
@@ -1096,6 +1109,7 @@
         zoneStore[id].challenge_id = challengeId ? parseInt(challengeId, 10) : null;
         delete dirtyZones[id];
         delete zoneInputDirty[id];
+        poly.setStyle({ dashArray: challengeId ? null : '6 4' });
         poly.bindTooltip(name || 'Unnamed', { sticky: false, className: 'zt' });
       }
       refreshZoneList();
@@ -1242,7 +1256,8 @@
 
     if (polyIndex[id] && zoneStore[id]) {
       var col = zoneStore[id].color;
-      polyIndex[id].setStyle({ weight: 4, color: col, dashArray: null, fillOpacity: 0.35 });
+      var hasChal = !!zoneStore[id].challenge_id;
+      polyIndex[id].setStyle({ weight: 4, color: col, dashArray: hasChal ? null : '6 4', fillOpacity: 0.35 });
       var pts = polyIndex[id].getLatLngs()[0];
       zoneStore[id].coordinates = pts.map(function(p) { return { lat: p.lat, lng: p.lng }; });
     }
@@ -1373,17 +1388,21 @@
       li.dataset.zoneId = id;
       li.className = 'px-4 py-2.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors' +
                      (id === selectedId ? ' bg-gray-100' : '');
+      var noChalBadge = z.challenge_id ? '' :
+        '<span title="No challenge assigned" class="text-xs font-bold text-orange-500 flex-shrink-0">!</span>';
+      var statusBadge = isNew
+        ? '<span class="text-xs font-bold text-yellow-600 flex-shrink-0">UNSAVED</span>'
+        : isDirty
+          ? '<span class="text-xs font-bold text-amber-600 flex-shrink-0">MODIFIED</span>'
+          : '<a href="' + ZONES_URL + '#zone-' + id + '" title="View in Admin" onclick="event.stopPropagation()" ' +
+              'class="text-gray-400 hover:text-black flex-shrink-0 text-sm leading-none" target="_self">↗</a>';
       li.innerHTML =
         '<span class="w-2 h-2 rounded-full flex-shrink-0" style="background:' + (z.color || '#111827') + '"></span>' +
         '<span class="font-medium text-black text-sm truncate flex-1">' +
-          (z.name || '<span class="text-gray-400 italic">Unnamed</span>') + (areaStr ? '<span class="text-xs text-gray-400 flex-shrink-0 ml-2">' + areaStr + '</span>' : '')
+          (z.name || '<span class="text-gray-400 italic">Unnamed</span>') + (areaStr ? '<span class="text-xs text-gray-400 flex-shrink-0 ml-2">' + areaStr + '</span>' : '') +
         '</span>' +
-        (isNew
-          ? '<span class="text-xs font-bold text-yellow-600 flex-shrink-0">UNSAVED</span>'
-          : isDirty
-            ? '<span class="text-xs font-bold text-amber-600 flex-shrink-0">MODIFIED</span>'
-            : '<a href="' + ZONES_URL + '#zone-' + id + '" title="View in Admin" onclick="event.stopPropagation()" ' +
-                'class="text-gray-400 hover:text-black flex-shrink-0 text-sm leading-none" target="_self">↗</a>');
+        noChalBadge +
+        statusBadge;
       li.onclick = function() { selectZone(id); };
       list.appendChild(li);
     });
@@ -1519,8 +1538,8 @@
       zoneStore[id].coordinates = c.map(function(p) { return { lat: p.lat, lng: p.lng }; });
       if (polyIndex[id]) {
         polyIndex[id].setLatLngs(c.map(function(p) { return [p.lat, p.lng]; }));
-        var col = zoneStore[id].color;
-        polyIndex[id].setStyle({ color: col, fillColor: col, opacity: 1, fillOpacity: 0.15, weight: 2, dashArray: null });
+        polyIndex[id].setStyle(basePolyStyle(id));
+        polyIndex[id].setStyle({ opacity: 1 });
       }
       map.removeLayer(alignState.previewLayers[id]);
       dirtyZones[id] = true;
@@ -1539,7 +1558,8 @@
     alignState.viewMode = mode;
     alignState.changedIds.forEach(function(id) {
       var col = zoneStore[id].color;
-      var normalStyle = { color: col, fillColor: col, opacity: 1, fillOpacity: 0.15, weight: 2 };
+      var hasChal = !!zoneStore[id].challenge_id;
+    var normalStyle = { color: col, fillColor: col, opacity: 1, fillOpacity: 0.15, weight: 2, dashArray: hasChal ? null : '6 4' };
       var hiddenStyle = { opacity: 0, fillOpacity: 0 };
       if (polyIndex[id]) polyIndex[id].setStyle(mode === 'A' ? normalStyle : hiddenStyle);
       if (alignState.previewLayers[id]) alignState.previewLayers[id].setStyle(mode === 'B' ? normalStyle : hiddenStyle);
@@ -1554,8 +1574,8 @@
     if (!alignState) return;
     alignState.changedIds.forEach(function(id) {
       if (polyIndex[id]) {
-        var col = zoneStore[id].color;
-        polyIndex[id].setStyle({ color: col, fillColor: col, opacity: 1, fillOpacity: 0.15, weight: 2 });
+        polyIndex[id].setStyle(basePolyStyle(id));
+        polyIndex[id].setStyle({ opacity: 1 });
       }
       map.removeLayer(alignState.previewLayers[id]);
     });
