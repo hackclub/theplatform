@@ -30,26 +30,25 @@
       const currentDate = new Date();
       let message = "";
 
-      if (currentDate.getDate() < 23) {
-        message = "GAME STARTS SOON"
-      } else if (currentDate.getDate() > 24) {
+      const day1Start   = new Date(2025, 5, 23,  9,  0).valueOf();
+      const day1End     = new Date(2025, 5, 23, 16,  0).valueOf();
+      const day2Start   = new Date(2025, 5, 24,  9,  0).valueOf();
+      const gameEnd     = new Date(2025, 5, 24, 14, 30).valueOf();
+      const gameSoon    = new Date(2025, 5, 22,  0,  0).valueOf();
+      const now         = currentDate.valueOf();
+
+      if (now >= gameEnd) {
         message = "GAME ENDED"
-      } else if (currentDate.getDate() === 23) {
-        if (currentDate.getHours() < 9) {
-          message = `GAME STARTS IN ${formatDuration(new Date(2025, 5, 23, 9).valueOf() - currentDate.valueOf())}`
-        } else if (currentDate.getHours() < 18) {
-          message = `DAY 1 ENDS IN ${formatDuration(new Date(2025, 5, 23, 16).valueOf() - currentDate.valueOf())}`
-        } else {
-          message = "DAY 1 ENDED"
-        }
-      } else if (currentDate.getDate() === 24) {
-        if (currentDate.getHours() < 9) {
-          message = `DAY 2 STARTS IN ${formatDuration(new Date(2025, 5, 24, 9).valueOf() - currentDate.valueOf())}`
-        } else if (currentDate.getHours() < 14 || (currentDate.getHours() == 14 && currentDate.getMinutes() < 30)) {
-          message = `GAME ENDS IN ${formatDuration(new Date(2025, 5, 24, 14, 30).valueOf() - currentDate.valueOf())}`
-        } else {
-          message = "GAME ENDED"
-        }
+      } else if (now >= day2Start) {
+        message = `GAME ENDS IN ${formatDuration(gameEnd - now)}`
+      } else if (now >= day1End) {
+        message = `DAY 2 STARTS IN ${formatDuration(day2Start - now)}`
+      } else if (now >= day1Start) {
+        message = `DAY 1 ENDS IN ${formatDuration(day1End - now)}`
+      } else if (now >= gameSoon) {
+        message = `GAME STARTS IN ${formatDuration(day1Start - now)}`
+      } else {
+        message = "GAME STARTS SOON"
       }
 
       countdownElement.innerText = message;
