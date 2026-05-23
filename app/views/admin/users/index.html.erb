@@ -154,12 +154,12 @@
   <div class="neo-card">
     <h3 class="text-xl font-bold text-black mb-4">Quick Actions</h3>
     <div class="space-y-3">
-      <button class="btn-dark w-full rounded-xl">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-        </svg>
-        Add New User
-      </button>
+      <%= form_with url: create_admin_admin_users_path, method: :post, class: "w-full" do |f| %>
+        <div class="flex gap-2">
+          <%= f.text_field :identifier, placeholder: "Email or Slack ID", class: "filter-input flex-1 min-w-0" %>
+          <%= f.submit "Add Admin User", class: "btn-dark rounded-xl whitespace-nowrap cursor-pointer" %>
+        </div>
+      <% end %>
       <button class="btn-primary w-full rounded-xl">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>

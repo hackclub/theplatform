@@ -56,6 +56,33 @@ class Admin::UsersController < Admin::BaseController
     redirect_to admin_root_path, alert: "Invalid CSV: #{e.message}"
   end
 
+  def create_admin
+    identifier = params[:identifier]&.strip
+
+    unless identifier.present?
+      redirect_to admin_root_path, alert: "Please provide an email or Slack ID." and return
+    end
+
+    user = if identifier.include?("@")
+      User.find_by(email: identifier) || User.create!(email: identifier, game_authorized_at: Time.current)
+    else
+      User.find_by(slack_id: identifier) || User.create!(slack_id: identifier, game_authorized_at: Time.current)
+    end
+
+    user.update!(role: "admin")
+    user.update!(game_authorized_at: Time.current) if user.game_authorized_at.blank?
+
+    if user.slack_id.present? && user.preferred_name.blank?
+      user.sync_slack_profile!(force: true)
+    elsif user.email.present? && user.preferred_name.blank?
+      SlackProfileService.enrich_from_email(user)
+    end
+
+    redirect_to admin_root_path, notice: "#{user.reload.display_name} has been added as an admin."
+  rescue => e
+    redirect_to admin_root_path, alert: "Failed to add admin user: #{e.message}"
+  end
+
   def index
     @users = User.includes(team: :house).all
 

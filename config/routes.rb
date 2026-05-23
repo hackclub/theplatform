@@ -26,6 +26,7 @@ Rails.application.routes.draw do
       collection do
         post :import
         post :sync_profiles
+        post :create_admin
       end
     end
     resources :challenges
