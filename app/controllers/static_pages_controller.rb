@@ -2,16 +2,35 @@ class StaticPagesController < ApplicationController
   skip_before_action :require_authentication!, only: [ :login ]
 
   def home
-    @game_started = GameSetting.instance.game_started
-    @general_challenges = Challenge.general.order(:title)
-    if current_user&.team && @general_challenges.any?
-      subs = Submission.where(challenge_id: @general_challenges.map(&:id), team_id: current_user.team_id)
-                       .order(created_at: :desc)
-      @team_general_subs = subs.group_by(&:challenge_id)
+    setting = GameSetting.instance
+    @game_started = setting.game_started
+    @night_mode   = setting.night_mode?
+    @read_only    = setting.read_only?
+    @closed_score = setting.closed_score?
+    mock_id = session[:mock_live_challenge_id] if real_user&.admin?
+    @live_event = if mock_id
+      Challenge.find_by(id: mock_id)
+    elsif @game_started
+      Challenge.running_live_events.first
+    end
+    if @game_started
+      @general_challenges = Challenge.general.order(:title)
+      @has_quests = @general_challenges.any?
+      if current_user&.team && @has_quests
+        subs = Submission.where(challenge_id: @general_challenges.map(&:id), team_id: current_user.team_id)
+                         .order(created_at: :desc)
+        @team_general_subs = subs.group_by(&:challenge_id)
+      end
+    else
+      @has_quests = Challenge.general.exists?
     end
     @teammates = current_user&.team&.users&.where&.not(id: current_user.id)&.order(:id)&.to_a || []
-    load_leaderboard
     check_zone_alert
+  end
+
+  def leaderboard
+    @closed_score = GameSetting.instance.closed_score?
+    load_leaderboard
   end
 
   def login
@@ -25,17 +44,23 @@ class StaticPagesController < ApplicationController
   end
 
   def map
+    @game_started = GameSetting.instance.game_started
     @challenges = Challenge.includes(:zones).order(:title)
 
+    is_admin = current_user&.admin?
+
+    my_ping = current_user&.team&.best_location_ping
+    @my_location = my_ping ? { lat: my_ping.latitude.to_f, lng: my_ping.longitude.to_f } : nil
+
     @airtag_markers = Team.includes(:users).all.filter_map do |team|
-      ping = team.last_location_ping
+      ping = team.best_location_ping
       next if ping.nil?
 
       house_color = team.house.color.slice(1..)
       {
-        lat: ping.latitude,
-        lng: ping.longitude,
-        teamName: team.name,
+        lat: ping.latitude.to_f,
+        lng: ping.longitude.to_f,
+        teamName: (is_admin || @game_started) ? team.name : "Team #{team.number}",
         timeAgo: helpers.distance_of_time_in_words(ping.pinged_at, Time.now),
         avatarUrl: team.avatar_url,
         backgroundUrl: "https://placehold.co/500/#{house_color}/#{house_color}",
@@ -50,13 +75,18 @@ class StaticPagesController < ApplicationController
 
     check_zone_alert
 
-    @zones = Zone.includes(:challenge, :claims).map do |zone|
+    sorted_zones = Zone.includes(:challenge, :claims).order(:id).to_a
+    @zones = sorted_zones.each_with_index.map do |zone, index|
       coords = JSON.parse(zone.coordinates || "[]") rescue []
       last_claim = zone.claims.last
       challenge = zone.challenge
+      position = index + 1
+      claim_team_name = last_claim && (is_admin || @game_started) ? last_claim.team.name : last_claim ? "Team #{last_claim.team.number}" : nil
       {
-        "id"          => zone.external_id || zone.id.to_s,
+        "id"          => zone.id.to_s,
+        "external_id" => zone.external_id,
         "name"        => zone.name,
+        "position"    => position,
         "coordinates" => coords,
         "challenge"   => challenge && @game_started ? {
           "title"       => challenge.title,
@@ -67,7 +97,7 @@ class StaticPagesController < ApplicationController
         "current_claim" => last_claim ? {
           "duration_seconds" => last_claim.duration_seconds,
           "team" => {
-            "name" => last_claim.team.name,
+            "name" => claim_team_name,
             "house" => {
               "name" => last_claim.team.house.name,
               "color" => last_claim.team.house.color
@@ -76,13 +106,30 @@ class StaticPagesController < ApplicationController
         } : nil
       }
     end
+
+    if @zone_alert
+      @zone_alert_position = @zones.find { |z| z["id"] == @zone_alert.id.to_s }&.dig("position")
+    end
+
+    @teams = Team.includes(:house).order(:number).map do |team|
+      {
+        "id"     => team.id,
+        "name"   => (is_admin || @game_started) ? team.name : "Team #{team.number}",
+        "number" => team.number,
+        "house"  => { "name" => team.house.name, "color" => team.house.color }
+      }
+    end
   end
 
   private
 
   def load_leaderboard
-    @house_rows = House.order(:name).map do |house|
-      { house: house, total: house.points, team_count: house.teams.size }
+    return if @closed_score
+
+    @house_rows = House.includes(teams: :users).order(:name).map do |house|
+      team_rows = house.teams.map { |t| { team: t, points: t.points } }
+                             .sort_by { |r| [ -r[:points], r[:team].number ] }
+      { house: house, total: house.points, team_count: house.teams.size, teams: team_rows }
     end.sort_by { |row| [ -row[:total], row[:house].name ] }
 
     @current_house = current_user&.house

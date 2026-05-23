@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_200006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,6 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
     t.datetime "fetched_at", null: false
     t.integer "location_count", default: 0, null: false
     t.text "response_body"
+    t.string "slug"
     t.boolean "success", default: true, null: false
     t.datetime "updated_at", null: false
     t.index ["fetched_at"], name: "index_airtag_api_logs_on_fetched_at"
@@ -73,10 +74,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
   create_table "challenges", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "description"
+    t.datetime "ends_at"
     t.boolean "general", default: false, null: false
+    t.boolean "graded_at_closing", default: false, null: false
     t.boolean "individual_media", default: false, null: false
     t.datetime "last_synced_at"
+    t.boolean "live_event", default: false, null: false
     t.boolean "must_keep_item", default: false, null: false
+    t.datetime "starts_at"
     t.integer "status", default: 0, null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
@@ -86,8 +91,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
   end
 
   create_table "game_settings", force: :cascade do |t|
+    t.integer "check_in_interval_hours", default: 2, null: false
+    t.boolean "closed_score", default: false, null: false
     t.datetime "created_at", null: false
     t.boolean "game_started", default: false, null: false
+    t.datetime "game_started_at"
+    t.boolean "night_mode", default: false, null: false
+    t.boolean "points_frozen", default: false, null: false
+    t.datetime "points_frozen_at"
+    t.boolean "read_only", default: false, null: false
+    t.datetime "tracking_start_at"
     t.datetime "updated_at", null: false
   end
 
@@ -127,6 +140,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
     t.bigint "user_id", null: false
     t.index ["notifiable_type", "notifiable_id"], name: "index_notifications_on_notifiable"
     t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
+  create_table "point_adjustments", force: :cascade do |t|
+    t.bigint "admin_user_id", null: false
+    t.integer "amount"
+    t.datetime "created_at", null: false
+    t.text "reason"
+    t.bigint "team_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["admin_user_id"], name: "index_point_adjustments_on_admin_user_id"
+    t.index ["team_id"], name: "index_point_adjustments_on_team_id"
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
@@ -273,12 +297,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
     t.index ["zone_id"], name: "index_submissions_on_zone_id"
   end
 
+  create_table "team_check_ins", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.boolean "mock", default: false, null: false
+    t.bigint "team_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["team_id", "created_at"], name: "index_team_check_ins_on_team_id_and_created_at"
+    t.index ["team_id"], name: "index_team_check_ins_on_team_id"
+    t.index ["user_id"], name: "index_team_check_ins_on_user_id"
+  end
+
   create_table "teams", force: :cascade do |t|
     t.string "airtag_slug"
     t.bigint "captain_id"
     t.datetime "created_at", null: false
     t.bigint "house_id", null: false
     t.datetime "last_synced_at"
+    t.string "name"
     t.integer "number", null: false
     t.datetime "updated_at", null: false
     t.index ["captain_id"], name: "index_teams_on_captain_id"
@@ -289,6 +325,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
   create_table "users", force: :cascade do |t|
     t.string "airtable_id"
     t.string "avatar_url"
+    t.boolean "bypass_location_modal", default: false, null: false
     t.datetime "created_at", null: false
     t.string "email"
     t.datetime "game_authorized_at"
@@ -296,6 +333,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
     t.string "hca_id"
     t.datetime "last_synced_at"
     t.string "name"
+    t.string "phone_number"
     t.string "preferred_name"
     t.string "role", default: "member", null: false
     t.string "slack_id"
@@ -348,6 +386,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "challenges", "users"
   add_foreign_key "location_pings", "teams"
+  add_foreign_key "point_adjustments", "teams"
+  add_foreign_key "point_adjustments", "users", column: "admin_user_id"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
@@ -359,6 +399,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_000001) do
   add_foreign_key "submissions", "users", column: "reviewed_by_user_id", on_delete: :nullify
   add_foreign_key "submissions", "users", on_delete: :nullify
   add_foreign_key "submissions", "zones", on_delete: :cascade
+  add_foreign_key "team_check_ins", "teams"
+  add_foreign_key "team_check_ins", "users"
   add_foreign_key "teams", "houses"
   add_foreign_key "users", "teams"
   add_foreign_key "zones", "challenges", on_delete: :nullify

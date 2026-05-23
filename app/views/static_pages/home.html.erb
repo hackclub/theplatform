@@ -11,10 +11,6 @@
   <div class="hero-grid"></div>
 
   <div class="relative flex justify-between">
-    <span class="pill-dark text-[10px] flex-shrink-0">
-      <span class="w-1.5 h-1.5 rounded-full bg-[#fbbf24] mr-1"></span>
-      <span id="game_countdown"></span>
-    </span>
 
     <% if team && @game_started %>
       <span class="pill-dark text-[10px] flex-shrink-0">
@@ -30,26 +26,25 @@
       const currentDate = new Date();
       let message = "";
 
-      if (currentDate.getDate() < 23) {
-        message = "GAME STARTS SOON"
-      } else if (currentDate.getDate() > 24) {
+      const day1Start   = new Date(2025, 5, 23,  9,  0).valueOf();
+      const day1End     = new Date(2025, 5, 23, 16,  0).valueOf();
+      const day2Start   = new Date(2025, 5, 24,  9,  0).valueOf();
+      const gameEnd     = new Date(2025, 5, 24, 14, 30).valueOf();
+      const gameSoon    = new Date(2025, 5, 22,  0,  0).valueOf();
+      const now         = currentDate.valueOf();
+
+      if (now >= gameEnd) {
         message = "GAME ENDED"
-      } else if (currentDate.getDate() === 23) {
-        if (currentDate.getHours() < 9) {
-          message = `GAME STARTS IN ${formatDuration(new Date(2025, 5, 23, 9).valueOf() - currentDate.valueOf())}`
-        } else if (currentDate.getHours() < 18) {
-          message = `DAY 1 ENDS IN ${formatDuration(new Date(2025, 5, 23, 16).valueOf() - currentDate.valueOf())}`
-        } else {
-          message = "DAY 1 ENDED"
-        }
-      } else if (currentDate.getDate() === 24) {
-        if (currentDate.getHours() < 9) {
-          message = `DAY 2 STARTS IN ${formatDuration(new Date(2025, 5, 24, 9).valueOf() - currentDate.valueOf())}`
-        } else if (currentDate.getHours() < 14 || (currentDate.getHours() == 14 && currentDate.getMinutes() < 30)) {
-          message = `GAME ENDS IN ${formatDuration(new Date(2025, 5, 24, 14, 30).valueOf() - currentDate.valueOf())}`
-        } else {
-          message = "GAME ENDED"
-        }
+      } else if (now >= day2Start) {
+        message = `GAME ENDS IN ${formatDuration(gameEnd - now)}`
+      } else if (now >= day1End) {
+        message = `DAY 2 STARTS IN ${formatDuration(day2Start - now)}`
+      } else if (now >= day1Start) {
+        message = `DAY 1 ENDS IN ${formatDuration(day1End - now)}`
+      } else if (now >= gameSoon) {
+        message = `GAME STARTS IN ${formatDuration(day1Start - now)}`
+      } else {
+        message = "GAME STARTS SOON"
       }
 
       countdownElement.innerText = message;
@@ -96,7 +91,9 @@
              title="<%= mate.display_name %>">
           <div class="teammate-inner">
             <% if mate.avatar_url.present? %>
-              <%= image_tag mate.avatar_url, alt: mate.display_name, loading: "lazy" %>
+              <%= image_tag mate.avatar_url, alt: mate.display_name, loading: "lazy",
+                  onerror: "this.style.display='none';this.nextElementSibling.style.display=''" %>
+              <span style="display:none"><%= mate.display_initial %></span>
             <% else %>
               <span><%= mate.display_initial %></span>
             <% end %>
@@ -107,7 +104,9 @@
       <div class="hero-avatar-wrap logo-float">
         <div class="hero-avatar">
           <% if current_user.avatar_url.present? %>
-            <%= image_tag current_user.avatar_url, alt: "", loading: "eager" %>
+            <%= image_tag current_user.avatar_url, alt: "", loading: "eager",
+                onerror: "this.style.display='none';this.nextElementSibling.style.display=''" %>
+            <span style="display:none"><%= initial %></span>
           <% else %>
             <%= initial %>
           <% end %>
@@ -147,6 +146,88 @@
     </div>
   <% end %>
 </section>
+
+<%# ─────────────────────────────────────
+    LIVE EVENT — prominently featured
+    ───────────────────────────────────── %>
+<% if @live_event %>
+  <%
+    live_sub   = current_user&.team ? Submission.where(challenge: @live_event, team: current_user.team).order(created_at: :desc).first : nil
+    live_done  = live_sub&.approved?
+    live_pending = live_sub&.pending?
+  %>
+  <section class="slide-up-1 mt-6 mb-5">
+    <div class="live-event-card pop-in">
+      <div class="live-stripes h-2"></div>
+
+      <div class="live-event-header">
+        <span class="live-dot relative"></span>
+        <div class="min-w-0 flex-1">
+          <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-red-400">Live Event · Now</p>
+          <h2 class="text-white text-xl md:text-2xl font-black leading-tight truncate"><%= @live_event.title %></h2>
+        </div>
+        <% if live_done %>
+          <span class="pill-green border-[2px] border-white/20 flex-shrink-0">Submitted</span>
+        <% elsif live_pending %>
+          <span class="pill-yellow border-[2px] border-white/20 flex-shrink-0">In Review</span>
+        <% else %>
+          <span class="pill-red border-[2px] border-white/20 flex-shrink-0">● Live</span>
+        <% end %>
+      </div>
+
+      <div class="px-5 py-4 border-b-[2px] border-black/10 flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-red-500 border-[2px] border-black flex items-center justify-center flex-shrink-0 flex-shrink-0">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+        </div>
+        <div class="min-w-0 flex-1">
+          <% if @live_event.description.present? %>
+            <p class="text-sm text-gray-700 leading-relaxed line-clamp-3"><%= @live_event.description.to_plain_text %></p>
+          <% end %>
+          <p class="text-xs text-gray-400 mt-1.5 font-medium">
+            Ends in <span id="live-event-countdown" class="font-black text-red-500 tabular-nums">—</span>
+          </p>
+        </div>
+        <span class="pill-dark border-[2px] border-black flex-shrink-0"><%= @live_event.value %> base pts</span>
+      </div>
+
+      <div class="px-5 py-4">
+        <% if live_done %>
+          <div class="flex items-center gap-2 text-sm text-emerald-700 font-bold">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            Submission accepted — awaiting points from organisers.
+          </div>
+        <% elsif live_pending %>
+          <div class="flex items-center gap-2 text-sm text-amber-700 font-bold">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+            Your submission is under review.
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+
+  <script>
+    (function() {
+      var end = new Date("<%= @live_event.ends_at.utc.iso8601 %>").valueOf();
+      var el  = document.getElementById('live-event-countdown');
+      function update() {
+        var diff = end - Date.now();
+        if (diff <= 0) { el.textContent = 'ended'; return; }
+        var h = Math.floor(diff / 3600000);
+        var m = Math.floor((diff % 3600000) / 60000);
+        var s = Math.floor((diff % 60000) / 1000);
+        el.textContent = h > 0
+          ? h + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0')
+          : String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+        setTimeout(update, 1000);
+      }
+      update();
+    })();
+  </script>
+<% end %>
 
 <%# ─────────────────────────────────────
     ZONE ALERT — Pokemon Go-style hero
@@ -205,11 +286,13 @@
             <p class="text-sm font-medium text-gray-700 mb-3">You're first here. Claim it before anyone else.</p>
           <% end %>
 
-          <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
-                  class="btn-game-primary w-full text-base">
-            <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
-            <span>Claim this zone</span>
-          </button>
+          <% unless @read_only || @night_mode %>
+            <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
+                    class="btn-game-primary w-full text-base">
+              <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+              <span>Claim this zone</span>
+            </button>
+          <% end %>
         </div>
 
       <% elsif @zone_alert.pending? || @zone_alert.challenged? %>
@@ -255,10 +338,12 @@
             <% else %>
               <p class="text-sm font-medium text-gray-700 mb-3">Still pending — challenge for this zone.</p>
             <% end %>
-            <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
-                    class="btn-game-primary w-full text-base">
-              <span>Submit your claim</span>
-            </button>
+            <% unless @read_only || @night_mode %>
+              <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
+                      class="btn-game-primary w-full text-base">
+                <span>Submit your claim</span>
+              </button>
+            <% end %>
           <% end %>
         </div>
 
@@ -304,7 +389,7 @@
           </div>
         <% end%>
 
-        <% unless current_user.house == @zone_claiming_submission.team.house %>
+        <% unless current_user.house == @zone_claiming_submission.team.house || @read_only || @night_mode %>
           <div class="w-full p-5 pt-0">
             <button onclick="document.getElementById('submit-modal').classList.remove('hidden')"
                     class="btn-game-primary w-full text-base">
@@ -318,7 +403,7 @@
   </section>
 
   <%# ── Submit Claim Modal ── %>
-  <% if @zone_alert.unclaimed? || (@zone_alert.pending? && !@zone_team_pending_sub) || (@zone_alert.claimed? && current_user.house != @zone_alert.claims.last.team.house) %>
+  <% if !@read_only && !@night_mode && (@zone_alert.unclaimed? || (@zone_alert.pending? && !@zone_team_pending_sub) || (@zone_alert.claimed? && current_user.house != @zone_alert.claims.last.team.house)) %>
     <div id="submit-modal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
       <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-black md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] slide-up md:pop-in">
         <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
@@ -400,7 +485,7 @@
 <%# ─────────────────────────────────────
     GENERAL CHALLENGES — quest cards
     ───────────────────────────────────── %>
-<% if @general_challenges&.any? %>
+<% if @has_quests %>
   <section class="slide-up-2 mt-7">
     <div class="flex items-center justify-between mb-3 px-1">
       <h2 class="text-xl font-black tracking-tight">Quests</h2>
@@ -429,7 +514,7 @@
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 flex-wrap mb-1">
-                    <h3 class="font-black text-black leading-tight <%= "blur-sm select-none" unless @game_started %>"><%= challenge.title %></h3>
+                    <h3 class="font-black text-black leading-tight"><%= challenge.title %></h3>
                     <% if completed %>
                       <span class="pill-green">✓ Done</span>
                     <% elsif in_review %>
@@ -437,10 +522,19 @@
                     <% end %>
                   </div>
                   <% if challenge.description.present? %>
-                    <div class="text-sm text-gray-600 <%= "blur-sm select-none" unless @game_started %>"><%= challenge.description %></div>
+                    <div class="text-sm text-gray-600"><%= challenge.description %></div>
                   <% end %>
-                  <% if challenge.must_keep_item? %>
-                    <p class="text-xs text-gray-500 mt-1.5 italic <%= "blur-sm select-none" unless @game_started %>">Bring the item to the closing ceremony.</p>
+                  <% if challenge.must_keep_item? || challenge.graded_at_closing? %>
+                    <div class="mt-2 flex items-start gap-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                      <span class="flex-shrink-0">⚠️</span>
+                      <span>You must keep this item until the closing ceremony!</span>
+                    </div>
+                  <% end %>
+                  <% if challenge.individual_media? %>
+                    <div class="mt-2 flex items-start gap-1.5 text-xs text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">
+                      <span class="flex-shrink-0">ℹ️</span>
+                      <span>You don't need to include all team members in the photo/video!</span>
+                    </div>
                   <% end %>
                   <% if last_rejected && !completed && !in_review %>
                     <p class="text-xs text-red-600 mt-1.5">Rejected: <%= last_rejected.rejection_reason %></p>
@@ -448,8 +542,8 @@
                 </div>
 
                 <div class="flex flex-col items-end gap-2 flex-shrink-0">
-                  <span class="pill-yellow border-[2px] border-black"><%= challenge.value %> pts</span>
-                  <% if current_user&.team && !completed && !in_review %>
+                  <span class="pill-yellow border-[2px] border-black"><%= challenge.value %> <%= challenge.graded_at_closing? ? "base pts" : "pts" %></span>
+                  <% if current_user&.team && !completed && !in_review && !@read_only %>
                     <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.remove('hidden')"
                             class="btn-game-dark text-xs px-3 py-1.5">
                       Submit
@@ -468,14 +562,14 @@
     <% end %>
   </section>
 
-  <% @general_challenges.each do |challenge| %>
+  <% @general_challenges&.each do |challenge| %>
     <% subs          = @team_general_subs&.fetch(challenge.id, []) || [] %>
     <% approved_sub  = subs.find(&:approved?) %>
     <% pending_sub   = subs.find(&:pending?) %>
     <% completed     = !!approved_sub %>
     <% in_review     = !!pending_sub %>
 
-    <% if current_user&.team && !completed && !in_review %>
+    <% if current_user&.team && !completed && !in_review && !@read_only %>
       <div id="challenge-modal-<%= challenge.id %>" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
         <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-black md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] slide-up md:pop-in">
           <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
@@ -487,6 +581,18 @@
                     class="text-white/70 hover:text-white text-3xl leading-none ml-4">&times;</button>
           </div>
           <div class="px-5 py-5">
+            <% if challenge.must_keep_item? || challenge.graded_at_closing? %>
+              <div class="mb-4 flex items-start gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5">
+                <span class="flex-shrink-0">⚠️</span>
+                <span>You must keep this item until the closing ceremony!</span>
+              </div>
+            <% end %>
+            <% if challenge.individual_media? %>
+              <div class="mb-4 flex items-start gap-2 text-sm text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2.5">
+                <span class="flex-shrink-0">ℹ️</span>
+                <span>You don't need to include all team members in the photo/video!</span>
+              </div>
+            <% end %>
             <%= form_with url: submissions_path, method: :post, multipart: true do |f| %>
               <%= hidden_field_tag "submission[challenge_id]", challenge.id %>
               <div class="mb-4">
@@ -515,86 +621,5 @@
       </script>
     <% end %>
   <% end%>
-<% end %>
-
-<%# ─────────────────────────────────────
-    LEADERBOARD — houses + your house's teams
-    ───────────────────────────────────── %>
-<section class="slide-up-3 mt-7">
-  <div class="flex items-center justify-between mb-3 px-1">
-    <h2 class="text-xl font-black tracking-tight">Leaderboard</h2>
-    <% if @house_rows&.any? %>
-      <span class="pill-gray"><%= @house_rows.size %> houses</span>
-    <% end %>
-  </div>
-
-  <% if @house_rows.blank? %>
-    <div class="neo-card-flush px-5 py-4 text-sm text-gray-500 italic">No houses yet.</div>
-  <% else %>
-    <div class="neo-card-flush overflow-hidden">
-      <% @house_rows.each_with_index do |row, i| %>
-        <%
-          rank        = i + 1
-          house       = row[:house]
-          total       = row[:total]
-          team_count  = row[:team_count]
-          is_yours    = @current_house&.id == house.id
-          rank_class  = rank <= 3 ? "lb-rank-#{rank}" : nil
-        %>
-        <div class="lb-row <%= 'is-you' if is_yours %>">
-          <div class="lb-rank <%= rank_class %>"><%= rank %></div>
-          <div class="lb-swatch" style="background: <%= house.color || '#fbbf24' %>;"></div>
-          <div class="flex-1 min-w-0">
-            <p class="lb-name"><%= house.name %><% if is_yours %><span class="ml-2 text-[10px] uppercase tracking-[0.18em] font-black text-gray-500">You</span><% end %></p>
-            <p class="lb-sub"><%= team_count %> <%= "team".pluralize(team_count) %></p>
-          </div>
-          <div class="text-right flex-shrink-0">
-            <span class="lb-points"><%= total %></span>
-            <span class="lb-points-suffix">pts</span>
-          </div>
-        </div>
-      <% end %>
-    </div>
-  <% end %>
-</section>
-
-<% if @current_house && @team_rows&.any? %>
-  <section class="slide-up-4 mt-5 mb-3">
-    <div class="flex items-center justify-between mb-3 px-1">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="inline-block w-3 h-3 rounded-full border-[2px] border-black flex-shrink-0"
-              style="background: <%= @current_house.color || '#fbbf24' %>;"></span>
-        <h2 class="text-xl font-black tracking-tight truncate">Your house · <%= @current_house.name %></h2>
-      </div>
-      <span class="pill-gray"><%= @team_rows.size %></span>
-    </div>
-
-    <div class="neo-card-flush overflow-hidden">
-      <% @team_rows.each_with_index do |row, i| %>
-        <%
-          rank       = i + 1
-          team       = row[:team]
-          points     = row[:points]
-          is_yours   = current_user.team_id == team.id
-          rank_class = rank <= 3 ? "lb-rank-#{rank}" : nil
-        %>
-        <div class="lb-row <%= 'is-you' if is_yours %>">
-          <div class="lb-rank <%= rank_class %>"><%= rank %></div>
-          <div class="w-9 h-9 flex-shrink-0 rounded-xl border-[3px] border-black flex items-center justify-center font-black text-base"
-               style="background: <%= @current_house.color || '#fbbf24' %>; color: #000;">
-            <%= team.number %>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="lb-name">Team #<%= team.number %><% if is_yours %><span class="ml-2 text-[10px] uppercase tracking-[0.18em] font-black text-gray-500">You</span><% end %></p>
-            <p class="lb-sub"><%= @current_house.name %></p>
-          </div>
-          <div class="text-right flex-shrink-0">
-            <span class="lb-points"><%= points %></span>
-            <span class="lb-points-suffix">pts</span>
-          </div>
-        </div>
-      <% end %>
-    </div>
-  </section>
 <% end %>
 

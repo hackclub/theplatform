@@ -1,5 +1,5 @@
 class Admin::SubmissionsController < Admin::BaseController
-  before_action :set_submission, only: [ :show, :update ]
+  before_action :set_submission, only: [ :show, :update, :disqualify ]
 
   def index
     @review_all = params[:review_all] == "true"
@@ -24,6 +24,10 @@ class Admin::SubmissionsController < Admin::BaseController
 
     sort = params[:sort] == "oldest" ? :asc : :desc
     @all_submissions = scope.order(created_at: sort)
+
+    if current_user.head_house.present?
+      @house_submissions = scope.where(team: current_user.head_house.teams).order(created_at: sort)
+    end
   end
 
   def show
@@ -76,6 +80,46 @@ class Admin::SubmissionsController < Admin::BaseController
     when "reject"  then reject_submission
     else redirect_to admin_submissions_path, alert: "Unknown action."
     end
+  end
+
+  def disqualify
+    return redirect_to admin_submission_path(@submission), alert: "Only approved submissions can be disqualified." unless @submission.approved?
+
+    reason = params[:reason].presence || "Disqualified by admin."
+
+    ActiveRecord::Base.transaction do
+      @submission.update!(
+        status:           :rejected,
+        rejection_reason: reason,
+        reviewed_at:      Time.current,
+        reviewed_by_user: current_user
+      )
+
+      if @submission.zone_id?
+        claim = Zone::Claim.find_by(submission: @submission)
+        if claim
+          # Restore the previous claim's end so they resume earning pts/hr
+          previous_claim = claim.stolen_from
+          previous_claim&.update!(stealing_claim: nil)
+
+          claim.destroy!
+
+          zone = @submission.zone
+          if zone.claims.active.any?
+            zone.update!(status: :claimed)
+          elsif Submission.pending.where(zone_id: zone.id).exists?
+            zone.update!(status: :pending)
+          else
+            zone.update!(status: :unclaimed)
+          end
+        end
+      end
+    end
+
+    redirect_to admin_submission_path(@submission),
+      notice: "Submission disqualified. #{@submission.team.name} has lost all points earned from this challenge."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to admin_submission_path(@submission), alert: "Failed to disqualify: #{e.message}"
   end
 
   private

@@ -1,0 +1,58 @@
+<%= form_with model: check_in, url: team_check_ins_path, multipart: true do |f| %>
+  <% if check_in.errors.any? %>
+    <div class="mb-4 p-3 rounded-xl bg-red-50 border-2 border-red-400 text-red-700 text-sm">
+      <%= check_in.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <%= f.file_field :image, accept: "image/*", capture: "environment",
+        id: "check_in_image_input", class: "sr-only" %>
+
+  <label for="check_in_image_input" id="check-in-label"
+         class="flex flex-col items-center justify-center gap-4 w-full py-10 px-6
+                rounded-2xl border-[3px] border-dashed border-black bg-gray-50
+                cursor-pointer transition-colors hover:bg-[#fffbeb] active:bg-[#fef3c7]
+                text-center select-none">
+    <span class="w-16 h-16 rounded-2xl bg-[#fbbf24] border-[3px] border-black
+                 flex items-center justify-center flex-shrink-0">
+      <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+    </span>
+    <span id="check-in-label-text">
+      <span class="block text-lg font-black text-black">Take or upload a photo</span>
+      <span class="block text-sm text-gray-500 mt-1">Tap to open your camera or photo library</span>
+    </span>
+  </label>
+
+  <div id="check-in-preview" class="hidden mt-4">
+    <img id="check-in-preview-img" src="" alt="" class="w-full rounded-2xl border-[3px] border-black object-cover max-h-64">
+  </div>
+
+  <%= f.submit "Submit Check-in", id: "check-in-submit",
+        class: "mt-5 btn-game-dark w-full text-lg py-4 hidden" %>
+<% end %>
+
+<script>
+  (function () {
+    var input   = document.getElementById("check_in_image_input");
+    var preview = document.getElementById("check-in-preview");
+    var img     = document.getElementById("check-in-preview-img");
+    var submit  = document.getElementById("check-in-submit");
+    var label   = document.getElementById("check-in-label");
+    var labelText = document.getElementById("check-in-label-text");
+
+    input.addEventListener("change", function () {
+      var file = input.files[0];
+      if (!file) return;
+
+      var url = URL.createObjectURL(file);
+      img.src = url;
+      preview.classList.remove("hidden");
+      submit.classList.remove("hidden");
+      labelText.querySelector("span:first-child").textContent = file.name;
+      labelText.querySelector("span:last-child").textContent = "Tap to choose a different photo";
+    });
+  })();
+</script>

@@ -2,6 +2,7 @@
 
 class SessionsController < ApplicationController
   skip_before_action :require_authentication!, only: %i[create failure]
+  skip_before_action :enforce_check_in!
 
   def create
     auth = request.env["omniauth.auth"]

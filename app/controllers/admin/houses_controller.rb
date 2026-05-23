@@ -45,6 +45,6 @@ class Admin::HousesController < Admin::BaseController
   end
 
   def load_form_data
-    @users = User.admins.includes(:team).order(:name)
+    @users = User.includes(:team).all.sort_by(&:display_name)
   end
 end

@@ -17,7 +17,7 @@
           <div class="alert-dot relative flex-shrink-0"></div>
           <div class="min-w-0 flex-1">
             <p class="text-[10px] uppercase tracking-[0.2em] font-black text-black/70">You're inside</p>
-            <p class="font-black text-black truncate leading-tight"><%= @zone_alert.name %></p>
+            <p class="font-black text-black truncate leading-tight"><%= (game_started? || current_user.admin?) ? @zone_alert.name : "Zone #{@zone_alert_position}" %></p>
           </div>
 
           <% if @zone_alert.unclaimed? %>
@@ -93,13 +93,13 @@
         <ul id="zone-list" class="divide-y divide-gray-100 overflow-y-auto flex-1">
           <% @zones.each do |zone| %>
             <% status = zone["status"] %>
-            <% dot_class = status == "pending" ? "bg-[#fbbf24]" : status == "claimed" ? "bg-black" : "bg-gray-300" %>
+            <% dot_color = status == "pending" ? "#fbbf24" : status == "claimed" ? zone["current_claim"]["team"]["house"]["color"] : "#d1d5db" %>
             <li data-zone-id="<%= zone["id"] %>" class="zone-row">
               <button type="button"
                       onclick="<%= "toggleZone('#{zone["id"]}')" if @game_started %>"
                       class="zone-row-button">
-                <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 <%= dot_class %>"></span>
-                <span class="font-bold text-black text-sm truncate flex-1 text-left"><%= zone["name"].presence || "Zone #{zone["id"]}" %></span>
+                <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: <%= dot_color %>"></span>
+                <span class="font-bold text-black text-sm truncate flex-1 text-left"><%= (game_started? || current_user.admin?) ? (zone["name"].presence || "Zone #{zone["external_id"] || zone["id"]}") : "Zone #{zone["position"]}" %></span>
                 <% if zone["challenge"] && zone["challenge"]["value"] %>
                   <span class="text-[10px] font-bold text-gray-500 tabular-nums"><%= zone["challenge"]["value"] %>pts/hr</span>
                 <% end %>
@@ -130,14 +130,18 @@
     var zones   = <%= raw @zones.to_json %>;
     var teams   = <%= raw @teams.to_json %>;
 
+    console.log(`[map] Data loaded — ${airtagMarkers.length} AirTag marker(s), ${zones.length} zone(s), ${teams.length} team(s)`);
+
+    var myLocation   = <%= raw @my_location.to_json %>;
+
     var zoneIndex = {};
     zones.forEach(function(z) { zoneIndex[String(z.id)] = z; });
 
     var polyIndex = {};
     var selectedId = null;
     var map;
-    var defaultCenter = [40.7549, -73.9840];
-    var defaultZoom = 13;
+    var defaultCenter = myLocation ? [myLocation.lat, myLocation.lng] : [40.7549, -73.9840];
+    var defaultZoom   = myLocation ? 16 : 13;
 
     // ── Sheet expand/collapse ──
     // When the sheet covers part of the map, we shift the map so the
@@ -231,7 +235,10 @@
       opts = opts || {};
       id = String(id);
       var zone = zoneIndex[id];
-      if (!zone) return;
+      if (!zone) {
+        console.warn(`[map] selectZone: zone ${id} not found in index`);
+        return;
+      }
 
       // Toggle row state
       var row = document.querySelector('.zone-row[data-zone-id="' + id + '"]');
@@ -241,6 +248,7 @@
       closeAllRows();
 
       if (!wasOpen || opts.forceOpen) {
+        console.log(`[map] Zone selected — id: ${id}, name: "${zone.name || '(unnamed)'}", status: ${zone.status}`);
         if (detailEl) detailEl.innerHTML = renderDetail(zone);
         if (row) {
           row.classList.add('open');
@@ -258,6 +266,7 @@
           panToVisible([lat, lng]);
         }
       } else {
+        console.log(`[map] Zone deselected — id: ${id}`);
         selectedId = null;
       }
 
@@ -303,6 +312,7 @@
 
     // ── Init Leaflet ──
     // No built-in zoom control — users pinch/scroll; we provide our own FAB.
+    console.log(`[map] Initializing Leaflet — center: ${defaultCenter}, zoom: ${defaultZoom}`);
     map = L.map('map', { zoomControl: false, attributionControl: false })
             .setView(defaultCenter, defaultZoom);
 
@@ -313,6 +323,7 @@
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19
     }).addTo(map);
+    console.log('[map] Tile layer added (OpenStreetMap)');
 
     function buildTeamPopup(m) {
       var html = '<div style="font-size:13px;min-width:160px">';
@@ -343,18 +354,35 @@
       });
       var marker = L.marker([m.lat, m.lng], { icon }).addTo(map);
       marker.bindPopup(buildTeamPopup(m), { maxWidth: 260 });
+      console.log(`[map] AirTag marker placed — team: "${m.teamName}", lat: ${m.lat?.toFixed(6)}, lng: ${m.lng?.toFixed(6)}, last seen: ${m.timeAgo} ago`);
     });
 
+    var skippedZones = 0;
     zones.forEach(function(zone) {
-      if (!zone.coordinates || zone.coordinates.length === 0) return;
+      if (!zone.coordinates || zone.coordinates.length === 0) {
+        skippedZones++;
+        return;
+      }
       var latlngs = zone.coordinates.map(function(c) { return [c.lat, c.lng]; });
       var status = zone.status;
-      var color = zone.current_claim ? zone.current_claim.team.house.color : '#111827';
-      if (status === "pending") color += "88";
+      var strokeColor, fillColor, fillOpacity;
+      if (status === "claimed") {
+        strokeColor = zone.current_claim.team.house.color;
+        fillColor   = strokeColor;
+        fillOpacity = 0.2;
+      } else if (status === "pending") {
+        strokeColor = "#fbbf24";
+        fillColor   = "#fbbf24";
+        fillOpacity = 0.15;
+      } else {
+        strokeColor = "#111827";
+        fillColor   = "#111827";
+        fillOpacity = 0.1;
+      }
 
       var poly = L.polygon(latlngs, {
-        color: color, opacity: 0.9, weight: 2,
-        fillColor: color, fillOpacity: 0.15
+        color: strokeColor, opacity: 0.9, weight: 2,
+        fillColor: fillColor, fillOpacity: fillOpacity
       }).addTo(map);
 
       polyIndex[String(zone.id)] = poly;
@@ -363,11 +391,15 @@
         selectZoneFromMap(String(zone.id));
       });
     });
+    console.log(`[map] Zones rendered — ${zones.length - skippedZones} polygon(s) added, ${skippedZones} skipped (no coordinates)`);
 
     map.on('click', function() { deselectZone(); });
 
     // Ensure Leaflet sizes correctly after layout settles
-    setTimeout(function() { map.invalidateSize(); }, 50);
+    setTimeout(function() {
+      map.invalidateSize();
+      console.log('[map] invalidateSize() called after layout settle');
+    }, 50);
     window.addEventListener('resize', function() {
       map.invalidateSize();
       adjustMapForSheet(false);

@@ -1,0 +1,27 @@
+<%
+  blocked = current_team&.check_in_required?
+%>
+
+<% if blocked %>
+  <div class="fixed inset-0 z-50 bg-black/90 flex items-end md:items-center justify-center p-4">
+    <div class="w-full md:max-w-md bg-white border-[3px] border-black rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden slide-up md:pop-in">
+      <div class="px-6 pt-8 pb-6">
+        <h1 class="text-3xl font-black leading-tight mb-3">Time for a check-in!</h1>
+        <p class="text-base text-gray-600 leading-relaxed mb-8">
+          We need you to submit a group photo so that we can make sure you're safe and sound.
+          The photo should have all of you in it&nbsp;&mdash; we won't share it anywhere!
+        </p>
+        <%= render 'form', check_in: @check_in %>
+      </div>
+    </div>
+  </div>
+<% else %>
+  <section class="slide-up flex flex-col pt-4 max-w-md mx-auto px-2">
+    <h1 class="text-3xl font-black leading-tight mb-3">Time for a check-in!</h1>
+    <p class="text-base text-gray-600 leading-relaxed mb-8">
+      We need you to submit a group photo so that we can make sure you're safe and sound.
+      The photo should have all of you in it&nbsp;&mdash; we won't share it anywhere!
+    </p>
+    <%= render 'form', check_in: @check_in %>
+  </section>
+<% end %>

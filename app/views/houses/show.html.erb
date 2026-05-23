@@ -91,7 +91,7 @@
             <p class="font-semibold text-black text-sm truncate"><%= sub.effective_challenge&.title || "—" %></p>
             <p class="text-xs text-gray-400">
               <%= link_to sub.user.display_name, user_path(sub.user), class: "hover:underline" %> ·
-              <%= link_to sub.team.name, team_path(sub.team), class: "hover:underline" %> ·
+              <%= link_to team_display_name(sub.team), team_path(sub.team), class: "hover:underline" %> ·
               <%= time_ago_in_words(sub.created_at) %> ago
             </p>
           </div>

@@ -19,7 +19,7 @@
     <div class="text-gray-600 font-medium">With Zones</div>
   </div>
   <div class="neo-card">
-    <div class="text-4xl font-bold text-black mb-2"><%= @challenges.count { |c| c.zones.none? } %></div>
+    <div class="text-4xl font-bold text-black mb-2"><%= @challenges.count { |c| !c.general? && c.zones.none? } %></div>
     <div class="text-gray-600 font-medium">No Zones</div>
   </div>
 </div>
@@ -28,7 +28,23 @@
 <div class="neo-card-flush">
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between gap-4">
     <h2 class="text-xl font-bold">All Challenges</h2>
-    <span class="text-white/60 text-sm"><%= @challenges.count %> shown</span>
+    <div class="flex items-center gap-3">
+      <span class="text-white/40 text-xs font-bold uppercase tracking-wide">Show:</span>
+      <button id="col-toggle-points" data-vis="off" onclick="toggleChallCol('points')"
+        class="px-2.5 py-1 text-xs font-bold border border-white/40 text-white bg-white/10 hover:bg-white/20 transition-colors opacity-40">
+        Points/hr
+      </button>
+      <button id="col-toggle-created" data-vis="off" onclick="toggleChallCol('created')"
+        class="px-2.5 py-1 text-xs font-bold border border-white/40 text-white bg-white/10 hover:bg-white/20 transition-colors opacity-40">
+        Created
+      </button>
+      <button id="col-toggle-modified" data-vis="off" onclick="toggleChallCol('modified')"
+        class="px-2.5 py-1 text-xs font-bold border border-white/40 text-white bg-white/10 hover:bg-white/20 transition-colors opacity-40">
+        Last Modified
+      </button>
+      <span class="text-white/20 mx-1">|</span>
+      <span class="text-white/60 text-sm"><%= @challenges.size %> shown</span>
+    </div>
   </div>
 
   <!-- Filters -->
@@ -38,6 +54,12 @@
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Type</label>
         <%= select_tag :type,
               options_for_select([["All", ""], ["Zone-based", "zone"], ["General", "general"]], params[:type]),
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Zones</label>
+        <%= select_tag :zones,
+              options_for_select([["All", ""], ["Has zones", "has"], ["No zones", "none"]], params[:zones]),
               class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
       </div>
       <div>
@@ -53,7 +75,7 @@
               class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
       </div>
       <%= f.submit "Filter", class: "px-5 py-2 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors cursor-pointer" %>
-      <% if params[:type].present? || params[:sort].present? %>
+      <% if params[:type].present? || params[:sort].present? || params[:zones].present? %>
         <%= link_to "Clear", admin_challenges_path, class: "px-5 py-2 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors" %>
       <% end %>
     <% end %>
@@ -73,10 +95,10 @@
         <thead class="bg-gray-100 border-b-2 border-gray-200">
           <tr>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Title</th>
-            <th class="text-left px-6 py-4 font-bold text-gray-700">Points/Hour</th>
+            <th data-col="points" style="display:none" class="text-left px-6 py-4 font-bold text-gray-700">Points/Hour</th>
             <th class="text-left px-6 py-4 font-bold text-gray-700">Zones</th>
-            <th class="text-left px-6 py-4 font-bold text-gray-700">Created</th>
-            <th class="text-left px-6 py-4 font-bold text-gray-700">Last modified</th>
+            <th data-col="created" style="display:none" class="text-left px-6 py-4 font-bold text-gray-700">Created</th>
+            <th data-col="modified" style="display:none" class="text-left px-6 py-4 font-bold text-gray-700">Last modified</th>
             <th class="text-right px-6 py-4 font-bold text-gray-700">Actions</th>
           </tr>
         </thead>
@@ -86,13 +108,15 @@
               <td class="px-6 py-4">
                 <div class="flex items-center gap-2">
                   <%= link_to challenge.title, admin_challenge_path(challenge), class: "font-semibold text-black underline hover:text-gray-600 transition-colors" %>
-                  <% if challenge.general? %>
+                  <% if challenge.live_event? %>
+                    <span class="px-1.5 py-0.5 text-xs font-bold bg-red-600 text-white rounded">Live</span>
+                  <% elsif challenge.general? %>
                     <span class="px-1.5 py-0.5 text-xs font-bold bg-[#fbbf24] text-black rounded">General</span>
                   <% end %>
                 </div>
                 <span class="flex flex-row gap-2 font-light text-sm"><%= truncate(challenge.description.to_plain_text, length: 100) %></span>
               </td>
-              <td class="px-6 py-4 text-gray-700 font-mono text-sm"><%= challenge.value %></td>
+              <td data-col="points" style="display:none" class="px-6 py-4 text-gray-700 font-mono text-sm"><%= challenge.value %></td>
               <td class="px-6 py-4 text-sm">
                 <% if challenge.zones.any? %>
                   <div class="flex flex-wrap gap-1">
@@ -105,15 +129,18 @@
                       <% end %>
                     <% end %>
                   </div>
-                <% else %>
-                  <span class="text-gray-400">—</span>
+                <% elsif !challenge.general? %>
+                  <%= link_to map_editor_admin_zones_path(challenge: challenge.id),
+                        class: "inline-flex items-center gap-1 px-2 py-0.5 border-2 border-orange-400 text-orange-600 text-xs font-bold rounded hover:bg-orange-50 transition-colors" do %>
+                    <span>!</span> No zones
+                  <% end %>
                 <% end %>
               </td>
-              <td class="px-6 py-4 text-gray-600 text-sm">
+              <td data-col="created" style="display:none" class="px-6 py-4 text-gray-600 text-sm">
                 <div><%= challenge.created_at.strftime("%b %d, %Y") %></div>
                 <div class="text-gray-400 text-xs"><%= challenge.versions.first&.whodunnit || "—" %></div>
               </td>
-              <td class="px-6 py-4 text-gray-600 text-sm">
+              <td data-col="modified" style="display:none" class="px-6 py-4 text-gray-600 text-sm">
                 <% last_update = challenge.versions.where(event: "update").last %>
                 <% if last_update %>
                   <div><%= last_update.created_at.strftime("%b %d, %Y") %></div>
@@ -124,6 +151,8 @@
               </td>
               <td class="px-6 py-4 text-right">
                 <div class="flex items-center justify-end gap-2">
+                  <%= link_to "Assign Zone", map_editor_admin_zones_path(challenge: challenge.id),
+                        class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
                   <%= link_to "Edit", edit_admin_challenge_path(challenge), class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
                   <%= button_to "Delete", admin_challenge_path(challenge), method: :delete,
                         class: "px-3 py-1 bg-red-500 text-white text-sm font-bold rounded hover:bg-red-600 transition-colors",
@@ -136,6 +165,45 @@
       </table>
     </div>
   <% end %>
+</div>
+
+<!-- Import / Export -->
+<div class="neo-card-flush mt-8">
+  <div class="bg-black text-white px-6 py-4">
+    <h2 class="text-xl font-bold">Import / Export</h2>
+  </div>
+  <div class="px-6 py-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- Export -->
+    <div>
+      <h3 class="font-bold text-black mb-2">Export Challenges</h3>
+      <p class="text-sm text-gray-600 mb-4">Downloads a JSON file with all challenges (title, description, value, flags). Zone associations are not included.</p>
+      <div class="flex items-center gap-3">
+        <%= link_to "Download JSON", export_admin_challenges_path, class: "btn-dark" %>
+        <span class="text-sm text-gray-500"><%= Challenge.count %> challenge<%= Challenge.count == 1 ? "" : "s" %></span>
+      </div>
+    </div>
+
+    <!-- Import -->
+    <div>
+      <h3 class="font-bold text-black mb-2">Import Challenges</h3>
+      <p class="text-sm text-gray-600 mb-1">Challenges are matched by <strong>title</strong> — existing ones are updated, new ones are created. Zone assignments are not affected.</p>
+      <%= form_with url: import_admin_challenges_path, method: :post, multipart: true, class: "mt-4 space-y-4" do |f| %>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Upload file</label>
+          <%= f.file_field :file, accept: ".json,application/json",
+                class: "block w-full text-sm text-gray-700 border-2 border-black px-3 py-2 cursor-pointer file:mr-3 file:py-1.5 file:px-4 file:border-0 file:border-r-2 file:border-black file:text-sm file:font-bold file:bg-gray-100 file:cursor-pointer hover:file:bg-gray-200" %>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Or paste JSON</label>
+          <%= f.text_area :raw_json, rows: 5,
+                placeholder: '{ "challenges": [...] }',
+                class: "block w-full font-mono text-xs border-2 border-black px-3 py-2 focus:outline-none resize-y" %>
+        </div>
+        <%= f.submit "Import", class: "btn-dark",
+              data: { turbo_confirm: "This will create or overwrite challenges. Continue?" } %>
+      <% end %>
+    </div>
+  </div>
 </div>
 
 <!-- Challenge Audit Log -->
@@ -209,3 +277,23 @@
     </div>
   <% end %>
 </div>
+
+<script>
+(function() {
+  function toggleChallCol(name) {
+    var btn   = document.getElementById('col-toggle-' + name);
+    var cells = document.querySelectorAll('[data-col="' + name + '"]');
+    var vis   = btn.dataset.vis !== 'off';
+    if (vis) {
+      btn.dataset.vis = 'off';
+      btn.classList.add('opacity-40');
+      cells.forEach(function(c) { c.style.display = 'none'; });
+    } else {
+      btn.dataset.vis = 'on';
+      btn.classList.remove('opacity-40');
+      cells.forEach(function(c) { c.style.display = ''; });
+    }
+  }
+  window.toggleChallCol = toggleChallCol;
+})();
+</script>

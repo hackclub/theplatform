@@ -9,13 +9,14 @@ class Admin::SettingsController < Admin::BaseController
   def export
     challenges = Challenge.includes(:zones).order(:title).map do |c|
       {
-        title:           c.title,
-        description:     c.description.body&.to_html.to_s,
-        value:          c.value,
-        general:         c.general,
-        must_keep_item:  c.must_keep_item,
-        individual_media: c.individual_media,
-        zone_ids:        c.zones.map { |z| z.external_id || z.id.to_s }
+        title:             c.title,
+        description:       c.description.body&.to_html.to_s,
+        value:             c.value,
+        general:           c.general,
+        must_keep_item:    c.must_keep_item,
+        individual_media:  c.individual_media,
+        graded_at_closing: c.graded_at_closing,
+        zone_ids:          c.zones.map { |z| z.external_id || z.id.to_s }
       }
     end
 
@@ -67,7 +68,7 @@ class Admin::SettingsController < Admin::BaseController
   private
 
   def game_setting_params
-    params.require(:game_setting).permit(:game_started)
+    params.require(:game_setting).permit(:game_started, :check_in_interval_hours, :tracking_start_at, :night_mode, :closed_score, :read_only, :points_frozen)
   end
 
   def perform_import(data)
@@ -85,10 +86,11 @@ class Admin::SettingsController < Admin::BaseController
       is_new    = challenge.new_record?
 
       unchanged = !is_new &&
-        challenge.value          == (c_data["value"] || 100).to_i &&
-        challenge.general         == !!c_data["general"] &&
-        challenge.must_keep_item  == !!c_data["must_keep_item"] &&
-        challenge.individual_media == !!c_data["individual_media"]
+        challenge.value             == (c_data["value"] || 100).to_i &&
+        challenge.general           == !!c_data["general"] &&
+        challenge.must_keep_item    == !!c_data["must_keep_item"] &&
+        challenge.individual_media  == !!c_data["individual_media"] &&
+        challenge.graded_at_closing == !!c_data["graded_at_closing"]
 
       if unchanged && c_data["description"].blank?
         ch_result[:skipped] += 1
@@ -96,10 +98,11 @@ class Admin::SettingsController < Admin::BaseController
         next
       end
 
-      challenge.value           = c_data["value"] || 100
-      challenge.general          = !!c_data["general"]
-      challenge.must_keep_item   = !!c_data["must_keep_item"]
-      challenge.individual_media = !!c_data["individual_media"]
+      challenge.value             = c_data["value"] || 100
+      challenge.general           = !!c_data["general"]
+      challenge.must_keep_item    = !!c_data["must_keep_item"]
+      challenge.individual_media  = !!c_data["individual_media"]
+      challenge.graded_at_closing = !!c_data["graded_at_closing"]
       challenge.description      = c_data["description"] if c_data["description"].present?
 
       if challenge.save

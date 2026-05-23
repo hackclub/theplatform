@@ -30,6 +30,23 @@ class SlackProfileService
     @user
   end
 
+  # Look up a user by email to find their Slack ID, then sync their profile.
+  # No-op if the user already has a slack_id or has no email.
+  def self.enrich_from_email(user)
+    return user if user.slack_id.present? || user.email.blank?
+
+    client = Slack::Web::Client.new
+    response = client.users_lookupByEmail(email: user.email)
+    slack_user = response&.user
+    return user unless slack_user
+
+    user.update!(slack_id: slack_user.id)
+    new(user).sync(force: true)
+  rescue Slack::Web::Api::Errors::SlackError, Faraday::Error => e
+    Rails.logger.warn("SlackProfileService.enrich_from_email: #{e.class}: #{e.message}")
+    user
+  end
+
   private
 
   def fresh?

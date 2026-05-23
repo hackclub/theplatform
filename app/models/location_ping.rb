@@ -25,6 +25,9 @@
 #
 class LocationPing < ApplicationRecord
   WARNING_BROWSER_AIRTAG_DISTANCE = 0.01
+  # Max degrees a browser ping may differ from the last AirTag ping before
+  # it's considered a bad fix and discarded (~2.8 km — max public transit travel in 5 min).
+  MAX_BROWSER_SUPPLEMENT_DISTANCE = 0.025
 
   belongs_to :team
   belongs_to :user, optional: true
@@ -35,10 +38,12 @@ class LocationPing < ApplicationRecord
   after_create_commit do
     if airtag?
       last_ping = team.location_pings.airtag.order(:pinged_at).last(2).first
-      last_zone = Zone.from_location_ping(last_ping)
+      tracking_start = GameSetting.instance.tracking_start_at
+      stale_previous = last_ping.nil? || (tracking_start && last_ping.pinged_at < tracking_start)
+      last_zone = stale_previous ? nil : Zone.from_location_ping(last_ping)
       current_zone = Zone.from_location_ping(self)
 
-      if current_zone.present? && current_zone != last_zone
+      if current_zone.present? && !stale_previous && current_zone != last_zone
         team.users.each do |user|
           Notification.create!(user:, notifiable: self, message: "You've entered a new zone: #{current_zone.name}! This zone is *#{current_zone.status}*.", link: Rails.application.routes.url_helpers.map_url)
         end

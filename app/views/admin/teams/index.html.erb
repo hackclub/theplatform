@@ -53,7 +53,11 @@
               <div class="bg-black text-white px-5 py-4 flex flex-col gap-4">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
-                    <%= image_tag team.avatar_url, alt: "#{team.name} Avatar", class: "h-10 w-10 rounded-full" %>
+                    <%= image_tag team.avatar_url, alt: "#{team.name} Avatar", class: "h-10 w-10 rounded-full",
+                        onerror: "this.style.display='none';this.nextElementSibling.style.display='flex'" %>
+                    <div class="h-10 w-10 rounded-full flex items-center justify-center font-bold text-white bg-gray-600 flex-shrink-0" style="display:none">
+                      <%= team.number %>
+                    </div>
                     <div class="flex flex-col">
                       <span class="font-bold text-lg">Team <%= team.number %></span>
                       <% if team.airtag_slug.present? %>
@@ -93,9 +97,17 @@
                 <% else %>
                   <% team.users.each do |member| %>
                     <%= link_to user_path(member), class: "flex items-center gap-1.5 bg-white border border-gray-200 rounded-full pl-1 pr-3 py-1 hover:border-black transition-colors" do %>
-                      <div class="w-5 h-5 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
-                        <%= member.name&.first&.upcase || '?' %>
-                      </div>
+                      <% if member.avatar_url.present? %>
+                        <%= image_tag member.avatar_url, alt: member.display_name, class: "w-5 h-5 rounded-full object-cover flex-shrink-0",
+                            onerror: "this.style.display='none';this.nextElementSibling.style.display='flex'" %>
+                        <div class="w-5 h-5 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center flex-shrink-0" style="display:none">
+                          <%= member.display_initial %>
+                        </div>
+                      <% else %>
+                        <div class="w-5 h-5 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                          <%= member.display_initial %>
+                        </div>
+                      <% end %>
                       <span class="text-xs font-medium text-black"><%= member.name %></span>
                       <% if member.far_from_team? %>
                         <span class="badge-role badge-role-user text-[10px] py-0">⚠️ Far from team</span>
@@ -135,6 +147,18 @@
                     </div>
                     <span class="badge-role bg-black text-white flex-shrink-0">Claimed</span>
                   </div>
+                <% end %>
+              </div>
+
+              <!-- Point adjustment -->
+              <div class="px-5 py-3 border-t-2 border-gray-100">
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Add/Remove Points</p>
+                <%= form_with url: admin_team_point_adjustments_path(team), method: :post, class: "flex gap-2 items-end" do |f| %>
+                  <%= number_field_tag "point_adjustment[amount]", nil, placeholder: "±pts",
+                        class: "border-2 border-black px-2 py-1.5 text-sm font-mono w-20 focus:outline-none focus:ring-2 focus:ring-black" %>
+                  <%= text_field_tag "point_adjustment[reason]", nil, placeholder: "Justification (optional)",
+                        class: "border-2 border-black px-2 py-1.5 text-sm flex-1 focus:outline-none focus:ring-2 focus:ring-black" %>
+                  <%= submit_tag "Apply", class: "btn-dark text-xs px-3 py-1.5 cursor-pointer flex-shrink-0" %>
                 <% end %>
               </div>
             </div>

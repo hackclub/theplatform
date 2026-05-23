@@ -22,10 +22,11 @@
   <body class="app-shell <%= 'overflow-hidden' if content_for?(:fullscreen) %>">
     <% if signed_in? %>
       <%
-        on_home     = current_page?(root_path)
-        on_map      = current_page?(map_path)
-        on_schedule = request.path.start_with?('/schedule')
-        on_admin    = request.path.start_with?('/admin')
+        on_home        = current_page?(root_path)
+        on_map         = current_page?(map_path)
+        on_schedule    = request.path.start_with?('/schedule')
+        on_leaderboard = current_page?(leaderboard_path)
+        on_admin       = request.path.start_with?('/admin')
         team       = current_user&.team
         house      = current_user&.house
         fullscreen = content_for?(:fullscreen)
@@ -55,7 +56,12 @@
             <span>Schedule</span>
           <% end %>
 
-          <% if current_user&.admin? %>
+          <%= link_to leaderboard_path, class: "nav-item #{on_leaderboard ? 'active' : ''}" do %>
+            <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+            <span>Leaderboard</span>
+          <% end %>
+
+          <% if real_user&.admin? %>
             <%= link_to admin_root_path, class: "nav-item #{on_admin ? 'active' : ''}" do %>
               <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
               <span>Admin</span>
@@ -70,7 +76,9 @@
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full bg-black overflow-hidden flex items-center justify-center text-white font-black flex-shrink-0">
                   <% if current_user.avatar_url.present? %>
-                    <%= image_tag current_user.avatar_url, alt: "", class: "w-full h-full object-cover" %>
+                    <%= image_tag current_user.avatar_url, alt: "", class: "w-full h-full object-cover",
+                        onerror: "this.style.display='none';this.nextElementSibling.style.display=''" %>
+                    <span style="display:none"><%= current_user.display_initial %></span>
                   <% else %>
                     <%= current_user.display_initial %>
                   <% end %>
@@ -101,12 +109,16 @@
       <%# ─── Main content ─── %>
       <% if fullscreen %>
         <main class="fixed inset-0 lg:left-72 overflow-hidden">
+          <%= render 'layouts/impersonation_banner' %>
           <%= render 'layouts/flash' %>
+          <%= render 'layouts/check_in_banner' %>
           <%= yield %>
         </main>
       <% else %>
-        <main class="lg:ml-72 px-4 md:px-6 lg:px-10 pt-4 lg:pt-10 pb-28 lg:pb-12 max-w-5xl lg:max-w-none mx-auto lg:mx-0">
+        <main class="relative lg:ml-72 px-4 md:px-6 lg:px-10 pt-4 lg:pt-10 pb-28 lg:pb-12 max-w-5xl lg:max-w-none mx-auto lg:mx-0">
+          <%= render 'layouts/impersonation_banner' %>
           <%= render 'layouts/flash' %>
+          <%= render 'layouts/check_in_banner' %>
           <%= yield %>
         </main>
       <% end %>
@@ -128,7 +140,12 @@
           <span>Schedule</span>
         <% end %>
 
-        <% if current_user&.admin? %>
+        <%= link_to leaderboard_path, class: "tab-item #{on_leaderboard ? 'active' : ''}" do %>
+          <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+          <span>Leaderboard</span>
+        <% end %>
+
+        <% if real_user&.admin? %>
           <%= link_to admin_root_path, class: "tab-item #{on_admin ? 'active' : ''}" do %>
             <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
             <span>Admin</span>
@@ -151,7 +168,9 @@
             <div class="flex items-center gap-3 mb-5">
               <div class="w-14 h-14 rounded-2xl bg-[#fbbf24] border-[3px] border-black overflow-hidden flex items-center justify-center text-2xl font-black">
                 <% if current_user.avatar_url.present? %>
-                  <%= image_tag current_user.avatar_url, alt: "", class: "w-full h-full object-cover" %>
+                  <%= image_tag current_user.avatar_url, alt: "", class: "w-full h-full object-cover",
+                      onerror: "this.style.display='none';this.nextElementSibling.style.display=''" %>
+                  <span style="display:none"><%= current_user.display_initial %></span>
                 <% else %>
                   <%= current_user.display_initial %>
                 <% end %>
@@ -229,6 +248,26 @@
             };
           })();
         </script>
+      <% end %>
+      <%# ─── Location permission overlay ─── %>
+      <% unless current_user&.bypass_location_modal? %>
+      <div id="location-permission-overlay" class="hidden fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-6">
+        <div class="bg-white rounded-3xl border-[3px] border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] max-w-sm w-full p-8 text-center">
+          <div class="w-16 h-16 bg-[#fbbf24] rounded-2xl border-[3px] border-black flex items-center justify-center mx-auto mb-5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </div>
+          <h2 class="text-xl font-black mb-2">Location Access Required</h2>
+          <p class="text-sm text-gray-600 mb-6 leading-relaxed">Hack Club: The Game tracks your location to show your team on the map and verify zone challenges. You must allow location access to play.</p>
+          <button type="button" onclick="retryLocationPermission()"
+                  class="w-full bg-[#fbbf24] border-[3px] border-black rounded-xl font-black text-sm py-3 px-4 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 transition-all mb-3">
+            Enable Location Access
+          </button>
+          <p class="text-xs text-gray-400 leading-relaxed">If the dialog doesn't appear, open your browser or device settings and enable location for this site, then tap the button again.</p>
+        </div>
+      </div>
       <% end %>
     <% else %>
       <%= render 'layouts/flash' %>

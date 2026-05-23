@@ -1,7 +1,9 @@
 Rails.application.routes.draw do
   namespace :api do
     namespace :internal do
-      post :authorize, to: "authorizations#create"
+      post :authorize,       to: "authorizations#create"
+      post :authorize_batch, to: "authorizations#batch"
+      get  :stub_hca_ids,    to: "authorizations#stub_hca_ids"
     end
   end
 
@@ -12,25 +14,39 @@ Rails.application.routes.draw do
   get "/map", to: "static_pages#map"
   post "/map/refresh_airtag", to: "static_pages#refresh_airtag", as: :refresh_airtag
   get "/schedule", to: "schedule#index", as: :schedule
+  get "/leaderboard", to: "static_pages#leaderboard", as: :leaderboard
   resources :submissions, only: [ :create ]
   resources :users,  only: [ :show ]
   resources :houses, only: [ :show ]
-  resources :teams,  only: [ :show ]
+  resources :teams, only: [ :show, :edit, :update ] do
+    resources :point_adjustments, only: [ :create, :destroy ]
+  end
   resource :location_pings, only: [ :create ]
+  resources :team_check_ins, only: [ :new, :create ]
 
   namespace :admin do
     root to: "users#index"
-    resources :users, only: [] do
+    resource :impersonation, only: [ :create, :destroy ]
+    resources :users, only: [ :destroy, :edit, :update ] do
       collection do
+        post :import
+        post :sync_profiles
+        post :create_admin
+        delete :purge_stubs
+      end
+    end
+    resources :challenges do
+      collection do
+        get  :export
         post :import
       end
     end
-    resources :challenges
     resources :houses
     resources :teams do
       member do
         post :refresh_airtag
       end
+      resources :point_adjustments, only: [ :create, :destroy ]
     end
     resources :zones, only: [ :index, :show, :edit, :update, :destroy, :create ] do
       collection do
@@ -39,8 +55,24 @@ Rails.application.routes.draw do
         get  :map_editor
       end
     end
-    resources :submissions, only: [ :index, :show, :update ]
+    resources :submissions, only: [ :index, :show, :update ] do
+      member { post :disqualify }
+    end
+    resources :check_ins, only: [ :index, :show ]
+    resources :debug, only: [ :index ] do
+      collection do
+        post :mock_check_in
+        post :clear_reminder_cache
+        post :trigger_reminders
+        post :send_test_reminder
+        post :set_debug_check_in
+        delete :clear_debug_check_in
+        post :set_mock_live_event
+        delete :clear_mock_live_event
+      end
+    end
     resources :versions, only: [ :index ]
+    resources :location_debug, only: [ :index ]
     resources :airtag_logs, only: [ :index ] do
       collection do
         post :refresh

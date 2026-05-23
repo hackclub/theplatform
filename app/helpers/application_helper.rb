@@ -1,4 +1,9 @@
 module ApplicationHelper
+  def team_display_name(team)
+    return team.name if current_user&.admin? || game_started?
+    "Team #{team.number}"
+  end
+
   def admin_tool(class_name: "", element: "div", **options, &block)
     return unless current_user&.admin?
     concat content_tag(element, class: "admin-tool #{class_name}", **options, &block)

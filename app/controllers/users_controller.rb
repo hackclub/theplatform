@@ -10,6 +10,7 @@ class UsersController < ApplicationController
       browser_pings = @user.location_pings.browser.order(pinged_at: :asc)
       airtag_pings  = @user.team ? @user.team.location_pings.airtag.order(pinged_at: :asc) : LocationPing.none
       @pings = (browser_pings.to_a + airtag_pings.to_a).sort_by(&:pinged_at)
+      @point_adjustments = @user.team ? @user.team.point_adjustments.includes(:admin_user).order(created_at: :desc) : PointAdjustment.none
     end
   end
 end

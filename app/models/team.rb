@@ -31,18 +31,29 @@ class Team < ApplicationRecord
   has_many :location_pings, dependent: :destroy
   has_many :claims, class_name: "Zone::Claim"
   has_many :submissions
+  has_many :point_adjustments, dependent: :destroy
+  has_many :check_ins, class_name: "TeamCheckIn", dependent: :destroy
 
   has_one_attached :avatar
 
   validates :number, presence: true, uniqueness: { scope: :house_id }
   validates :airtag_slug, uniqueness: { allow_blank: true }
 
-  def name
+  def default_name
     "#{house.name} #{number}"
   end
 
+  def name
+    self[:name].presence || default_name
+  end
+
   def points
-    claims.sum(&:points) + submissions.approved.general.sum { |sub| sub.effective_challenge.value }
+    claims.sum(&:points) +
+      submissions.approved.general.sum { |sub|
+        ch = sub.effective_challenge
+        (ch&.live_event? || ch&.graded_at_closing?) ? 0 : ch.value
+      } +
+      point_adjustments.sum(:amount)
   end
 
   def pending_zones
@@ -67,6 +78,18 @@ class Team < ApplicationRecord
     location_pings.airtag.order(:pinged_at).last
   end
 
+  def best_location_ping
+    airtag = last_location_ping
+    return airtag unless airtag
+
+    browser = location_pings.browser.where(pinged_at: 1.minute.ago..).order(:pinged_at).last
+    return airtag unless browser
+    return airtag if airtag.pinged_at >= browser.pinged_at
+
+    distance = Math.sqrt((browser.latitude - airtag.latitude) ** 2 + (browser.longitude - airtag.longitude) ** 2)
+    distance < LocationPing::MAX_BROWSER_SUPPLEMENT_DISTANCE ? browser : airtag
+  end
+
   def current_zone
     ping = last_location_ping
     return unless ping
@@ -77,5 +100,25 @@ class Team < ApplicationRecord
   def avatar_url
     house_color = house.color.slice(1..)
     avatar.present? ? Rails.application.routes.url_helpers.rails_blob_path(avatar, only_path: true) : "https://placehold.co/500/#{house_color}/white?text=#{number}"
+  end
+
+  def check_in_deadline
+    setting = GameSetting.instance
+    return nil unless setting.game_started? && setting.game_started_at.present? && setting.check_in_interval_hours > 0
+
+    last = check_ins.where(mock: false).order(:created_at).last
+    base = last&.created_at || setting.game_started_at
+    base + setting.check_in_interval_hours.hours
+  end
+
+  def check_in_required?
+    dl = check_in_deadline
+    dl.present? && Time.current >= dl
+  end
+
+  def minutes_until_check_in_deadline
+    dl = check_in_deadline
+    return nil unless dl
+    ((dl - Time.current) / 60).ceil
   end
 end
