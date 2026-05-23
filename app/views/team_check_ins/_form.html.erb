@@ -43,6 +43,12 @@
     var submit    = document.getElementById("check-in-submit");
     var labelText = document.getElementById("check-in-label-text");
 
+    var currentPreviewUrl = null;
+
+    img.addEventListener("load", function () {
+      if (currentPreviewUrl) { URL.revokeObjectURL(currentPreviewUrl); currentPreviewUrl = null; }
+    });
+
     input.addEventListener("change", async function () {
       var file = input.files[0];
       if (!file) return;
@@ -57,8 +63,8 @@
       dt.items.add(compressed);
       input.files = dt.files;
 
-      var previewUrl = URL.createObjectURL(compressed);
-      img.src = previewUrl;
+      currentPreviewUrl = URL.createObjectURL(compressed);
+      img.src = currentPreviewUrl;
       preview.classList.remove("hidden");
       submit.classList.remove("hidden");
       labelText.querySelector("span:first-child").textContent = compressed.name;
