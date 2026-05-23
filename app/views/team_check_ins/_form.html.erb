@@ -1,22 +1,20 @@
 <%= form_with model: check_in, url: team_check_ins_path, multipart: true do |f| %>
   <% if check_in.errors.any? %>
-    <div class="mb-4 p-3 bg-red-50 border-2 border-red-400 text-red-700 text-sm">
+    <div class="mb-4 p-3 rounded-xl bg-red-50 border-2 border-red-400 text-red-700 text-sm">
       <%= check_in.errors.full_messages.to_sentence %>
     </div>
   <% end %>
 
   <div class="mb-5">
-    <label class="block text-sm font-bold uppercase tracking-wide text-gray-700 mb-2">
+    <label class="block text-xs font-bold uppercase tracking-[0.18em] text-gray-500 mb-2">
       Group photo
     </label>
     <%= f.file_field :image, accept: "image/*", capture: "environment",
-          class: "block w-full text-sm text-gray-700 border-2 border-black px-3 py-2 cursor-pointer
-                  file:mr-3 file:py-1.5 file:px-4 file:border-0 file:border-r-2 file:border-black
-                  file:text-sm file:font-bold file:bg-gray-100 file:cursor-pointer hover:file:bg-gray-200" %>
-    <p class="text-xs text-gray-500 mt-1">Take or upload a photo of your whole team together.</p>
+          class: "block w-full text-sm text-gray-700 border-[2px] border-black rounded-xl px-3 py-2.5 cursor-pointer
+                  file:mr-3 file:py-1.5 file:px-4 file:border-0 file:border-r-2 file:border-black file:rounded-l-lg
+                  file:text-sm file:font-bold file:bg-[#fbbf24] file:cursor-pointer hover:file:bg-yellow-300" %>
+    <p class="text-xs text-gray-500 mt-2">Take or upload a photo of your whole team together.</p>
   </div>
 
-  <%= f.submit "Submit Check-in",
-        class: "w-full bg-black text-white font-bold py-3 px-6 border-2 border-black
-                hover:bg-gray-800 transition-colors cursor-pointer" %>
+  <%= f.submit "Submit Check-in", class: "btn-game-dark w-full text-base py-3" %>
 <% end %>
