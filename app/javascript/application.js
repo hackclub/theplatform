@@ -74,8 +74,7 @@ function startLocationWatch() {
       } else if (err.code !== 1) {
         console.warn(`[location] Geolocation error (code ${err.code}): ${err.message}`);
       }
-    },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    }
   );
 }
 
@@ -85,10 +84,20 @@ window.retryLocationPermission = function() {
 };
 
 if (document.getElementById('location-permission-overlay')) {
-  // Call watchPosition immediately — the browser shows its native permission
-  // prompt as needed. The success callback hides the overlay; PERMISSION_DENIED
-  // shows it. This avoids the Permissions API entirely, which caused the overlay
-  // to appear on every page (state stayed "prompt" when network-location silently
-  // succeeded without granting GPS permission).
-  startLocationWatch();
+  // Only auto-start if permission is already granted — no dialog needed so no
+  // user gesture required. For all other states, show the overlay and let the
+  // button tap invoke startLocationWatch() directly as the user gesture.
+  // watchPosition MUST be called synchronously from a click event on iOS Safari.
+  if (navigator.permissions) {
+    navigator.permissions.query({ name: 'geolocation' }).then((status) => {
+      if (status.state === 'granted') {
+        permissionGranted = true;
+        startLocationWatch();
+      } else {
+        showLocationBlocked();
+      }
+    }).catch(() => showLocationBlocked());
+  } else {
+    showLocationBlocked();
+  }
 }
