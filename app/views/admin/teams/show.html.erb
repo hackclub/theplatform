@@ -1,6 +1,10 @@
 <div class="mb-8 flex items-center justify-between">
   <div class="flex items-center gap-3">
-    <%= image_tag @team.avatar_url, alt: "#{@team.name} Avatar", class: "h-12 w-12 rounded-full" %>
+    <%= image_tag @team.avatar_url, alt: "#{@team.name} Avatar", class: "h-12 w-12 rounded-full",
+        onerror: "this.style.display='none';this.nextElementSibling.style.display='flex'" %>
+    <div class="h-12 w-12 rounded-full flex items-center justify-center font-bold text-white bg-gray-700 flex-shrink-0" style="display:none">
+      <%= @team.number %>
+    </div>
     <div>
       <h1 class="text-4xl font-bold text-black"><%= @team.name %></h1>
       <p class="text-gray-600 mt-2">AirTag location history</p>
@@ -47,7 +51,11 @@
         <li>
           <%= link_to user_path(user), class: "flex items-center gap-4 px-5 py-3 hover:bg-gray-50 transition-colors" do %>
             <% if user.avatar_url.present? %>
-              <%= image_tag user.avatar_url, class: "w-10 h-10 rounded-full border-2 border-black object-cover flex-shrink-0" %>
+              <%= image_tag user.avatar_url, class: "w-10 h-10 rounded-full border-2 border-black object-cover flex-shrink-0",
+                  onerror: "this.style.display='none';this.nextElementSibling.style.display='flex'" %>
+              <div class="w-10 h-10 rounded-full border-2 border-black bg-gray-200 flex items-center justify-center text-sm font-black flex-shrink-0" style="display:none">
+                <%= user.display_initial %>
+              </div>
             <% else %>
               <div class="w-10 h-10 rounded-full border-2 border-black bg-gray-200 flex items-center justify-center text-sm font-black flex-shrink-0">
                 <%= user.display_initial %>

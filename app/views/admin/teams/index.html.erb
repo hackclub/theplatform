@@ -53,7 +53,11 @@
               <div class="bg-black text-white px-5 py-4 flex flex-col gap-4">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
-                    <%= image_tag team.avatar_url, alt: "#{team.name} Avatar", class: "h-10 w-10 rounded-full" %>
+                    <%= image_tag team.avatar_url, alt: "#{team.name} Avatar", class: "h-10 w-10 rounded-full",
+                        onerror: "this.style.display='none';this.nextElementSibling.style.display='flex'" %>
+                    <div class="h-10 w-10 rounded-full flex items-center justify-center font-bold text-white bg-gray-600 flex-shrink-0" style="display:none">
+                      <%= team.number %>
+                    </div>
                     <div class="flex flex-col">
                       <span class="font-bold text-lg">Team <%= team.number %></span>
                       <% if team.airtag_slug.present? %>
@@ -94,7 +98,11 @@
                   <% team.users.each do |member| %>
                     <%= link_to user_path(member), class: "flex items-center gap-1.5 bg-white border border-gray-200 rounded-full pl-1 pr-3 py-1 hover:border-black transition-colors" do %>
                       <% if member.avatar_url.present? %>
-                        <%= image_tag member.avatar_url, alt: member.display_name, class: "w-5 h-5 rounded-full object-cover flex-shrink-0" %>
+                        <%= image_tag member.avatar_url, alt: member.display_name, class: "w-5 h-5 rounded-full object-cover flex-shrink-0",
+                            onerror: "this.style.display='none';this.nextElementSibling.style.display='flex'" %>
+                        <div class="w-5 h-5 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center flex-shrink-0" style="display:none">
+                          <%= member.display_initial %>
+                        </div>
                       <% else %>
                         <div class="w-5 h-5 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                           <%= member.display_initial %>

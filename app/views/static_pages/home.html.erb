@@ -91,7 +91,9 @@
              title="<%= mate.display_name %>">
           <div class="teammate-inner">
             <% if mate.avatar_url.present? %>
-              <%= image_tag mate.avatar_url, alt: mate.display_name, loading: "lazy" %>
+              <%= image_tag mate.avatar_url, alt: mate.display_name, loading: "lazy",
+                  onerror: "this.style.display='none';this.nextElementSibling.style.display=''" %>
+              <span style="display:none"><%= mate.display_initial %></span>
             <% else %>
               <span><%= mate.display_initial %></span>
             <% end %>
@@ -102,7 +104,9 @@
       <div class="hero-avatar-wrap logo-float">
         <div class="hero-avatar">
           <% if current_user.avatar_url.present? %>
-            <%= image_tag current_user.avatar_url, alt: "", loading: "eager" %>
+            <%= image_tag current_user.avatar_url, alt: "", loading: "eager",
+                onerror: "this.style.display='none';this.nextElementSibling.style.display=''" %>
+            <span style="display:none"><%= initial %></span>
           <% else %>
             <%= initial %>
           <% end %>
@@ -626,9 +630,6 @@
   <section class="slide-up-3 mt-7">
     <div class="flex items-center justify-between mb-3 px-1">
       <h2 class="text-xl font-black tracking-tight">Leaderboard</h2>
-      <% if @house_rows&.any? %>
-        <span class="pill-gray"><%= @house_rows.size %> houses</span>
-      <% end %>
     </div>
 
     <% if @house_rows.blank? %>
@@ -665,7 +666,13 @@
                 <% if member.avatar_url.present? %>
                   <img src="<%= member.avatar_url %>" alt="<%= member.display_name %>"
                        class="w-8 h-8 rounded-full border-2 border-white object-cover"
+                       title="<%= member.display_name %>"
+                       onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                  <div class="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-[10px] font-black"
+                       style="background: <%= house.color || '#fbbf24' %>; display:none"
                        title="<%= member.display_name %>">
+                    <%= member.display_initial %>
+                  </div>
                 <% else %>
                   <div class="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-[10px] font-black"
                        style="background: <%= house.color || '#fbbf24' %>;"
@@ -694,7 +701,12 @@
       <h2 class="text-xl font-black tracking-tight mb-3 px-1">Head of House</h2>
       <div class="neo-card flex items-center gap-4">
         <% if head.avatar_url.present? %>
-          <img src="<%= head.avatar_url %>" class="w-12 h-12 rounded-full object-cover border-[3px] border-black flex-shrink-0" alt="">
+          <img src="<%= head.avatar_url %>" class="w-12 h-12 rounded-full object-cover border-[3px] border-black flex-shrink-0" alt=""
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="w-12 h-12 rounded-full border-[3px] border-black flex items-center justify-center font-black text-lg flex-shrink-0"
+               style="background: <%= @current_house.color || '#fbbf24' %>; color: #000; display:none">
+            <%= head.display_initial %>
+          </div>
         <% else %>
           <div class="w-12 h-12 rounded-full border-[3px] border-black flex items-center justify-center font-black text-lg flex-shrink-0"
                style="background: <%= @current_house.color || '#fbbf24' %>; color: #000;">

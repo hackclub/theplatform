@@ -14,7 +14,9 @@
   <div class="px-5 py-5 flex items-center gap-4">
     <div class="w-16 h-16 rounded-2xl bg-[#fbbf24] border-[3px] border-black flex items-center justify-center text-black font-black text-2xl flex-shrink-0">
       <% if @user.avatar_url.present? %>
-        <%= image_tag @user.avatar_url, alt: "", class: "w-full h-full object-cover rounded-2xl" %>
+        <%= image_tag @user.avatar_url, alt: "", class: "w-full h-full object-cover rounded-2xl",
+            onerror: "this.style.display='none';this.nextElementSibling.style.display=''" %>
+        <span style="display:none"><%= @user.display_initial %></span>
       <% else %>
         <%= @user.display_initial %>
       <% end %>

@@ -45,7 +45,11 @@
     <div class="neo-card">
       <div class="text-xs font-black uppercase tracking-wide text-gray-500 mb-3">Team</div>
       <%= link_to admin_team_path(@submission.team), class: "flex items-center gap-3 hover:opacity-80 transition-opacity" do %>
-        <%= image_tag @submission.team.avatar_url, class: "w-8 h-8 rounded-full border-2 border-black" %>
+        <%= image_tag @submission.team.avatar_url, class: "w-8 h-8 rounded-full border-2 border-black",
+            onerror: "this.style.display='none';this.nextElementSibling.style.display='flex'" %>
+        <div class="w-8 h-8 rounded-full border-2 border-black flex items-center justify-center text-xs font-bold bg-gray-200" style="display:none">
+          <%= @submission.team.number %>
+        </div>
         <span class="font-bold text-black"><%= @submission.team.name %></span>
       <% end %>
     </div>
@@ -55,7 +59,11 @@
       <div class="text-xs font-black uppercase tracking-wide text-gray-500 mb-3">Submitted by</div>
       <%= link_to user_path(@submission.user), class: "flex items-center gap-3 hover:opacity-80 transition-opacity" do %>
         <% if @submission.user.avatar_url.present? %>
-          <%= image_tag @submission.user.avatar_url, class: "w-8 h-8 rounded-full border-2 border-black object-cover" %>
+          <%= image_tag @submission.user.avatar_url, class: "w-8 h-8 rounded-full border-2 border-black object-cover",
+              onerror: "this.style.display='none';this.nextElementSibling.style.display='flex'" %>
+          <div class="w-8 h-8 rounded-full border-2 border-black bg-gray-200 flex items-center justify-center text-xs font-black" style="display:none">
+            <%= @submission.user.display_initial %>
+          </div>
         <% else %>
           <div class="w-8 h-8 rounded-full border-2 border-black bg-gray-200 flex items-center justify-center text-xs font-black">
             <%= @submission.user.display_initial %>
