@@ -95,7 +95,7 @@ class Team < ApplicationRecord
   end
 
   def current_zone
-    ping = last_location_ping
+    ping = best_location_ping
     return unless ping
 
     Zone.from_location_ping(ping)
