@@ -43,7 +43,7 @@
         Last Modified
       </button>
       <span class="text-white/20 mx-1">|</span>
-      <span class="text-white/60 text-sm"><%= @challenges.count %> shown</span>
+      <span class="text-white/60 text-sm"><%= @challenges.size %> shown</span>
     </div>
   </div>
 
@@ -54,6 +54,12 @@
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Type</label>
         <%= select_tag :type,
               options_for_select([["All", ""], ["Zone-based", "zone"], ["General", "general"]], params[:type]),
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Zones</label>
+        <%= select_tag :zones,
+              options_for_select([["All", ""], ["Has zones", "has"], ["No zones", "none"]], params[:zones]),
               class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
       </div>
       <div>
@@ -69,7 +75,7 @@
               class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
       </div>
       <%= f.submit "Filter", class: "px-5 py-2 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors cursor-pointer" %>
-      <% if params[:type].present? || params[:sort].present? %>
+      <% if params[:type].present? || params[:sort].present? || params[:zones].present? %>
         <%= link_to "Clear", admin_challenges_path, class: "px-5 py-2 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors" %>
       <% end %>
     <% end %>
@@ -124,7 +130,10 @@
                     <% end %>
                   </div>
                 <% else %>
-                  <span class="text-gray-400">—</span>
+                  <%= link_to map_editor_admin_zones_path(challenge: challenge.id),
+                        class: "inline-flex items-center gap-1 px-2 py-0.5 border-2 border-orange-400 text-orange-600 text-xs font-bold rounded hover:bg-orange-50 transition-colors" do %>
+                    <span>!</span> No zones
+                  <% end %>
                 <% end %>
               </td>
               <td data-col="created" style="display:none" class="px-6 py-4 text-gray-600 text-sm">
