@@ -56,6 +56,22 @@ class Admin::UsersController < Admin::BaseController
     redirect_to admin_root_path, alert: "Invalid CSV: #{e.message}"
   end
 
+  def destroy
+    user = User.find(params[:id])
+    unless user.stub?
+      redirect_to admin_root_path, alert: "Only stub users can be removed." and return
+    end
+    user.destroy!
+    redirect_to admin_root_path, notice: "Stub user removed."
+  end
+
+  def purge_stubs
+    stubs = User.all.select(&:stub?)
+    count = stubs.size
+    stubs.each(&:destroy!)
+    redirect_to admin_root_path, notice: "Removed #{count} stub #{"user".pluralize(count)}."
+  end
+
   def create_admin
     identifier = params[:identifier]&.strip
 

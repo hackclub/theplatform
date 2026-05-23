@@ -22,11 +22,12 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root to: "users#index"
-    resources :users, only: [] do
+    resources :users, only: [ :destroy ] do
       collection do
         post :import
         post :sync_profiles
         post :create_admin
+        delete :purge_stubs
       end
     end
     resources :challenges
