@@ -50,6 +50,48 @@
   </div>
 </div>
 
+<!-- Mock live event -->
+<div class="neo-card-flush mb-6 border-2 <%= @mock_live_challenge_id ? 'border-red-500' : 'border-black' %>">
+  <div class="<%= @mock_live_challenge_id ? 'bg-red-600' : 'bg-black' %> text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold text-white">Mock Live Event</h2>
+    <% if @mock_live_challenge_id %>
+      <% mock_ch = @live_event_challenges.find { |c| c.id == @mock_live_challenge_id } %>
+      <span class="text-white/80 text-sm font-mono">ACTIVE &mdash; <%= mock_ch&.title || "Challenge ##{@mock_live_challenge_id}" %></span>
+    <% end %>
+  </div>
+  <div class="px-6 py-5">
+    <p class="text-sm text-gray-600 mb-4">
+      Forces a live event challenge to appear as <strong>running right now</strong> on the home screen — ignores its actual start/end timestamps.
+      Only affects your session.
+    </p>
+
+    <% if @mock_live_challenge_id %>
+      <div class="flex items-center gap-4 mb-4 p-3 bg-red-50 border-2 border-red-300">
+        <span class="text-red-700 font-bold text-sm">
+          Mocking <strong><%= mock_ch&.title || "Challenge ##{@mock_live_challenge_id}" %></strong> as active live event.
+        </span>
+        <%= button_to "Deactivate", clear_mock_live_event_admin_debug_index_path, method: :delete,
+              class: "ml-auto px-4 py-1.5 border-2 border-red-600 text-red-700 font-bold text-sm hover:bg-red-100 transition-colors" %>
+      </div>
+    <% end %>
+
+    <% if @live_event_challenges.any? %>
+      <%= form_with url: set_mock_live_event_admin_debug_index_path, method: :post, class: "flex flex-wrap gap-3 items-end" do |f| %>
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Live event challenge</label>
+          <%= select_tag :challenge_id,
+                options_from_collection_for_select(@live_event_challenges, :id, :title, @mock_live_challenge_id),
+                class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+        </div>
+        <%= f.submit @mock_live_challenge_id ? "Update" : "Activate",
+              class: "px-5 py-2 bg-red-600 text-white font-bold text-sm border-2 border-red-600 hover:bg-red-700 transition-colors cursor-pointer" %>
+      <% end %>
+    <% else %>
+      <p class="text-sm text-gray-400 italic">No live event challenges exist yet. <%= link_to "Create one", new_admin_challenge_path, class: "text-black font-bold underline" %>.</p>
+    <% end %>
+  </div>
+</div>
+
 <!-- Quick actions -->
 <div class="neo-card-flush mb-6">
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between">

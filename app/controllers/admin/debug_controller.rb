@@ -2,6 +2,8 @@ class Admin::DebugController < Admin::BaseController
   def index
     setting = GameSetting.instance
     @setting = setting
+    @live_event_challenges = Challenge.live_events.order(:title)
+    @mock_live_challenge_id = session[:mock_live_challenge_id]
     @team_statuses = Team.includes(:users, :check_ins).order(:number).map do |team|
       deadline = team.check_in_deadline
       minutes  = team.minutes_until_check_in_deadline
@@ -63,6 +65,17 @@ class Admin::DebugController < Admin::BaseController
   def clear_debug_check_in
     session.delete(:debug_check_in_minutes)
     redirect_to admin_debug_index_path, notice: "Mock check-in mode cleared."
+  end
+
+  def set_mock_live_event
+    session[:mock_live_challenge_id] = params[:challenge_id].to_i
+    challenge = Challenge.find_by(id: session[:mock_live_challenge_id])
+    redirect_to admin_debug_index_path, notice: "Mocking \"#{challenge&.title}\" as a running live event."
+  end
+
+  def clear_mock_live_event
+    session.delete(:mock_live_challenge_id)
+    redirect_to admin_debug_index_path, notice: "Mock live event cleared."
   end
 
   def trigger_reminders

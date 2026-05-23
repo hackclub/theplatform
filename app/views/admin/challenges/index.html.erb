@@ -102,7 +102,9 @@
               <td class="px-6 py-4">
                 <div class="flex items-center gap-2">
                   <%= link_to challenge.title, admin_challenge_path(challenge), class: "font-semibold text-black underline hover:text-gray-600 transition-colors" %>
-                  <% if challenge.general? %>
+                  <% if challenge.live_event? %>
+                    <span class="px-1.5 py-0.5 text-xs font-bold bg-red-600 text-white rounded">Live</span>
+                  <% elsif challenge.general? %>
                     <span class="px-1.5 py-0.5 text-xs font-bold bg-[#fbbf24] text-black rounded">General</span>
                   <% end %>
                 </div>

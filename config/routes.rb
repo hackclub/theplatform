@@ -61,6 +61,8 @@ Rails.application.routes.draw do
         post :send_test_reminder
         post :set_debug_check_in
         delete :clear_debug_check_in
+        post :set_mock_live_event
+        delete :clear_mock_live_event
       end
     end
     resources :versions, only: [ :index ]
