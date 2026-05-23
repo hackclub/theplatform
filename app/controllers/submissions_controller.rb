@@ -50,7 +50,7 @@ class SubmissionsController < ApplicationController
       latitude:   ping&.latitude,
       longitude:  ping&.longitude
     )
-    submission.media.attach(params[:submission][:media])
+    submission.media.attach(params[:submission][:media]) unless challenge.live_event?
 
     if submission.save
       redirect_to root_path, notice: "Submission received! An admin will review it shortly."

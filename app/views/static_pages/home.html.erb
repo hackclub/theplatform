@@ -202,8 +202,7 @@
         <% elsif current_user&.team && !@read_only %>
           <button onclick="document.getElementById('live-event-modal').classList.remove('hidden')"
                   class="btn-game w-full text-base bg-red-500 text-white border-red-700 shadow-[4px_4px_0px_0px_rgba(185,28,28,1)] hover:bg-red-600">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
-            Submit to this event
+            Register Participation
           </button>
         <% elsif !current_user&.team %>
           <p class="text-sm text-gray-500 italic">You need to be on a team to participate.</p>
@@ -230,21 +229,13 @@
               <%= @live_event.description.to_plain_text %>
             </div>
           <% end %>
-          <%= form_with url: submissions_path, method: :post, multipart: true do |f| %>
+          <p class="text-sm text-gray-600 mb-4">Head to the event location — staff will be there to verify your team's participation.</p>
+          <%= form_with url: submissions_path, method: :post do |f| %>
             <%= hidden_field_tag "submission[challenge_id]", @live_event.id %>
-            <div class="mb-4">
-              <label class="form-label">Upload Media</label>
-              <input type="file" name="submission[media]" accept="image/*,video/*" required
-                     class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-[2px] file:border-red-600 file:rounded-lg file:font-bold file:bg-red-500 file:text-white hover:file:bg-red-600 file:cursor-pointer file:transition-colors">
-              <p class="text-xs text-gray-500 mt-2">Images or video · max 25 MB.</p>
-              <% unless @live_event.individual_media? %>
-                <p class="text-xs text-gray-500">All team members must be in frame (one may be the photographer).</p>
-              <% end %>
-            </div>
             <div class="flex gap-3">
               <button type="submit"
                       class="btn-game flex-1 bg-red-500 text-white border-red-700 shadow-[4px_4px_0px_0px_rgba(185,28,28,1)]">
-                Submit
+                Register Participation
               </button>
               <button type="button"
                       onclick="document.getElementById('live-event-modal').classList.add('hidden')"

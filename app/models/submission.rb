@@ -48,7 +48,7 @@ class Submission < ApplicationRecord
 
   enum :status, { pending: 0, approved: 1, rejected: 2 }
 
-  validates :media, presence: true
+  validates :media, presence: true, unless: -> { challenge&.live_event? }
   validate  :media_size_within_limit
   validate  :must_have_zone_or_challenge
   validate  :one_pending_per_team_per_target, on: :create
