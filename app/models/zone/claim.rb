@@ -60,16 +60,9 @@ class Zone
     end
 
     def points
-      pts = 0
-
-      # first claim bonus - 1 hour's worth of points
-      if zone.claims.first == self
-        pts = pts + zone.challenge.value
-      end
-
-      zone_claims = zone.claims.order(created_at: :asc)
-      pts = pts + ((duration_seconds / 3600) * zone.effective_points_per_hour(claim_index: zone_claims.index(self))).round
-
+      zone_claims = zone.claims.order(created_at: :asc).to_a
+      pts = zone_claims.first == self ? zone.challenge.value : 0
+      pts += ((duration_seconds / 3600) * zone.effective_points_per_hour(claim_index: zone_claims.index(self))).round
       pts
     end
 

@@ -79,7 +79,8 @@ class StaticPagesController < ApplicationController
       position = index + 1
       claim_team_name = last_claim && (is_admin || @game_started) ? last_claim.team.name : last_claim ? "Team #{last_claim.team.number}" : nil
       {
-        "id"          => zone.external_id || zone.id.to_s,
+        "id"          => zone.id.to_s,
+        "external_id" => zone.external_id,
         "name"        => zone.name,
         "position"    => position,
         "coordinates" => coords,
@@ -103,8 +104,7 @@ class StaticPagesController < ApplicationController
     end
 
     if @zone_alert
-      alert_id = (@zone_alert.external_id || @zone_alert.id).to_s
-      @zone_alert_position = @zones.find { |z| z["id"].to_s == alert_id }&.dig("position")
+      @zone_alert_position = @zones.find { |z| z["id"] == @zone_alert.id.to_s }&.dig("position")
     end
 
     @teams = Team.includes(:house).order(:number).map do |team|

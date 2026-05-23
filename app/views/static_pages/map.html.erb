@@ -99,7 +99,7 @@
                       onclick="<%= "toggleZone('#{zone["id"]}')" if @game_started %>"
                       class="zone-row-button">
                 <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: <%= dot_color %>"></span>
-                <span class="font-bold text-black text-sm truncate flex-1 text-left"><%= (game_started? || current_user.admin?) ? (zone["name"].presence || "Zone #{zone["id"]}") : "Team #{zone["position"]}" %></span>
+                <span class="font-bold text-black text-sm truncate flex-1 text-left"><%= (game_started? || current_user.admin?) ? (zone["name"].presence || "Zone #{zone["external_id"] || zone["id"]}") : "Team #{zone["position"]}" %></span>
                 <% if zone["challenge"] && zone["challenge"]["value"] %>
                   <span class="text-[10px] font-bold text-gray-500 tabular-nums"><%= zone["challenge"]["value"] %>pts/hr</span>
                 <% end %>
