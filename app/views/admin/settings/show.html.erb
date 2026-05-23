@@ -45,6 +45,23 @@
       </div>
       <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
         <div>
+          <p class="font-bold text-black">Points Frozen</p>
+          <p class="text-sm text-gray-500">Stops zone claims from accruing new points/hr. Points earned before freezing are preserved.</p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+          <%= f.check_box :points_frozen,
+                { class: "sr-only peer" },
+                "true", "false" %>
+          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer
+                      peer-checked:after:translate-x-full peer-checked:after:border-white
+                      after:content-[''] after:absolute after:top-[2px] after:left-[2px]
+                      after:bg-white after:border-gray-300 after:border after:rounded-full
+                      after:h-5 after:w-5 after:transition-all
+                      peer-checked:bg-black border-2 border-black"></div>
+        </label>
+      </div>
+      <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
+        <div>
           <p class="font-bold text-black">Night Mode</p>
           <p class="text-sm text-gray-500">Disables zone-based challenge submissions. General (quest) challenges still work.</p>
         </div>

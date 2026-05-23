@@ -54,7 +54,9 @@ class Zone
     end
 
     def duration_seconds
-      (claim_end || Time.now) - claim_start
+      setting = GameSetting.instance
+      effective_now = setting.points_frozen? ? setting.points_frozen_at : Time.now
+      (claim_end || effective_now) - claim_start
     end
 
     def points
