@@ -106,6 +106,57 @@
   <% end %>
 </div>
 
+<% if current_user.admin? %>
+<div class="neo-card-flush mb-5">
+  <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
+    <p class="text-xs font-bold uppercase tracking-widest text-white/70">Point Adjustments</p>
+    <% total = @point_adjustments.sum(:amount) %>
+    <span class="text-white/50 text-xs"><%= total >= 0 ? '+' : '' %><%= total %> pts total</span>
+  </div>
+  <div class="px-5 py-4 border-b-2 border-gray-100">
+    <%= form_with url: team_point_adjustments_path(@team), method: :post, class: "flex gap-3 items-end flex-wrap" do |f| %>
+      <div>
+        <%= label_tag :amount, "Amount", class: "block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1" %>
+        <%= number_field_tag "point_adjustment[amount]", nil, placeholder: "e.g. -50 or +100",
+              class: "border-2 border-black px-3 py-2 text-sm font-mono w-36 focus:outline-none focus:ring-2 focus:ring-black" %>
+      </div>
+      <div class="flex-1 min-w-48">
+        <%= label_tag :reason, "Justification (optional)", class: "block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1" %>
+        <%= text_field_tag "point_adjustment[reason]", nil, placeholder: "Why are points being adjusted?",
+              class: "border-2 border-black px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-black" %>
+      </div>
+      <div>
+        <%= submit_tag "Apply", class: "btn-dark text-sm px-4 py-2 cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+  <% if @point_adjustments.empty? %>
+    <div class="px-5 py-8 text-center text-gray-400 text-sm">No manual point adjustments yet.</div>
+  <% else %>
+    <ul class="divide-y divide-gray-100">
+      <% @point_adjustments.each do |adj| %>
+        <li class="flex items-center gap-4 px-5 py-3">
+          <span class="font-mono font-black text-lg <%= adj.amount > 0 ? 'text-green-600' : 'text-red-600' %>">
+            <%= adj.amount > 0 ? '+' : '' %><%= adj.amount %>
+          </span>
+          <div class="flex-1 min-w-0">
+            <% if adj.reason.present? %>
+              <p class="font-medium text-black text-sm"><%= adj.reason %></p>
+            <% end %>
+            <p class="text-xs text-gray-400">by <%= adj.admin_user.display_name %> · <%= adj.created_at.strftime("%b %-d, %H:%M") %></p>
+          </div>
+          <%= button_to team_point_adjustment_path(@team, adj), method: :delete,
+                class: "text-xs font-bold text-red-600 hover:text-red-800 border border-red-200 hover:border-red-400 px-2 py-1 transition-colors",
+                data: { turbo_confirm: "Remove this point adjustment?" } do %>
+            Remove
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>
+<% end %>
+
 <% if current_user.admin? && @pings.any? %>
   <div class="neo-card-flush">
     <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">

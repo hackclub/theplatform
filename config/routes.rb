@@ -17,7 +17,9 @@ Rails.application.routes.draw do
   resources :submissions, only: [ :create ]
   resources :users,  only: [ :show ]
   resources :houses, only: [ :show ]
-  resources :teams,  only: [ :show, :edit, :update ]
+  resources :teams, only: [ :show, :edit, :update ] do
+    resources :point_adjustments, only: [ :create, :destroy ]
+  end
   resource :location_pings, only: [ :create ]
 
   namespace :admin do

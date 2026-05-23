@@ -8,6 +8,7 @@ class TeamsController < ApplicationController
                              .includes(:challenge, :user, { zone: :challenge })
                              .order(created_at: :desc)
     @pings = @team.location_pings.order(:pinged_at)
+    @point_adjustments = @team.point_adjustments.includes(:admin_user).order(created_at: :desc) if current_user.admin?
   end
 
   def edit

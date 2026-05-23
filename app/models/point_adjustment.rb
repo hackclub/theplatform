@@ -26,5 +26,4 @@ class PointAdjustment < ApplicationRecord
   belongs_to :admin_user, class_name: "User"
 
   validates :amount, presence: true, numericality: { other_than: 0 }
-  validates :reason, presence: true
 end
