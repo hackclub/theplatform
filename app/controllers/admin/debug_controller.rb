@@ -59,4 +59,27 @@ class Admin::DebugController < Admin::BaseController
     CheckInReminderJob.perform_now
     redirect_to admin_debug_index_path, notice: "CheckInReminderJob ran — check Slack for any messages sent."
   end
+
+  def send_test_reminder
+    unless current_user.slack_id.present?
+      return redirect_to admin_debug_index_path, alert: "Your account has no Slack ID — can't send a DM."
+    end
+
+    team_name = params[:team_name].presence || current_user.team&.name || "Your Team"
+    kind      = params[:kind]
+
+    message = case kind
+    when "20min"   then CheckInReminderJob.approaching_message(team_name, 20)
+    when "10min"   then CheckInReminderJob.approaching_message(team_name, 10)
+    when "5min"    then CheckInReminderJob.approaching_message(team_name, 5)
+    when "blocked" then CheckInReminderJob.blocked_message(team_name)
+    else return redirect_to admin_debug_index_path, alert: "Unknown reminder type."
+    end
+
+    client = Slack::Web::Client.new
+    client.chat_postMessage(channel: current_user.slack_id, text: message)
+    redirect_to admin_debug_index_path, notice: "Test \"#{kind}\" reminder sent to you on Slack."
+  rescue Slack::Web::Api::Errors::SlackError => e
+    redirect_to admin_debug_index_path, alert: "Slack error: #{e.message}"
+  end
 end

@@ -21,6 +21,43 @@
   </div>
 </div>
 
+<!-- Send test reminder to myself -->
+<div class="neo-card-flush mb-6">
+  <div class="bg-black text-white px-6 py-4">
+    <h2 class="text-xl font-bold">Send Test Reminder to Me</h2>
+  </div>
+  <div class="px-6 py-5">
+    <p class="text-sm text-gray-600 mb-4">
+      Sends a real Slack DM to <strong>your</strong> account only, so you can preview exactly what team members receive.
+      No cache keys are set — you can send as many times as you like.
+    </p>
+    <%= form_with url: send_test_reminder_admin_debug_index_path, method: :post, class: "flex flex-wrap gap-3 items-end" do |f| %>
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Team name in message</label>
+        <%= text_field_tag :team_name, current_user.team&.name,
+              placeholder: "e.g. Magma 3",
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none w-48" %>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Message type</label>
+        <%= select_tag :kind,
+              options_for_select([
+                ["20-minute warning", "20min"],
+                ["10-minute warning", "10min"],
+                ["5-minute warning",  "5min"],
+                ["Overdue",           "blocked"]
+              ]),
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+      </div>
+      <%= f.submit "Send to me on Slack",
+            class: "px-5 py-2 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors cursor-pointer" %>
+    <% end %>
+    <% unless current_user.slack_id.present? %>
+      <p class="text-xs text-red-600 font-bold mt-3">Your account has no Slack ID — DMs can't be sent to you.</p>
+    <% end %>
+  </div>
+</div>
+
 <!-- Mock check-in -->
 <div class="neo-card-flush mb-6">
   <div class="bg-black text-white px-6 py-4">

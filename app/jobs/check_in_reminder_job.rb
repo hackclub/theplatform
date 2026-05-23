@@ -26,6 +26,16 @@ class CheckInReminderJob < ApplicationJob
     end
   end
 
+  def self.approaching_message(team_name, threshold)
+    "Hey! Your team *#{team_name}* needs to submit a check-in photo in *#{threshold} minutes*. " \
+    "Open the platform and snap a group photo together!"
+  end
+
+  def self.blocked_message(team_name)
+    "Your team *#{team_name}* is overdue for a check-in! " \
+    "Head to the platform and submit a group photo to keep playing."
+  end
+
   private
 
   def notify_approaching(team, deadline, threshold)
@@ -33,18 +43,14 @@ class CheckInReminderJob < ApplicationJob
     return if Rails.cache.exist?(cache_key)
 
     Rails.cache.write(cache_key, true, expires_in: deadline - Time.current + 1.hour)
-
-    message = "Hey! Your team *#{team.name}* needs to submit a check-in photo in *#{threshold} minutes*. " \
-              "Open the platform and snap a group photo together!"
-
-    send_to_team(team, message)
+    send_to_team(team, self.class.approaching_message(team.name, threshold))
   end
 
   def notify_blocked(team, deadline)
     initial_key = "checkin_reminder:#{team.id}:#{deadline.to_i}:blocked"
     unless Rails.cache.exist?(initial_key)
       Rails.cache.write(initial_key, true, expires_in: 24.hours)
-      send_to_team(team, blocked_message(team))
+      send_to_team(team, self.class.blocked_message(team.name))
       return
     end
 
@@ -53,12 +59,7 @@ class CheckInReminderJob < ApplicationJob
     return if Rails.cache.exist?(repeat_key)
 
     Rails.cache.write(repeat_key, true, expires_in: BLOCKED_REPEAT_INTERVAL + 5.minutes)
-    send_to_team(team, blocked_message(team))
-  end
-
-  def blocked_message(team)
-    "Your team *#{team.name}* is overdue for a check-in! " \
-    "Head to the platform and submit a group photo to keep playing."
+    send_to_team(team, self.class.blocked_message(team.name))
   end
 
   def send_to_team(team, message)

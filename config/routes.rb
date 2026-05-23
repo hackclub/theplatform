@@ -53,6 +53,7 @@ Rails.application.routes.draw do
         post :mock_check_in
         post :clear_reminder_cache
         post :trigger_reminders
+        post :send_test_reminder
       end
     end
     resources :versions, only: [ :index ]
