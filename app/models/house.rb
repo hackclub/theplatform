@@ -25,6 +25,10 @@ class House < ApplicationRecord
   validates :name, presence: true, uniqueness: true
   validate :head_of_house_must_be_admin
 
+  def points
+    teams.sum(&:points)
+  end
+
   private
 
   def head_of_house_must_be_admin
@@ -33,7 +37,4 @@ class House < ApplicationRecord
     errors.add(:head_of_house, "must be an admin")
   end
 
-  def points
-    teams.sum(&:points)
-  end
 end
