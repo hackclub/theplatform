@@ -124,10 +124,10 @@ class Admin::SubmissionsController < Admin::BaseController
       end
     end
 
-    redirect_to admin_submission_path(@submission),
+    redirect_to admin_submissions_path,
       notice: "Submission disqualified. #{@submission.team.name} has lost all points earned from this challenge."
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to admin_submission_path(@submission), alert: "Failed to disqualify: #{e.message}"
+    redirect_to admin_submissions_path, alert: "Failed to disqualify: #{e.message}"
   end
 
   private
@@ -137,7 +137,7 @@ class Admin::SubmissionsController < Admin::BaseController
   end
 
   def approve_submission
-    return redirect_back_or_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
+    return redirect_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
 
     @submission.zone_id? ? approve_zone_submission : approve_general_submission
   end
@@ -168,23 +168,23 @@ class Admin::SubmissionsController < Admin::BaseController
                 )
     end
 
-    redirect_back_or_to admin_submissions_path, notice: "Approved. #{zone.name} is now claimed for #{@submission.team.name}."
+    redirect_to admin_submissions_path, notice: "Approved. #{zone.name} is now claimed for #{@submission.team.name}."
   rescue ActiveRecord::RecordInvalid => e
-    redirect_back_or_to admin_submissions_path, alert: "Failed to approve: #{e.message}"
+    redirect_to admin_submissions_path, alert: "Failed to approve: #{e.message}"
   end
 
   def approve_general_submission
     @submission.update!(status: :approved, reviewed_at: Time.current, reviewed_by_user: current_user,
                         review_note:  params[:review_note].presence,
                         admin_notes:  params[:admin_notes].presence || @submission.admin_notes)
-    redirect_back_or_to admin_submissions_path,
+    redirect_to admin_submissions_path,
       notice: "Approved. #{@submission.team.name} completed \"#{@submission.effective_challenge.title}\"."
   rescue ActiveRecord::RecordInvalid => e
-    redirect_back_or_to admin_submissions_path, alert: "Failed to approve: #{e.message}"
+    redirect_to admin_submissions_path, alert: "Failed to approve: #{e.message}"
   end
 
   def reject_submission
-    return redirect_back_or_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
+    return redirect_to admin_submissions_path, alert: "Submission is not pending." unless @submission.pending?
 
     reason = params[:review_note].presence || "Submission rejected."
 
@@ -201,7 +201,7 @@ class Admin::SubmissionsController < Admin::BaseController
       end
     end
 
-    redirect_back_or_to admin_submissions_path, notice: "Submission rejected."
+    redirect_to admin_submissions_path, notice: "Submission rejected."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to admin_submissions_path, alert: "Failed to reject: #{e.message}"
   end
