@@ -24,4 +24,4 @@ check_in_reminders:
 
 fetch_airtag_locations:
   class: FetchAirtagLocationsJob
-  schedule: every 5 minutes
+  schedule: every 2 minutes

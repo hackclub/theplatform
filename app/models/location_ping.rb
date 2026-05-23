@@ -25,6 +25,9 @@
 #
 class LocationPing < ApplicationRecord
   WARNING_BROWSER_AIRTAG_DISTANCE = 0.01
+  # Max degrees a browser ping may differ from the last AirTag ping before
+  # it's considered a bad fix and discarded (~2.8 km — max public transit travel in 5 min).
+  MAX_BROWSER_SUPPLEMENT_DISTANCE = 0.025
 
   belongs_to :team
   belongs_to :user, optional: true

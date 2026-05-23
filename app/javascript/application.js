@@ -54,18 +54,18 @@ function startLocationWatch() {
     console.log('[location] Clearing existing watchPosition before restarting');
     navigator.geolocation.clearWatch(locationWatchId);
   }
-  console.log('[location] Starting watchPosition (throttle: 60s between pings)');
+  console.log('[location] Starting watchPosition (throttle: 30s between pings)');
   locationWatchId = navigator.geolocation.watchPosition(
     (position) => {
       permissionGranted = true;
       hideLocationBlocked();
       const now = Date.now();
       const elapsed = now - lastPingSentAt;
-      if (elapsed >= 60_000) {
+      if (elapsed >= 30_000) {
         lastPingSentAt = now;
         sendPing(position);
       } else {
-        console.log(`[location] Position update received — skipping ping (${Math.round((60_000 - elapsed) / 1000)}s until next)`);
+        console.log(`[location] Position update received — skipping ping (${Math.round((30_000 - elapsed) / 1000)}s until next)`);
       }
     },
     (err) => {

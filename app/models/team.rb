@@ -73,6 +73,18 @@ class Team < ApplicationRecord
     location_pings.airtag.order(:pinged_at).last
   end
 
+  def best_location_ping
+    airtag = last_location_ping
+    return airtag unless airtag
+
+    browser = location_pings.browser.where(pinged_at: 1.minute.ago..).order(:pinged_at).last
+    return airtag unless browser
+    return airtag if airtag.pinged_at >= browser.pinged_at
+
+    distance = Math.sqrt((browser.latitude - airtag.latitude) ** 2 + (browser.longitude - airtag.longitude) ** 2)
+    distance < LocationPing::MAX_BROWSER_SUPPLEMENT_DISTANCE ? browser : airtag
+  end
+
   def current_zone
     ping = last_location_ping
     return unless ping

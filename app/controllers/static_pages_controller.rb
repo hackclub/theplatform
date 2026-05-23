@@ -36,7 +36,7 @@ class StaticPagesController < ApplicationController
     is_admin = current_user&.admin?
 
     @airtag_markers = Team.includes(:users).all.filter_map do |team|
-      ping = team.last_location_ping
+      ping = team.best_location_ping
       next if ping.nil?
 
       house_color = team.house.color.slice(1..)

@@ -2678,6 +2678,11 @@ button, [role="button"], a.btn-game, .btn-game {
   right: 0px;
 }
 
+.inset-x-4 {
+  left: 1rem;
+  right: 1rem;
+}
+
 .-right-1\.5 {
   right: -0.375rem;
 }
@@ -2742,6 +2747,18 @@ button, [role="button"], a.btn-game, .btn-game {
   top: 100%;
 }
 
+.top-4 {
+  top: 1rem;
+}
+
+.left-4 {
+  left: 1rem;
+}
+
+.right-4 {
+  right: 1rem;
+}
+
 .isolate {
   isolation: isolate;
 }
@@ -2764,6 +2781,10 @@ button, [role="button"], a.btn-game, .btn-game {
 
 .z-\[9999\] {
   z-index: 9999;
+}
+
+.z-20 {
+  z-index: 20;
 }
 
 .-mx-4 {
@@ -3080,6 +3101,10 @@ button, [role="button"], a.btn-game, .btn-game {
 
 .min-h-screen {
   min-height: 100vh;
+}
+
+.min-h-\[70vh\] {
+  min-height: 70vh;
 }
 
 .w-1\.5 {
@@ -3406,6 +3431,10 @@ button, [role="button"], a.btn-game, .btn-game {
   gap: 1.25rem;
 }
 
+.gap-8 {
+  gap: 2rem;
+}
+
 .space-y-1 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
   margin-top: calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));
@@ -3544,6 +3573,11 @@ button, [role="button"], a.btn-game, .btn-game {
 .rounded-t-\[12px\] {
   border-top-left-radius: 12px;
   border-top-right-radius: 12px;
+}
+
+.rounded-t-2xl {
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
 }
 
 .border {
@@ -4225,6 +4259,10 @@ button, [role="button"], a.btn-game, .btn-game {
 
 .pt-1 {
   padding-top: 0.25rem;
+}
+
+.pt-10 {
+  padding-top: 2.5rem;
 }
 
 .text-left {
@@ -5073,6 +5111,11 @@ nav.pagy.series-nav a[role="separator"] {
   border-radius: 0.5rem;
 }
 
+.file\:rounded-l-lg::file-selector-button {
+  border-top-left-radius: 0.5rem;
+  border-bottom-left-radius: 0.5rem;
+}
+
 .file\:border-0::file-selector-button {
   border-width: 0px;
 }
@@ -5102,6 +5145,11 @@ nav.pagy.series-nav a[role="separator"] {
 .file\:bg-white::file-selector-button {
   --tw-bg-opacity: 1;
   background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}
+
+.file\:bg-\[\#fbbf24\]::file-selector-button {
+  --tw-bg-opacity: 1;
+  background-color: rgb(251 191 36 / var(--tw-bg-opacity, 1));
 }
 
 .file\:px-4::file-selector-button {
@@ -5317,6 +5365,11 @@ nav.pagy.series-nav a[role="separator"] {
   background-color: rgb(126 34 206 / var(--tw-bg-opacity, 1));
 }
 
+.hover\:bg-\[\#fffbeb\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 251 235 / var(--tw-bg-opacity, 1));
+}
+
 .hover\:text-black:hover {
   --tw-text-opacity: 1;
   color: rgb(0 0 0 / var(--tw-text-opacity, 1));
@@ -5378,6 +5431,11 @@ nav.pagy.series-nav a[role="separator"] {
   background-color: rgb(229 231 235 / var(--tw-bg-opacity, 1));
 }
 
+.hover\:file\:bg-yellow-300::file-selector-button:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(253 224 71 / var(--tw-bg-opacity, 1));
+}
+
 .focus\:bg-gray-50:focus {
   --tw-bg-opacity: 1;
   background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
@@ -5432,6 +5490,11 @@ nav.pagy.series-nav a[role="separator"] {
 .active\:bg-gray-100:active {
   --tw-bg-opacity: 1;
   background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
+}
+
+.active\:bg-\[\#fef3c7\]:active {
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 243 199 / var(--tw-bg-opacity, 1));
 }
 
 .active\:shadow-\[1px_1px_0px_0px_rgba\(0\2c 0\2c 0\2c 1\)\]:active {
@@ -5644,6 +5707,10 @@ nav.pagy.series-nav a[role="separator"] {
 
   .lg\:top-auto {
     top: auto;
+  }
+
+  .lg\:left-\[19rem\] {
+    left: 19rem;
   }
 
   .lg\:-mx-10 {
