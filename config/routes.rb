@@ -51,7 +51,9 @@ Rails.application.routes.draw do
         get  :map_editor
       end
     end
-    resources :submissions, only: [ :index, :show, :update ]
+    resources :submissions, only: [ :index, :show, :update ] do
+      member { post :disqualify }
+    end
     resources :check_ins, only: [ :index, :show ]
     resources :debug, only: [ :index ] do
       collection do
