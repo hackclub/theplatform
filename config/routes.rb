@@ -1,7 +1,9 @@
 Rails.application.routes.draw do
   namespace :api do
     namespace :internal do
-      post :authorize, to: "authorizations#create"
+      post :authorize,       to: "authorizations#create"
+      post :authorize_batch, to: "authorizations#batch"
+      get  :stub_hca_ids,    to: "authorizations#stub_hca_ids"
     end
   end
 
