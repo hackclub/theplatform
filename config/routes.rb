@@ -68,6 +68,7 @@ Rails.application.routes.draw do
       end
     end
     resources :versions, only: [ :index ]
+    resources :location_debug, only: [ :index ]
     resources :airtag_logs, only: [ :index ] do
       collection do
         post :refresh

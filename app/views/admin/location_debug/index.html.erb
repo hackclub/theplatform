@@ -1,0 +1,261 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+    <p class="text-gray-600 mt-2">Browser location debug</p>
+  </div>
+</div>
+
+<%= render 'admin/nav' %>
+
+<!-- Your browser location test -->
+<div class="neo-card-flush mb-6 border-2 border-black">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold text-white">Your Browser Location</h2>
+    <span id="loc-status" class="text-white/60 text-sm font-mono">Checking...</span>
+  </div>
+  <div class="px-6 py-5">
+    <p class="text-sm text-gray-600 mb-4">
+      Tests whether your browser can obtain a location fix right now. This runs entirely client-side
+      and sends a test ping to the server if successful.
+    </p>
+    <div id="loc-result" class="p-4 bg-gray-50 border-2 border-gray-200 font-mono text-sm mb-4" style="min-height: 120px;">
+      <p class="text-gray-400">Waiting for geolocation result...</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" onclick="testLocation()"
+              class="px-5 py-2 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors cursor-pointer">
+        Test Location Now
+      </button>
+      <button type="button" onclick="sendTestPing()"
+              id="send-ping-btn" disabled
+              class="px-5 py-2 bg-green-600 text-white font-bold text-sm border-2 border-green-600 hover:bg-green-700 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+        Send Test Ping to Server
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Stats overview -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+  <div class="neo-card p-5">
+    <p class="text-xs font-bold uppercase text-gray-500 mb-1">Total Pings</p>
+    <p class="text-3xl font-black text-black"><%= @total_pings %></p>
+  </div>
+  <div class="neo-card p-5">
+    <p class="text-xs font-bold uppercase text-gray-500 mb-1">Browser Pings</p>
+    <p class="text-3xl font-black text-black"><%= @browser_pings %></p>
+  </div>
+  <div class="neo-card p-5">
+    <p class="text-xs font-bold uppercase text-gray-500 mb-1">Users Reporting</p>
+    <p class="text-3xl font-black text-black"><%= @users_with_browser_pings %></p>
+  </div>
+  <div class="neo-card p-5">
+    <p class="text-xs font-bold uppercase text-gray-500 mb-1">Teams Reporting</p>
+    <p class="text-3xl font-black text-black"><%= @teams_with_browser_pings %></p>
+  </div>
+</div>
+
+<!-- Per-user breakdown -->
+<div class="neo-card-flush mb-6">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold text-white">Per-User Browser Pings</h2>
+    <span class="text-white/60 text-sm"><%= @user_stats.length %> users</span>
+  </div>
+
+  <% if @user_stats.empty? %>
+    <p class="px-6 py-12 text-center text-gray-400">No browser pings recorded yet.</p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-100 border-b-2 border-gray-200">
+          <tr>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">User</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Team</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Pings</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Last Ping</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <% @user_stats.each do |user| %>
+            <% last_ping = user.read_attribute(:last_ping_at)&.to_datetime %>
+            <% minutes_ago = last_ping ? ((Time.current - last_ping) / 60).round : nil %>
+            <tr>
+              <td class="px-4 py-3">
+                <p class="font-semibold text-black"><%= user.name %></p>
+                <p class="text-xs text-gray-400"><%= user.email %></p>
+              </td>
+              <td class="px-4 py-3">
+                <% if user.team.present? %>
+                  <span class="font-medium"><%= user.team.name %></span>
+                <% else %>
+                  <span class="text-gray-400">No team</span>
+                <% end %>
+              </td>
+              <td class="px-4 py-3 font-mono"><%= user.read_attribute(:ping_count) %></td>
+              <td class="px-4 py-3">
+                <% if last_ping %>
+                  <p class="font-mono text-xs text-black"><%= last_ping.strftime("%H:%M:%S") %></p>
+                  <p class="text-xs text-gray-400"><%= time_ago_in_words(last_ping) %> ago</p>
+                <% else %>
+                  <span class="text-gray-400">—</span>
+                <% end %>
+              </td>
+              <td class="px-4 py-3">
+                <% if minutes_ago.nil? %>
+                  <span class="inline-block px-2 py-0.5 text-xs font-bold bg-gray-100 text-gray-500 border border-gray-300">No data</span>
+                <% elsif minutes_ago <= 2 %>
+                  <span class="inline-block px-2 py-0.5 text-xs font-bold bg-green-100 text-green-700 border border-green-300">Live</span>
+                <% elsif minutes_ago <= 10 %>
+                  <span class="inline-block px-2 py-0.5 text-xs font-bold bg-yellow-100 text-yellow-700 border border-yellow-300">Recent</span>
+                <% else %>
+                  <span class="inline-block px-2 py-0.5 text-xs font-bold bg-red-100 text-red-700 border border-red-300">Stale (<%= minutes_ago %>m)</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>
+
+<!-- Recent browser pings feed -->
+<div class="neo-card-flush">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold text-white">Recent Browser Pings</h2>
+    <span class="text-white/60 text-sm">Last 50</span>
+  </div>
+
+  <% if @recent_pings.empty? %>
+    <p class="px-6 py-12 text-center text-gray-400">No browser pings recorded yet.</p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-100 border-b-2 border-gray-200">
+          <tr>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Time</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">User</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Team</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Lat</th>
+            <th class="text-left px-4 py-3 text-xs font-bold uppercase text-gray-500">Lng</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <% @recent_pings.each do |ping| %>
+            <tr>
+              <td class="px-4 py-3">
+                <p class="font-mono text-xs text-black"><%= ping.pinged_at.strftime("%H:%M:%S") %></p>
+                <p class="text-xs text-gray-400"><%= time_ago_in_words(ping.pinged_at) %> ago</p>
+              </td>
+              <td class="px-4 py-3">
+                <% if ping.user %>
+                  <span class="font-medium"><%= ping.user.name %></span>
+                <% else %>
+                  <span class="text-gray-400">Unknown</span>
+                <% end %>
+              </td>
+              <td class="px-4 py-3"><%= ping.team.name %></td>
+              <td class="px-4 py-3 font-mono text-xs"><%= ping.latitude %></td>
+              <td class="px-4 py-3 font-mono text-xs"><%= ping.longitude %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  var lastCoords = null;
+
+  function log(el, msg, color) {
+    var p = document.createElement('p');
+    p.style.color = color || '#333';
+    p.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+    el.appendChild(p);
+  }
+
+  function testLocation() {
+    var el = document.getElementById('loc-result');
+    var status = document.getElementById('loc-status');
+    el.innerHTML = '';
+    status.textContent = 'Requesting...';
+    lastCoords = null;
+    document.getElementById('send-ping-btn').disabled = true;
+
+    if (!navigator.geolocation) {
+      log(el, 'navigator.geolocation is NOT available', 'red');
+      status.textContent = 'Unsupported';
+      return;
+    }
+    log(el, 'navigator.geolocation is available');
+
+    // Check Permissions API
+    if (navigator.permissions) {
+      navigator.permissions.query({ name: 'geolocation' }).then(function(perm) {
+        log(el, 'Permissions API state: ' + perm.state, perm.state === 'granted' ? 'green' : 'orange');
+      }).catch(function(err) {
+        log(el, 'Permissions API query failed: ' + err.message, 'orange');
+      });
+    } else {
+      log(el, 'Permissions API not available (expected on older Safari)', 'orange');
+    }
+
+    log(el, 'Calling watchPosition with enableHighAccuracy: true...');
+    var watchId = navigator.geolocation.watchPosition(
+      function(pos) {
+        navigator.geolocation.clearWatch(watchId);
+        lastCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        log(el, 'SUCCESS — lat: ' + pos.coords.latitude.toFixed(7) + ', lng: ' + pos.coords.longitude.toFixed(7), 'green');
+        log(el, 'Accuracy: ' + (pos.coords.accuracy ? pos.coords.accuracy.toFixed(1) + 'm' : 'unknown'), 'green');
+        log(el, 'Timestamp: ' + new Date(pos.timestamp).toISOString(), 'green');
+        status.textContent = 'Working';
+        document.getElementById('send-ping-btn').disabled = false;
+      },
+      function(err) {
+        navigator.geolocation.clearWatch(watchId);
+        var reasons = { 1: 'PERMISSION_DENIED', 2: 'POSITION_UNAVAILABLE', 3: 'TIMEOUT' };
+        log(el, 'FAILED — ' + (reasons[err.code] || 'code ' + err.code) + ': ' + err.message, 'red');
+        status.textContent = reasons[err.code] || 'Error';
+
+        if (err.code === 1) {
+          log(el, 'The user denied location permission or it is blocked in device settings.', 'red');
+          log(el, 'On iOS: Settings > Safari > Location Services, or Settings > Privacy > Location Services', 'gray');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
+
+    // Fallback timeout warning
+    setTimeout(function() {
+      if (!lastCoords && status.textContent === 'Requesting...') {
+        log(el, 'Still waiting after 5s — GPS fix may be slow or permission prompt is showing...', 'orange');
+      }
+    }, 5000);
+  }
+
+  function sendTestPing() {
+    if (!lastCoords) return;
+    var el = document.getElementById('loc-result');
+    var csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    log(el, 'Sending ping to /location_pings...', 'blue');
+
+    fetch("/location_pings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+      body: JSON.stringify({ latitude: lastCoords.lat, longitude: lastCoords.lng })
+    }).then(function(res) {
+      if (res.ok) {
+        log(el, 'Server accepted ping (HTTP ' + res.status + ')', 'green');
+      } else {
+        log(el, 'Server rejected ping (HTTP ' + res.status + ')', 'red');
+      }
+    }).catch(function(err) {
+      log(el, 'Network error: ' + err.message, 'red');
+    });
+  }
+
+  // Auto-run on page load
+  testLocation();
+</script>
