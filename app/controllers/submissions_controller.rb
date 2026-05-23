@@ -35,6 +35,8 @@ class SubmissionsController < ApplicationController
   end
 
   def create_general
+    return redirect_to root_path, alert: "Submissions are closed during night mode." if GameSetting.instance.night_mode?
+
     challenge = Challenge.find(params[:submission][:challenge_id])
     team      = current_user.team
 

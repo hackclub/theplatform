@@ -19,6 +19,7 @@
 class GameSetting < ApplicationRecord
   before_save :track_game_started_at
   before_save :track_points_frozen_at
+  before_save :track_night_mode_started_at
 
   def self.instance
     first_or_create!(game_started: false)
@@ -34,5 +35,10 @@ class GameSetting < ApplicationRecord
   def track_points_frozen_at
     return unless points_frozen_changed?
     self.points_frozen_at = points_frozen? ? Time.current : nil
+  end
+
+  def track_night_mode_started_at
+    return unless night_mode_changed?
+    self.night_mode_started_at = night_mode? ? Time.current : nil
   end
 end

@@ -55,7 +55,13 @@ class Zone
 
     def duration_seconds
       setting = GameSetting.instance
-      effective_now = setting.points_frozen? ? setting.points_frozen_at : Time.now
+      effective_now = if setting.points_frozen?
+        setting.points_frozen_at
+      elsif setting.night_mode?
+        setting.night_mode_started_at
+      else
+        Time.now
+      end
       (claim_end || effective_now) - claim_start
     end
 

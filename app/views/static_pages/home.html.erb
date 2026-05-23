@@ -543,7 +543,7 @@
 
                 <div class="flex flex-col items-end gap-2 flex-shrink-0">
                   <span class="pill-yellow border-[2px] border-black"><%= challenge.value %> <%= challenge.graded_at_closing? ? "base pts" : "pts" %></span>
-                  <% if current_user&.team && !completed && !in_review && !@read_only %>
+                  <% if current_user&.team && !completed && !in_review && !@read_only && !@night_mode %>
                     <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.remove('hidden')"
                             class="btn-game-dark text-xs px-3 py-1.5">
                       Submit
@@ -569,7 +569,7 @@
     <% completed     = !!approved_sub %>
     <% in_review     = !!pending_sub %>
 
-    <% if current_user&.team && !completed && !in_review && !@read_only %>
+    <% if current_user&.team && !completed && !in_review && !@read_only && !@night_mode %>
       <div id="challenge-modal-<%= challenge.id %>" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
         <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-black md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] slide-up md:pop-in">
           <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
