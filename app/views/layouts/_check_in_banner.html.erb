@@ -1,27 +1,28 @@
 <% if signed_in? && (!current_user.admin? || debug_check_in_mode?) && (current_team || debug_check_in_mode?) && !request.path.start_with?('/team_check_ins') %>
   <% mins = check_in_minutes_remaining %>
   <% if mins && mins > 0 && mins <= 20 %>
-    <% if mins <= 5 %>
-      <%= link_to new_team_check_in_path, class: "fixed top-4 left-4 right-4 lg:left-[19rem] z-20 rounded-xl flex items-center gap-3 bg-red-600 text-white border-2 border-red-800 px-4 py-3 cursor-pointer" do %>
+    <%
+      bg, border, text =
+        if mins <= 5
+          ["bg-red-600", "border-red-800", "text-white"]
+        elsif mins <= 10
+          ["bg-orange-500", "border-orange-700", "text-white"]
+        else
+          ["bg-yellow-400", "border-yellow-600", "text-black"]
+        end
+      label = mins <= 5 ? "#{mins} minute#{mins == 1 ? '' : 's'}! Tap here to submit!" : "#{mins} minutes. Tap here to submit!"
+    %>
+    <div data-check-in-banner class="fixed top-4 left-4 right-4 lg:left-[19rem] z-20 rounded-xl flex items-center <%= bg %> <%= text %> border-2 <%= border %>">
+      <%= link_to new_team_check_in_path, class: "flex items-center gap-3 flex-1 min-w-0 px-4 py-3" do %>
         <span class="font-black text-lg flex-shrink-0">!</span>
-        <p class="text-sm font-bold flex-1">
-          Check-in due in <strong><%= mins %> minute<%= mins == 1 ? "" : "s" %></strong>! Tap here to submit!
-        </p>
+        <p class="text-sm font-bold">Check-in due in <strong><%= label %></strong></p>
       <% end %>
-    <% elsif mins <= 10 %>
-      <%= link_to new_team_check_in_path, class: "fixed top-4 left-4 right-4 lg:left-[19rem] z-20 rounded-xl flex items-center gap-3 bg-orange-500 text-white border-2 border-orange-700 px-4 py-3 cursor-pointer" do %>
-        <span class="font-black text-lg flex-shrink-0">!</span>
-        <p class="text-sm font-bold flex-1">
-          Check-in due in <strong><%= mins %> minutes</strong>. Tap here to submit!
-        </p>
-      <% end %>
-    <% else %>
-      <%= link_to new_team_check_in_path, class: "fixed top-4 left-4 right-4 lg:left-[19rem] z-20 rounded-xl flex items-center gap-3 bg-yellow-400 text-black border-2 border-yellow-600 px-4 py-3 cursor-pointer" do %>
-        <span class="font-black text-lg flex-shrink-0">!</span>
-        <p class="text-sm font-bold flex-1">
-          Check-in due in <strong><%= mins %> minutes</strong>. Tap here to submit!
-        </p>
-      <% end %>
-    <% end %>
+      <button type="button"
+              onclick="this.closest('[data-check-in-banner]').remove()"
+              class="px-3 py-3 opacity-70 hover:opacity-100 transition-opacity flex-shrink-0 text-xl leading-none font-bold"
+              aria-label="Dismiss">
+        &times;
+      </button>
+    </div>
   <% end %>
 <% end %>
