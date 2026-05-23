@@ -310,7 +310,13 @@
     <div class="neo-card-flush flex flex-col flex-1 min-h-0">
       <div class="bg-black text-white px-4 py-3 flex items-center justify-between flex-shrink-0">
         <span class="font-bold text-sm uppercase tracking-wide">Zones</span>
-        <span id="zone-count" class="text-sm font-bold opacity-70">0</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-filter-unmatched" onclick="toggleUnmatchedFilter()"
+            class="px-2 py-0.5 border border-white/40 text-white/70 text-xs font-bold rounded hover:border-white hover:text-white transition-colors">
+            Unmatched
+          </button>
+          <span id="zone-count" class="text-sm font-bold opacity-70">0</span>
+        </div>
       </div>
       <ul id="zone-list" class="divide-y divide-gray-100 overflow-y-auto flex-1"></ul>
     </div>
@@ -365,6 +371,9 @@
   var assignChallengeId    = null;
   var assignChallengeTitle = null;
   var pendingAssignZoneId  = null;
+
+  // Zone list filter
+  var filterUnmatched = false;
 
   // Drawing state
   var drawingActive  = false;
@@ -1324,6 +1333,9 @@
       var na = zoneStore[a].name || '', nb = zoneStore[b].name || '';
       return na.localeCompare(nb);
     });
+    if (filterUnmatched) {
+      ids = ids.filter(function(id) { return !zoneStore[id].challenge_id; });
+    }
 
     list.innerHTML = '';
     ids.forEach(function(id) {
@@ -1534,6 +1546,20 @@
     if (e.key === 'Escape' && drawingActive) cancelDrawing();
     if (e.key === 'Escape' && editingActive) stopShapeEditing();
   });
+
+  // ── FILTER ────────────────────────────────────────────────────────────────
+  window.toggleUnmatchedFilter = function() {
+    filterUnmatched = !filterUnmatched;
+    var btn = document.getElementById('btn-filter-unmatched');
+    if (filterUnmatched) {
+      btn.classList.add('bg-white', 'text-black', 'border-white');
+      btn.classList.remove('text-white/70', 'border-white/40');
+    } else {
+      btn.classList.remove('bg-white', 'text-black', 'border-white');
+      btn.classList.add('text-white/70', 'border-white/40');
+    }
+    refreshZoneList();
+  };
 
   // ── EXPOSE ────────────────────────────────────────────────────────────────
   window.startDrawing       = startDrawing;
