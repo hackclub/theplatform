@@ -25,8 +25,12 @@ class StaticPagesController < ApplicationController
       @has_quests = Challenge.general.exists?
     end
     @teammates = current_user&.team&.users&.where&.not(id: current_user.id)&.order(:id)&.to_a || []
-    load_leaderboard
     check_zone_alert
+  end
+
+  def leaderboard
+    @closed_score = GameSetting.instance.closed_score?
+    load_leaderboard
   end
 
   def login
