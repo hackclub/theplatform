@@ -149,4 +149,42 @@
     <% end %>
 
   <% end %>
+
+  <%# ── Recent submissions ── %>
+  <% if @recent_submissions.any? %>
+    <section class="slide-up-3 mt-5 mb-3">
+      <h2 class="text-xl font-black tracking-tight mb-3 px-1">Recent submissions</h2>
+      <div class="neo-card-flush overflow-hidden">
+        <% @recent_submissions.each do |sub| %>
+          <%
+            challenge = sub.effective_challenge
+            approved  = sub.approved?
+          %>
+          <div class="flex items-center gap-3 px-4 py-3 border-b border-gray-100 last:border-0">
+            <div class="flex-shrink-0">
+              <% if approved %>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wide bg-green-100 text-green-700">approved</span>
+              <% else %>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wide bg-red-100 text-red-600">rejected</span>
+              <% end %>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-bold text-black leading-snug truncate">
+                <%= sub.user.display_name %>
+                <span class="font-normal text-gray-500">·</span>
+                <%= sub.team.name %>
+              </p>
+              <p class="text-xs text-gray-500 truncate"><%= challenge&.title || "Unknown challenge" %></p>
+            </div>
+            <div class="text-right flex-shrink-0">
+              <% if challenge %>
+                <span class="text-sm font-black text-black tabular-nums"><%= challenge.value %></span>
+                <span class="text-xs font-semibold text-gray-400 ml-0.5">pts</span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
 </div>

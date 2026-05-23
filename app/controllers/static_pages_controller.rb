@@ -1,5 +1,5 @@
 class StaticPagesController < ApplicationController
-  skip_before_action :require_authentication!, only: [ :login ]
+  skip_before_action :require_authentication!, only: [ :login, :leaderboard ]
 
   def home
     setting = GameSetting.instance
@@ -31,6 +31,10 @@ class StaticPagesController < ApplicationController
   def leaderboard
     @closed_score = GameSetting.instance.closed_score?
     load_leaderboard
+    @recent_submissions = Submission.where(status: [ :approved, :rejected ])
+                                    .includes(:user, :team, :challenge, zone: :challenge)
+                                    .order(reviewed_at: :desc)
+                                    .limit(30)
   end
 
   def login
