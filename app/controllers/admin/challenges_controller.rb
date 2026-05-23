@@ -64,6 +64,84 @@ class Admin::ChallengesController < Admin::BaseController
     redirect_to admin_challenges_path, notice: "Challenge deleted."
   end
 
+  def export
+    challenges = Challenge.order(:title).map do |c|
+      {
+        title:            c.title,
+        description:      c.description.body&.to_html.to_s,
+        value:            c.value,
+        general:          c.general,
+        must_keep_item:   c.must_keep_item,
+        individual_media: c.individual_media
+      }
+    end
+
+    payload = {
+      exported_at: Time.current.iso8601,
+      challenges:  challenges
+    }
+
+    send_data JSON.pretty_generate(payload),
+              filename: "hctg-challenges-#{Date.today}.json",
+              type: "application/json",
+              disposition: "attachment"
+  end
+
+  def import
+    json_source = if params[:file].present?
+      params[:file].read
+    elsif params[:raw_json].present?
+      params[:raw_json]
+    end
+
+    return redirect_to admin_challenges_path, alert: "No JSON provided." unless json_source
+
+    data       = JSON.parse(json_source)
+    created    = 0
+    updated    = 0
+    skipped    = 0
+    errors     = []
+
+    (data["challenges"] || []).each do |c_data|
+      title = c_data["title"].to_s.strip
+      next if title.blank?
+
+      challenge = Challenge.find_or_initialize_by(title: title)
+      is_new    = challenge.new_record?
+
+      unchanged = !is_new &&
+        challenge.value           == (c_data["value"] || 100).to_i &&
+        challenge.general         == !!c_data["general"] &&
+        challenge.must_keep_item  == !!c_data["must_keep_item"] &&
+        challenge.individual_media == !!c_data["individual_media"]
+
+      if unchanged && c_data["description"].blank?
+        skipped += 1
+        next
+      end
+
+      challenge.value           = c_data["value"] || 100
+      challenge.general         = !!c_data["general"]
+      challenge.must_keep_item  = !!c_data["must_keep_item"]
+      challenge.individual_media = !!c_data["individual_media"]
+      challenge.description     = c_data["description"] if c_data["description"].present?
+
+      if challenge.save
+        is_new ? created += 1 : updated += 1
+      else
+        errors << "\"#{title}\": #{challenge.errors.full_messages.join(', ')}"
+      end
+    rescue => e
+      errors << "\"#{c_data['title']}\": #{e.message}"
+    end
+
+    msg = "#{created} created, #{updated} updated, #{skipped} skipped."
+    msg += " #{errors.count} error(s): #{errors.first(3).join('; ')}" if errors.any?
+    redirect_to admin_challenges_path, notice: msg
+  rescue JSON::ParserError => e
+    redirect_to admin_challenges_path, alert: "Invalid JSON: #{e.message}"
+  end
+
   private
 
   def set_challenge
