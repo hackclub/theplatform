@@ -1,8 +1,9 @@
 class ApplicationController < ActionController::Base
   before_action :require_authentication!
   before_action :refresh_slack_profile
+  before_action :enforce_check_in!
 
-  helper_method :current_user, :signed_in?, :current_team
+  helper_method :current_user, :signed_in?, :current_team, :check_in_deadline, :check_in_minutes_remaining
 
   private
 
@@ -23,6 +24,21 @@ class ApplicationController < ActionController::Base
 
   def require_authentication!
     redirect_to login_path, alert: "Please sign in to continue." unless signed_in?
+  end
+
+  def enforce_check_in!
+    return unless signed_in?
+    return if current_user.admin?
+    return unless current_team&.check_in_required?
+    redirect_to new_team_check_in_path, alert: "Time for a team check-in! Submit a group photo to continue."
+  end
+
+  def check_in_deadline
+    current_team&.check_in_deadline
+  end
+
+  def check_in_minutes_remaining
+    current_team&.minutes_until_check_in_deadline
   end
 
   include Pundit::Authorization

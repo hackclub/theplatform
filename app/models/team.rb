@@ -32,6 +32,7 @@ class Team < ApplicationRecord
   has_many :claims, class_name: "Zone::Claim"
   has_many :submissions
   has_many :point_adjustments, dependent: :destroy
+  has_many :check_ins, class_name: "TeamCheckIn", dependent: :destroy
 
   has_one_attached :avatar
 
@@ -82,5 +83,25 @@ class Team < ApplicationRecord
   def avatar_url
     house_color = house.color.slice(1..)
     avatar.present? ? Rails.application.routes.url_helpers.rails_blob_path(avatar, only_path: true) : "https://placehold.co/500/#{house_color}/white?text=#{number}"
+  end
+
+  def check_in_deadline
+    setting = GameSetting.instance
+    return nil unless setting.game_started? && setting.game_started_at.present? && setting.check_in_interval_hours > 0
+
+    last = check_ins.order(:created_at).last
+    base = last&.created_at || setting.game_started_at
+    base + setting.check_in_interval_hours.hours
+  end
+
+  def check_in_required?
+    dl = check_in_deadline
+    dl.present? && Time.current >= dl
+  end
+
+  def minutes_until_check_in_deadline
+    dl = check_in_deadline
+    return nil unless dl
+    ((dl - Time.current) / 60).ceil
   end
 end

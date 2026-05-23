@@ -102,11 +102,13 @@
       <% if fullscreen %>
         <main class="fixed inset-0 lg:left-72 overflow-hidden">
           <%= render 'layouts/flash' %>
+          <%= render 'layouts/check_in_banner' %>
           <%= yield %>
         </main>
       <% else %>
         <main class="lg:ml-72 px-4 md:px-6 lg:px-10 pt-4 lg:pt-10 pb-28 lg:pb-12 max-w-5xl lg:max-w-none mx-auto lg:mx-0">
           <%= render 'layouts/flash' %>
+          <%= render 'layouts/check_in_banner' %>
           <%= yield %>
         </main>
       <% end %>

@@ -1,0 +1,82 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+    <p class="text-gray-600 mt-2">Team check-in backlog</p>
+  </div>
+</div>
+
+<%= render 'admin/nav' %>
+
+<!-- Filter -->
+<div class="neo-card-flush mb-6">
+  <div class="px-6 py-4 bg-gray-50 border-b-2 border-gray-200">
+    <%= form_with url: admin_check_ins_path, method: :get, class: "flex flex-wrap gap-3 items-end" do |f| %>
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Team</label>
+        <%= select_tag :team_id,
+              options_from_collection_for_select(Team.order(:number), :id, :name, params[:team_id]),
+              include_blank: "All teams",
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+      </div>
+      <%= f.submit "Filter",
+            class: "px-5 py-2 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors cursor-pointer" %>
+      <% if params[:team_id].present? %>
+        <%= link_to "Clear", admin_check_ins_path,
+              class: "px-5 py-2 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors" %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<!-- Check-in backlog -->
+<div class="neo-card-flush">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">Check-ins</h2>
+    <span class="text-white/60 text-sm"><%= @check_ins.count %> total</span>
+  </div>
+
+  <% if @check_ins.empty? %>
+    <p class="px-6 py-12 text-center text-gray-400">No check-ins yet.</p>
+  <% else %>
+    <div class="divide-y divide-gray-200">
+      <% @check_ins.each do |ci| %>
+        <div class="px-6 py-4 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-5"
+             onclick="window.location='<%= admin_check_in_path(ci) %>'" data-turbo="false">
+
+          <!-- Thumbnail -->
+          <div class="flex-shrink-0 w-20 h-20">
+            <% if ci.image.attached? %>
+              <%= image_tag ci.image.variant(resize_to_limit: [80, 80]),
+                    class: "w-20 h-20 object-cover border-2 border-black" %>
+            <% else %>
+              <div class="w-20 h-20 bg-gray-100 border-2 border-gray-300 flex items-center justify-center text-gray-400 text-xs">
+                No image
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Details -->
+          <div class="flex-1 min-w-0">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">Team</p>
+                <p class="font-semibold text-black text-sm"><%= ci.team.name %></p>
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">Submitted by</p>
+                <p class="font-medium text-black text-sm"><%= ci.user.display_name %></p>
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">Time</p>
+                <p class="font-medium text-black text-sm"><%= ci.created_at.strftime("%b %d, %H:%M") %></p>
+                <p class="text-xs text-gray-400"><%= time_ago_in_words(ci.created_at) %> ago</p>
+              </div>
+            </div>
+          </div>
+
+          <span class="text-gray-400 text-sm flex-shrink-0">View →</span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_23_035352) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -87,8 +87,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_035352) do
   end
 
   create_table "game_settings", force: :cascade do |t|
+    t.integer "check_in_interval_hours", default: 2, null: false
     t.datetime "created_at", null: false
     t.boolean "game_started", default: false, null: false
+    t.datetime "game_started_at"
     t.datetime "updated_at", null: false
   end
 
@@ -285,6 +287,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_035352) do
     t.index ["zone_id"], name: "index_submissions_on_zone_id"
   end
 
+  create_table "team_check_ins", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "team_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["team_id", "created_at"], name: "index_team_check_ins_on_team_id_and_created_at"
+    t.index ["team_id"], name: "index_team_check_ins_on_team_id"
+    t.index ["user_id"], name: "index_team_check_ins_on_user_id"
+  end
+
   create_table "teams", force: :cascade do |t|
     t.string "airtag_slug"
     t.bigint "captain_id"
@@ -374,6 +386,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_035352) do
   add_foreign_key "submissions", "users", column: "reviewed_by_user_id", on_delete: :nullify
   add_foreign_key "submissions", "users", on_delete: :nullify
   add_foreign_key "submissions", "zones", on_delete: :cascade
+  add_foreign_key "team_check_ins", "teams"
+  add_foreign_key "team_check_ins", "users"
   add_foreign_key "teams", "houses"
   add_foreign_key "users", "teams"
   add_foreign_key "zones", "challenges", on_delete: :nullify

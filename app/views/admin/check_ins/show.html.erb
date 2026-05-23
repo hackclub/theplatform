@@ -1,0 +1,56 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Check-in</h1>
+    <p class="text-gray-600 mt-2"><%= @check_in.team.name %> &middot; <%= @check_in.created_at.strftime("%b %d, %H:%M") %></p>
+  </div>
+  <%= link_to "← Back", admin_check_ins_path, class: "btn-dark" %>
+</div>
+
+<%= render 'admin/nav' %>
+
+<div class="neo-card-flush mb-6">
+  <div class="bg-black text-white px-6 py-4">
+    <h2 class="text-xl font-bold">Details</h2>
+  </div>
+  <div class="px-6 py-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+    <div>
+      <p class="text-xs font-bold uppercase text-gray-400 mb-1">Team</p>
+      <%= link_to @check_in.team.name, admin_team_path(@check_in.team),
+            class: "font-semibold text-black underline hover:text-gray-600" %>
+    </div>
+    <div>
+      <p class="text-xs font-bold uppercase text-gray-400 mb-1">Submitted by</p>
+      <p class="font-medium text-black"><%= @check_in.user.display_name %></p>
+      <p class="text-xs text-gray-400"><%= @check_in.user.email %></p>
+    </div>
+    <div>
+      <p class="text-xs font-bold uppercase text-gray-400 mb-1">Submitted at</p>
+      <p class="font-medium text-black"><%= @check_in.created_at.strftime("%b %d %Y, %H:%M:%S") %></p>
+      <p class="text-xs text-gray-400"><%= time_ago_in_words(@check_in.created_at) %> ago</p>
+    </div>
+  </div>
+</div>
+
+<!-- Photo -->
+<div class="neo-card-flush">
+  <div class="bg-black text-white px-6 py-4">
+    <h2 class="text-xl font-bold">Photo</h2>
+  </div>
+  <div class="px-6 py-6">
+    <% if @check_in.image.attached? %>
+      <%= image_tag @check_in.image.variant(resize_to_limit: [800, 800]),
+            class: "max-w-full border-2 border-black" %>
+      <div class="mt-4">
+        <%= link_to "Download original", url_for(@check_in.image),
+              target: "_blank", rel: "noopener",
+              class: "text-sm font-bold underline text-black hover:text-gray-600" %>
+        <span class="text-gray-400 ml-3 text-sm">
+          <%= number_to_human_size(@check_in.image.blob.byte_size) %>
+          &middot; <%= @check_in.image.blob.content_type %>
+        </span>
+      </div>
+    <% else %>
+      <p class="text-gray-400">No image attached.</p>
+    <% end %>
+  </div>
+</div>

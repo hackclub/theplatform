@@ -4,8 +4,8 @@
 # Database name: primary
 #
 #  id            :bigint           not null, primary key
-#  amount        :integer          not null
-#  reason        :text             not null
+#  amount        :integer
+#  reason        :text
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #  admin_user_id :bigint           not null

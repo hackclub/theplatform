@@ -21,6 +21,7 @@ Rails.application.routes.draw do
     resources :point_adjustments, only: [ :create, :destroy ]
   end
   resource :location_pings, only: [ :create ]
+  resources :team_check_ins, only: [ :new, :create ]
 
   namespace :admin do
     root to: "users#index"
@@ -45,6 +46,7 @@ Rails.application.routes.draw do
       end
     end
     resources :submissions, only: [ :index, :show, :update ]
+    resources :check_ins, only: [ :index, :show ]
     resources :versions, only: [ :index ]
     resources :airtag_logs, only: [ :index ] do
       collection do
