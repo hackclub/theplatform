@@ -191,15 +191,9 @@
   <% end %>
 </div>
 
-<!-- All Submissions History -->
-<div class="neo-card-flush">
-  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
-    <h2 class="text-xl font-bold">All Submissions</h2>
-    <span class="text-white/60 text-sm"><%= @all_submissions.count %> total</span>
-  </div>
-
-  <!-- Filters -->
-  <div class="px-6 py-4 border-b-2 border-gray-200 bg-gray-50">
+<!-- Shared Filters -->
+<div class="neo-card-flush mb-8">
+  <div class="px-6 py-4 bg-gray-50 border-b-2 border-gray-200">
     <%= form_with url: admin_submissions_path, method: :get, class: "flex flex-wrap gap-3 items-end" do |f| %>
       <div>
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Zone name / ID</label>
@@ -226,6 +220,25 @@
               class: "px-5 py-2 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors" %>
       <% end %>
     <% end %>
+  </div>
+</div>
+
+<% if current_user.head_house.present? %>
+<!-- My House's Submissions -->
+<div class="neo-card-flush mb-8">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold"><%= current_user.head_house.name %>'s Submissions</h2>
+    <span class="text-white/60 text-sm"><%= @house_submissions.count %> total</span>
+  </div>
+  <%= render 'admin/submissions/table', submissions: @house_submissions %>
+</div>
+<% end %>
+
+<!-- All Submissions History -->
+<div class="neo-card-flush">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">All Submissions</h2>
+    <span class="text-white/60 text-sm"><%= @all_submissions.count %> total</span>
   </div>
 
   <% if @all_submissions.empty? %>

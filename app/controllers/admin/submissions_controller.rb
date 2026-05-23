@@ -24,6 +24,10 @@ class Admin::SubmissionsController < Admin::BaseController
 
     sort = params[:sort] == "oldest" ? :asc : :desc
     @all_submissions = scope.order(created_at: sort)
+
+    if current_user.head_house.present?
+      @house_submissions = scope.where(team: current_user.head_house.teams).order(created_at: sort)
+    end
   end
 
   def show
