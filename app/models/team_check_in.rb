@@ -4,6 +4,7 @@
 # Database name: primary
 #
 #  id         :bigint           not null, primary key
+#  mock       :boolean          default(FALSE), not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  team_id    :bigint           not null
@@ -11,6 +12,7 @@
 #
 # Indexes
 #
+#  index_team_check_ins_on_team_id                 (team_id)
 #  index_team_check_ins_on_team_id_and_created_at  (team_id,created_at)
 #  index_team_check_ins_on_user_id                 (user_id)
 #

@@ -89,7 +89,7 @@ class Team < ApplicationRecord
     setting = GameSetting.instance
     return nil unless setting.game_started? && setting.game_started_at.present? && setting.check_in_interval_hours > 0
 
-    last = check_ins.order(:created_at).last
+    last = check_ins.where(mock: false).order(:created_at).last
     base = last&.created_at || setting.game_started_at
     base + setting.check_in_interval_hours.hours
   end

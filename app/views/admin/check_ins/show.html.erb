@@ -1,7 +1,12 @@
 <div class="mb-8 flex items-center justify-between">
   <div>
     <h1 class="text-4xl font-bold text-black">Check-in</h1>
-    <p class="text-gray-600 mt-2"><%= @check_in.team.name %> &middot; <%= @check_in.created_at.strftime("%b %d, %H:%M") %></p>
+    <p class="text-gray-600 mt-2 flex items-center gap-2">
+      <%= @check_in.team.name %> &middot; <%= @check_in.created_at.strftime("%b %d, %H:%M") %>
+      <% if @check_in.mock? %>
+        <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold bg-purple-100 text-purple-700 border border-purple-300 uppercase tracking-wide">Mock</span>
+      <% end %>
+    </p>
   </div>
   <%= link_to "← Back", admin_check_ins_path, class: "btn-dark" %>
 </div>

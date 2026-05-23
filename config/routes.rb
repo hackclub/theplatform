@@ -47,6 +47,13 @@ Rails.application.routes.draw do
     end
     resources :submissions, only: [ :index, :show, :update ]
     resources :check_ins, only: [ :index, :show ]
+    resources :debug, only: [ :index ] do
+      collection do
+        post :mock_check_in
+        post :clear_reminder_cache
+        post :trigger_reminders
+      end
+    end
     resources :versions, only: [ :index ]
     resources :airtag_logs, only: [ :index ] do
       collection do
