@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::Base
+  protect_from_forgery with: :null_session
+
   before_action :require_authentication!
   before_action :refresh_slack_profile
   before_action :enforce_check_in!

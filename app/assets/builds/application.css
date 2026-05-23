@@ -4959,6 +4959,14 @@ button, [role="button"], a.btn-game, .btn-game {
   transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
 }
 
+.\[out\:json\] {
+  out: json;
+}
+
+.\[timeout\:30\] {
+  timeout: 30;
+}
+
 /* ──────────────────────────────────────────
    PAGY PAGINATION
    ────────────────────────────────────────── */
