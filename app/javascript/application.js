@@ -85,37 +85,10 @@ window.retryLocationPermission = function() {
 };
 
 if (document.getElementById('location-permission-overlay')) {
-  console.log('[location] Location overlay found — checking permission state');
-
-  // iOS Safari silently denies geolocation calls made without a user gesture,
-  // so we never call watchPosition on page load unless permission is already
-  // granted. Instead we show the overlay immediately and let the user's tap
-  // on "Enable Location Access" serve as the required gesture.
-  if (navigator.permissions) {
-    navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-      console.log(`[location] Permissions API state: ${status.state}`);
-
-      if (status.state === 'granted') {
-        permissionGranted = true;
-        startLocationWatch(); // safe to auto-start, permission already granted
-      } else {
-        // 'prompt' or 'denied' — show overlay; user tap will trigger startLocationWatch
-        showLocationBlocked();
-      }
-
-      status.addEventListener('change', () => {
-        console.log(`[location] Permission state changed: ${status.state}`);
-        if (status.state === 'granted') { permissionGranted = true; startLocationWatch(); hideLocationBlocked(); }
-        if (status.state === 'denied')  { permissionGranted = false; showLocationBlocked(); }
-      });
-    }).catch(() => {
-      // Permissions API unavailable (older Safari) — show overlay and require tap
-      console.log('[location] Permissions API unavailable — showing overlay, waiting for user gesture');
-      showLocationBlocked();
-    });
-  } else {
-    // No Permissions API — show overlay and require tap
-    console.log('[location] Permissions API not present — showing overlay, waiting for user gesture');
-    showLocationBlocked();
-  }
+  // Call watchPosition immediately — the browser shows its native permission
+  // prompt as needed. The success callback hides the overlay; PERMISSION_DENIED
+  // shows it. This avoids the Permissions API entirely, which caused the overlay
+  // to appear on every page (state stayed "prompt" when network-location silently
+  // succeeded without granting GPS permission).
+  startLocationWatch();
 }
