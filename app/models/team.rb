@@ -38,8 +38,12 @@ class Team < ApplicationRecord
   validates :number, presence: true, uniqueness: { scope: :house_id }
   validates :airtag_slug, uniqueness: { allow_blank: true }
 
-  def name
+  def default_name
     "#{house.name} #{number}"
+  end
+
+  def name
+    self[:name].presence || default_name
   end
 
   def points
