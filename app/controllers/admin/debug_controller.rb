@@ -55,6 +55,16 @@ class Admin::DebugController < Admin::BaseController
     redirect_to admin_debug_index_path, notice: "Reminder cache cleared for #{team.name}. Next job run will re-send."
   end
 
+  def set_debug_check_in
+    session[:debug_check_in_minutes] = params[:minutes].to_i
+    redirect_to admin_debug_index_path, notice: "Mock check-in mode active: #{params[:minutes]} minutes until deadline."
+  end
+
+  def clear_debug_check_in
+    session.delete(:debug_check_in_minutes)
+    redirect_to admin_debug_index_path, notice: "Mock check-in mode cleared."
+  end
+
   def trigger_reminders
     CheckInReminderJob.perform_now
     redirect_to admin_debug_index_path, notice: "CheckInReminderJob ran — check Slack for any messages sent."

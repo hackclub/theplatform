@@ -54,6 +54,8 @@ Rails.application.routes.draw do
         post :clear_reminder_cache
         post :trigger_reminders
         post :send_test_reminder
+        post :set_debug_check_in
+        delete :clear_debug_check_in
       end
     end
     resources :versions, only: [ :index ]

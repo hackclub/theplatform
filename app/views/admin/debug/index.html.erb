@@ -7,6 +7,49 @@
 
 <%= render 'admin/nav' %>
 
+<!-- Participant preview mode -->
+<div class="neo-card-flush mb-6 border-2 <%= debug_check_in_mode? ? 'border-purple-500' : 'border-black' %>">
+  <div class="<%= debug_check_in_mode? ? 'bg-purple-600' : 'bg-black' %> text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">Participant Preview Mode</h2>
+    <% if debug_check_in_mode? %>
+      <span class="text-white/80 text-sm font-mono">
+        ACTIVE &mdash; <%= session[:debug_check_in_minutes].to_i %> min deadline
+      </span>
+    <% end %>
+  </div>
+  <div class="px-6 py-5">
+    <p class="text-sm text-gray-600 mb-4">
+      Treats <strong>you</strong> as a regular participant everywhere outside the admin panel —
+      the banner, the blocking screen, and all platform UI will reflect the mock deadline.
+      Submitting a real check-in photo clears the mode automatically.
+    </p>
+
+    <% if debug_check_in_mode? %>
+      <div class="flex items-center gap-4 mb-4 p-3 bg-purple-50 border-2 border-purple-300">
+        <span class="text-purple-700 font-bold text-sm">
+          Mode is ON &mdash; you have <strong><%= session[:debug_check_in_minutes].to_i %> minutes</strong> until deadline as far as the platform is concerned.
+        </span>
+        <%= button_to "Deactivate", clear_debug_check_in_admin_debug_index_path, method: :delete,
+              class: "ml-auto px-4 py-1.5 border-2 border-purple-600 text-purple-700 font-bold text-sm hover:bg-purple-100 transition-colors" %>
+      </div>
+    <% end %>
+
+    <%= form_with url: set_debug_check_in_admin_debug_index_path, method: :post, class: "flex flex-wrap gap-3 items-end" do |f| %>
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Minutes until deadline</label>
+        <div class="flex items-center gap-2">
+          <%= number_field_tag :minutes, debug_check_in_mode? ? session[:debug_check_in_minutes].to_i : 20,
+                step: 1,
+                class: "w-24 px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none text-center" %>
+          <span class="text-xs text-gray-500">use negative or 0 for "overdue now"</span>
+        </div>
+      </div>
+      <%= f.submit debug_check_in_mode? ? "Update" : "Activate",
+            class: "px-5 py-2 bg-purple-600 text-white font-bold text-sm border-2 border-purple-600 hover:bg-purple-700 transition-colors cursor-pointer" %>
+    <% end %>
+  </div>
+</div>
+
 <!-- Quick actions -->
 <div class="neo-card-flush mb-6">
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between">

@@ -13,6 +13,7 @@ class TeamCheckInsController < ApplicationController
     @check_in.image.attach(params[:team_check_in][:image])
 
     if @check_in.save
+      session.delete(:debug_check_in_minutes)
       redirect_to root_path, notice: "Check-in submitted!"
     else
       render :new, status: :unprocessable_entity
