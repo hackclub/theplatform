@@ -22,7 +22,7 @@ function compressToJpeg(file) {
       var canvas = document.createElement("canvas");
       canvas.width = w; canvas.height = h;
       canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-      canvas.toBlob(function (blob) {
+      canvas.toBlob(function (blob) { if (!blob) { resolve(file); return; }
         var name = file.name.replace(/\.[^.]+$/, ".jpg");
         resolve(new File([blob], name, { type: "image/jpeg", lastModified: Date.now() }));
       }, "image/jpeg", QUALITY);
