@@ -94,8 +94,8 @@ class Submission < ApplicationRecord
   private
 
   def deduplicate_rapid_submissions
-    window = (created_at - 1.second)..(created_at + 1.second)
-    Submission.pending.where(user_id: user_id, created_at: window).order(:id).offset(1).destroy_all
+    window = created_at..(created_at + 1.second)
+    Submission.pending.where(user_id: user_id, created_at: window).order(:id).offset(1).delete_all
   end
 
   def media_size_within_limit
