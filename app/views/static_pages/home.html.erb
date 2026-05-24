@@ -352,7 +352,7 @@
           <% if @zone_first_submission&.media&.attached? %>
             <% blob = @zone_first_submission.media.blob %>
             <% if blob.content_type.start_with?("image/") %>
-              <%= image_tag @zone_first_submission.media.variant(resize_to_limit: [120, 120]),
+              <%= image_tag @zone_first_submission.media.variant(resize_to_limit: [120, 120], saver: { strip: false }),
                     class: "w-20 h-20 object-cover rounded-xl border-[3px] border-black flex-shrink-0" %>
             <% elsif blob.content_type.start_with?("video/") %>
               <video class="w-20 h-20 object-cover rounded-xl border-[3px] border-black bg-black flex-shrink-0" muted>

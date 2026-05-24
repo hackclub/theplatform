@@ -46,7 +46,7 @@
           <!-- Thumbnail -->
           <div class="flex-shrink-0 w-20 h-20">
             <% if ci.image.attached? %>
-              <%= image_tag ci.image.variant(resize_to_limit: [80, 80]),
+              <%= image_tag ci.image.variant(resize_to_limit: [80, 80], saver: { strip: false }),
                     class: "w-20 h-20 object-cover border-2 border-black" %>
             <% else %>
               <div class="w-20 h-20 bg-gray-100 border-2 border-gray-300 flex items-center justify-center text-gray-400 text-xs">

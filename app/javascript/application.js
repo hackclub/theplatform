@@ -3,8 +3,22 @@
 import "trix"
 import "@rails/actiontext"
 import { start } from "@rails/activestorage"
+import piexif from "piexifjs"
 
 start()
+
+function arrayBufferToBinaryString(buf) {
+  var bytes = new Uint8Array(buf);
+  var str = "";
+  for (var i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+  return str;
+}
+
+function binaryStringToBlob(str) {
+  var bytes = new Uint8Array(str.length);
+  for (var i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i);
+  return new Blob([bytes], { type: "image/jpeg" });
+}
 
 function compressToJpeg(file) {
   return new Promise(function (resolve) {
@@ -22,9 +36,30 @@ function compressToJpeg(file) {
       var canvas = document.createElement("canvas");
       canvas.width = w; canvas.height = h;
       canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-      canvas.toBlob(function (blob) { if (!blob) { resolve(file); return; }
+      canvas.toBlob(function (blob) {
+        if (!blob) { resolve(file); return; }
         var name = file.name.replace(/\.[^.]+$/, ".jpg");
-        resolve(new File([blob], name, { type: "image/jpeg", lastModified: Date.now() }));
+        var isJpeg = file.type === "image/jpeg" || file.type === "image/jpg";
+        if (!isJpeg) {
+          resolve(new File([blob], name, { type: "image/jpeg", lastModified: Date.now() }));
+          return;
+        }
+        // Preserve EXIF from the original JPEG. Canvas drawImage already applies
+        // visual orientation, so reset the orientation tag to 1 (upright) to
+        // avoid double-rotation in viewers that honour EXIF.
+        Promise.all([file.arrayBuffer(), blob.arrayBuffer()]).then(function(bufs) {
+          try {
+            var srcStr  = arrayBufferToBinaryString(bufs[0]);
+            var destStr = arrayBufferToBinaryString(bufs[1]);
+            var exifObj = piexif.load(srcStr);
+            if (exifObj["0th"]) exifObj["0th"][piexif.ImageIFD.Orientation] = 1;
+            var exifBytes = piexif.dump(exifObj);
+            var finalStr  = piexif.insert(exifBytes, destStr);
+            resolve(new File([binaryStringToBlob(finalStr)], name, { type: "image/jpeg", lastModified: Date.now() }));
+          } catch (_) {
+            resolve(new File([blob], name, { type: "image/jpeg", lastModified: Date.now() }));
+          }
+        });
       }, "image/jpeg", QUALITY);
     };
     img.onerror = function () { resolve(file); };
