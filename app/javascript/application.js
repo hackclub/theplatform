@@ -4,15 +4,6 @@ import "trix"
 import "@rails/actiontext"
 import { start, DirectUpload } from "@rails/activestorage"
 
-start()
-
-// Suppress activestorage's built-in "Error storing…" alert so our retry logic
-// is the only error surface. Without this, every failed attempt (including
-// intermediate ones) shows a native dialog before our catch block can retry.
-document.addEventListener("direct-upload:error", function(e) {
-  e.preventDefault();
-});
-
 const UPLOAD_MAX_ATTEMPTS = 3;
 const UPLOAD_RETRY_DELAY_MS = 3000;
 
@@ -36,10 +27,11 @@ function directUploadWithRetry(file, url, btn) {
   });
 }
 
-// Intercept form submissions containing direct-upload file inputs and handle
-// uploads manually so we can retry on failure. Runs in capture phase so it
-// fires before start()'s listener; form.submit() at the end bypasses JS
-// listeners, preventing start() from double-uploading.
+// Must be registered before start() so this capture-phase listener fires first.
+// start() also registers a capture-phase listener; whichever is registered first
+// fires first. We call stopImmediatePropagation to block start() from running,
+// then handle the upload ourselves with retry. form.submit() at the end is the
+// native method, which doesn't fire JS submit events, so start() never sees it.
 document.addEventListener("submit", async function (e) {
   const form = e.target;
   const inputs = Array.from(form.querySelectorAll("input[type=file][data-direct-upload-url]"))
@@ -70,6 +62,10 @@ document.addEventListener("submit", async function (e) {
     alert(`Error uploading file after ${UPLOAD_MAX_ATTEMPTS} attempts. Please check your connection and try again.`);
   }
 }, true);
+
+// Called after our submit listener so start()'s capture-phase listener is
+// registered second and never fires for forms we intercept.
+start()
 
 function compressToJpeg(file) {
   return new Promise(function (resolve) {
