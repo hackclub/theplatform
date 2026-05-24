@@ -6,6 +6,7 @@
   <% end %>
 
   <%= f.file_field :image, accept: "image/*", capture: "environment",
+        direct_upload: true, data: { compress_self: true },
         id: "check_in_image_input", class: "sr-only" %>
 
   <label for="check_in_image_input" id="check-in-label"
@@ -36,23 +37,38 @@
 
 <script>
   (function () {
-    var input   = document.getElementById("check_in_image_input");
-    var preview = document.getElementById("check-in-preview");
-    var img     = document.getElementById("check-in-preview-img");
-    var submit  = document.getElementById("check-in-submit");
-    var label   = document.getElementById("check-in-label");
+    var input     = document.getElementById("check_in_image_input");
+    var preview   = document.getElementById("check-in-preview");
+    var img       = document.getElementById("check-in-preview-img");
+    var submit    = document.getElementById("check-in-submit");
     var labelText = document.getElementById("check-in-label-text");
 
-    input.addEventListener("change", function () {
+    var currentPreviewUrl = null;
+
+    img.addEventListener("load", function () {
+      if (currentPreviewUrl) { URL.revokeObjectURL(currentPreviewUrl); currentPreviewUrl = null; }
+    });
+
+    input.addEventListener("change", async function () {
       var file = input.files[0];
       if (!file) return;
 
-      var url = URL.createObjectURL(file);
-      img.src = url;
+      labelText.querySelector("span:first-child").textContent = "Compressing\u2026";
+      labelText.querySelector("span:last-child").textContent  = "";
+      submit.classList.add("hidden");
+      preview.classList.add("hidden");
+
+      var compressed = await window.compressToJpeg(file);
+      var dt = new DataTransfer();
+      dt.items.add(compressed);
+      input.files = dt.files;
+
+      currentPreviewUrl = URL.createObjectURL(compressed);
+      img.src = currentPreviewUrl;
       preview.classList.remove("hidden");
       submit.classList.remove("hidden");
-      labelText.querySelector("span:first-child").textContent = file.name;
-      labelText.querySelector("span:last-child").textContent = "Tap to choose a different photo";
+      labelText.querySelector("span:first-child").textContent = compressed.name;
+      labelText.querySelector("span:last-child").textContent  = "Tap to choose a different photo";
     });
   })();
 </script>

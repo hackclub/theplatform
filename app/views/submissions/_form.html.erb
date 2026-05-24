@@ -4,11 +4,40 @@
     <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">
       Upload Media (image or video, max 25MB)
     </label>
-    <input type="file" name="submission[media]" accept="image/*,video/*" required
+    <input type="file" name="submission[media]" id="submission_media_input"
+           accept="image/*,video/*" required
+           data-direct-upload-url="<%= rails_direct_uploads_path %>"
+           data-compress-self="true"
            class="text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-2 file:border-black file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer">
     <p class="text-xs text-gray-500 mt-1.5">All team members must be included in the submitted media. One member may be absent if they are taking the photo or video.</p>
   </div>
-  <button type="submit" class="px-5 py-2.5 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black">
+  <button type="submit" id="submission-submit-btn"
+          class="px-5 py-2.5 bg-black text-white font-bold text-sm hover:bg-gray-800 transition-colors border-2 border-black disabled:opacity-50 disabled:cursor-not-allowed">
     Submit Claim
   </button>
 <% end %>
+
+<script>
+  (function () {
+    var input = document.getElementById("submission_media_input");
+    var btn   = document.getElementById("submission-submit-btn");
+    if (!input) return;
+
+    input.addEventListener("change", async function () {
+      var file = input.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+
+      btn.disabled = true;
+      btn.textContent = "Compressing\u2026";
+      try {
+        var compressed = await window.compressToJpeg(file);
+        var dt = new DataTransfer();
+        dt.items.add(compressed);
+        input.files = dt.files;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Claim";
+      }
+    });
+  })();
+</script>
