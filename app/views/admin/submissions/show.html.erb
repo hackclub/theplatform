@@ -439,7 +439,7 @@
               <td class="px-5 py-3">
                 <% if sub.media.attached? %>
                   <% if sub.media.blob.content_type.start_with?("image/") %>
-                    <%= image_tag sub.media.variant(resize_to_limit: [48, 48]),
+                    <%= image_tag sub.media.variant(resize_to_limit: [48, 48], saver: { strip: false }),
                           class: "w-12 h-12 object-cover border-2 border-black" %>
                   <% elsif sub.media.blob.content_type.start_with?("video/") %>
                     <span class="text-xs text-gray-500 font-mono">video</span>

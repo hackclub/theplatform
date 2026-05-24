@@ -108,7 +108,7 @@
 
                 <% if blob.content_type.start_with?("image/") %>
                   <div class="relative group">
-                    <%= image_tag submission.media.variant(resize_to_limit: [160, 160]),
+                    <%= image_tag submission.media.variant(resize_to_limit: [160, 160], saver: { strip: false }),
                           class: "w-40 h-40 object-cover border-2 border-black" %>
                     <button
                       onclick='event.stopPropagation(); openMediaModal("image", <%= media_url.to_json %>, <%= modal_meta.to_json %>)'
@@ -318,7 +318,7 @@
                   <% if blob.content_type.start_with?("image/") %>
                     <div class="relative group inline-block">
                       <%= link_to url_for(sub.media), target: "_blank", rel: "noopener" do %>
-                        <%= image_tag sub.media.variant(resize_to_limit: [64, 64]),
+                        <%= image_tag sub.media.variant(resize_to_limit: [64, 64], saver: { strip: false }),
                               class: "w-16 h-16 object-cover border-2 border-black" %>
                       <% end %>
                       <button
