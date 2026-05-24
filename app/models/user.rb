@@ -44,6 +44,7 @@ class User < ApplicationRecord
   has_many :challenges, foreign_key: :user_id, dependent: :nullify
   has_many :submissions, dependent: :nullify
   has_many :location_pings
+  has_one :last_location_ping, -> { order(id: :desc) }, class_name: "LocationPing"
 
   has_one :captain_team, class_name: "Team", foreign_key: :captain_id, inverse_of: :captain
   has_one :head_house, class_name: "House", foreign_key: :head_of_house_id, inverse_of: :head_of_house
@@ -111,6 +112,7 @@ class User < ApplicationRecord
 
 
   def far_from_team?
-    location_pings.last&.far_from_team?
+    ping = association(:last_location_ping).loaded? ? last_location_ping : location_pings.order(id: :desc).first
+    ping&.far_from_team?
   end
 end

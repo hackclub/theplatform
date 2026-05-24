@@ -5,14 +5,18 @@ class Admin::SubmissionsController < Admin::BaseController
     @review_all = params[:review_all] == "true"
 
     @submissions = Submission.pending
-                             .includes(:zone, :challenge, :team, :user, zone: :challenge)
+                             .includes(:zone, :challenge, :team, zone: :challenge,
+                                       user: :last_location_ping,
+                                       media_attachment: :blob)
                              .order(created_at: :asc)
 
     if !@review_all && current_user.head_house.present?
       @submissions = @submissions.where(team: current_user.head_house.teams)
     end
 
-    scope = Submission.includes(:zone, :challenge, :team, :user, :reviewed_by_user, zone: :challenge)
+    scope = Submission.includes(:zone, :challenge, :team, :reviewed_by_user, zone: :challenge,
+                                user: :last_location_ping,
+                                media_attachment: :blob)
 
     if params[:zone_q].present?
       scope = scope.joins(:zone).where(
@@ -23,7 +27,7 @@ class Admin::SubmissionsController < Admin::BaseController
     scope = scope.where(status: params[:status]) if params[:status].present?
 
     sort = params[:sort] == "oldest" ? :asc : :desc
-    @all_submissions = scope.order(created_at: sort)
+    @pagy_all_submissions, @all_submissions = pagy(:offset, scope.order(created_at: sort), limit: 50)
 
     if current_user.head_house.present?
       @house_submissions = scope.where(team: current_user.head_house.teams).order(created_at: sort)
