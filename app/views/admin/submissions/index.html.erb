@@ -77,6 +77,8 @@
                 class="pending-filter-btn px-3 py-1 text-xs font-bold border border-white/40 text-white/60 hover:bg-white/10 transition-colors">Zone</button>
         <button onclick="filterPendingQueue('general')" data-filter="general"
                 class="pending-filter-btn px-3 py-1 text-xs font-bold border border-white/40 text-white/60 hover:bg-white/10 transition-colors">General</button>
+        <button onclick="filterPendingQueue('closing')" data-filter="closing"
+                class="pending-filter-btn px-3 py-1 text-xs font-bold border border-white/40 text-white/60 hover:bg-white/10 transition-colors">Closing</button>
       </div>
       <span class="text-white/60 text-sm" id="pending-count">
         <%= @submissions.size %> pending
@@ -95,7 +97,8 @@
         <div class="px-6 py-6 hover:bg-gray-50 transition-colors cursor-pointer"
              onclick="window.location='<%= admin_submission_path(submission) %>'"
              data-turbo="false"
-             data-pending-type="<%= submission.zone_id? ? 'zone' : 'general' %>">
+             data-pending-type="<%= submission.zone_id? ? 'zone' : 'general' %>"
+             data-pending-closing="<%= submission.effective_challenge&.graded_at_closing? ? 'true' : 'false' %>">
           <div class="flex items-start gap-6">
 
             <!-- Media preview -->
@@ -206,7 +209,9 @@
   function filterPendingQueue(type) {
     const cards = document.querySelectorAll('#pending-queue-list [data-pending-type]');
     cards.forEach(card => {
-      card.style.display = (type === 'all' || card.dataset.pendingType === type) ? '' : 'none';
+      const matchesType    = type === 'all' || card.dataset.pendingType === type;
+      const matchesClosing = type !== 'closing' || card.dataset.pendingClosing === 'true';
+      card.style.display = (matchesType && matchesClosing) ? '' : 'none';
     });
 
     const visible = [...cards].filter(c => c.style.display !== 'none').length;
@@ -240,7 +245,7 @@
       <div>
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Challenge type</label>
         <%= select_tag :challenge_type,
-              options_for_select([["All", ""], ["Zone", "zone"], ["General", "general"]], params[:challenge_type]),
+              options_for_select([["All", ""], ["Zone", "zone"], ["General", "general"], ["Closing", "closing"]], params[:challenge_type]),
               class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
       </div>
       <div>

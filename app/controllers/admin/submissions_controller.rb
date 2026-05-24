@@ -29,6 +29,14 @@ class Admin::SubmissionsController < Admin::BaseController
     case params[:challenge_type]
     when "zone"    then scope = scope.where.not(zone_id: nil)
     when "general" then scope = scope.where(zone_id: nil)
+    when "closing"
+      closing_ids  = Challenge.where(graded_at_closing: true).pluck(:id)
+      closing_zone_ids = Zone.where(challenge_id: closing_ids).pluck(:id)
+      scope = scope.where(
+        "submissions.challenge_id IN (:ch) OR submissions.zone_id IN (:z)",
+        ch: closing_ids.presence || [ 0 ],
+        z:  closing_zone_ids.presence || [ 0 ]
+      )
     end
 
     sort = params[:sort] == "oldest" ? :asc : :desc
