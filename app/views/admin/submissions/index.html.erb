@@ -94,11 +94,11 @@
   <% else %>
     <div class="divide-y divide-gray-200" id="pending-queue-list">
       <% @submissions.each do |submission| %>
-        <div class="px-6 py-6 hover:bg-gray-50 transition-colors cursor-pointer"
-             onclick="window.location='<%= admin_submission_path(submission) %>'"
-             data-turbo="false"
-             data-pending-type="<%= submission.zone_id? ? 'zone' : 'general' %>"
-             data-pending-closing="<%= submission.effective_challenge&.graded_at_closing? ? 'true' : 'false' %>">
+        <a href="<%= admin_submission_path(submission) %>"
+           class="block px-6 py-6 hover:bg-gray-50 transition-colors"
+           data-turbo="false"
+           data-pending-type="<%= submission.zone_id? ? 'zone' : 'general' %>"
+           data-pending-closing="<%= submission.effective_challenge&.graded_at_closing? ? 'true' : 'false' %>">
           <div class="flex items-start gap-6">
 
             <!-- Media preview -->
@@ -198,7 +198,7 @@
             </div>
 
           </div>
-        </div>
+        </a>
       <% end %>
     </div>
     <p id="pending-empty-msg" class="hidden px-6 py-10 text-center text-gray-400">No submissions match this filter.</p>
@@ -206,6 +206,14 @@
 </div>
 
 <script>
+  function openRow(event, url) {
+    if (event.ctrlKey || event.metaKey) {
+      window.open(url, '_blank');
+    } else {
+      window.location = url;
+    }
+  }
+
   function filterPendingQueue(type) {
     const cards = document.querySelectorAll('#pending-queue-list [data-pending-type]');
     cards.forEach(card => {
@@ -301,7 +309,7 @@
         <tbody class="divide-y divide-gray-100">
           <% @all_submissions.each do |sub| %>
             <% status_classes = { "pending" => "bg-[#fbbf24] text-black", "approved" => "bg-green-100 text-green-800", "rejected" => "bg-red-100 text-red-700" } %>
-            <tr class="hover:bg-gray-50 transition-colors align-top cursor-pointer" onclick="window.location='<%= admin_submission_path(sub) %>'"
+            <tr class="hover:bg-gray-50 transition-colors align-top cursor-pointer" onclick="openRow(event, '<%= admin_submission_path(sub) %>')"
                 data-turbo="false">
               <td class="px-4 py-3 whitespace-nowrap">
                 <span class="badge-role <%= status_classes[sub.status] %>"><%= sub.status.capitalize %></span>
