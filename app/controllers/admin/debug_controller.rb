@@ -91,11 +91,9 @@ class Admin::DebugController < Admin::BaseController
     return redirect_to admin_debug_index_path, alert: "Could not find blob — invalid signed ID." unless blob
 
     details = "#{blob.filename} · #{blob.content_type} · #{ActiveSupport::NumberHelper.number_to_human_size(blob.byte_size)}"
-    in_storage = ActiveStorage::Blob.service.exist?(blob.key)
 
-    if in_storage
-      blob.purge
-      redirect_to admin_debug_index_path, notice: "R2 upload OK — #{details}. Blob purged."
+    if ActiveStorage::Blob.service.exist?(blob.key)
+      redirect_to rails_blob_url(blob), allow_other_host: true
     else
       blob.destroy
       redirect_to admin_debug_index_path, alert: "Upload did not reach R2 — file not found in storage (CORS may not be configured). #{details}"

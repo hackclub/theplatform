@@ -100,9 +100,9 @@
   <div class="px-6 py-5">
     <p class="text-sm text-gray-600 mb-4">
       Uploads a file directly to R2 using the exact same path as challenge media submissions
-      (client-side compression + ActiveStorage direct upload). The blob is purged immediately after verification.
+      (client-side compression + ActiveStorage direct upload). Opens the uploaded file in a new tab on success.
     </p>
-    <%= form_with url: test_r2_upload_admin_debug_index_path, method: :post, multipart: true do |f| %>
+    <%= form_with url: test_r2_upload_admin_debug_index_path, method: :post, multipart: true, data: { turbo: false }, html: { target: "_blank" } do |f| %>
       <div class="flex flex-wrap gap-3 items-end">
         <div>
           <label class="block text-xs font-bold uppercase text-gray-500 mb-1">File (image or video)</label>
