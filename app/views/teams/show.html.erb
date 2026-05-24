@@ -77,10 +77,45 @@
 </div>
 
 <!-- Submissions -->
+<%
+  sub_pts = @submissions.to_h do |sub|
+    pts = if sub.approved?
+      if sub.zone_id.present?
+        sub.claim&.points.to_i
+      else
+        ch = sub.effective_challenge
+        (ch.nil? || ch.live_event? || ch.graded_at_closing?) ? 0 : ch.value
+      end
+    else
+      0
+    end
+    [ sub.id, pts ]
+  end
+
+  cumulative_at = {}
+  running = 0
+  @submissions.sort_by(&:created_at).each do |sub|
+    running += sub_pts[sub.id]
+    cumulative_at[sub.id] = running
+  end
+  submission_total_pts = running
+
+  game_setting = GameSetting.instance
+  elapsed_hours = if game_setting.game_started? && game_setting.game_started_at.present?
+    (Time.current - game_setting.game_started_at) / 3600.0
+  end
+  pts_per_hour = (elapsed_hours && elapsed_hours > 0) ? (submission_total_pts.to_f / elapsed_hours).round(1) : nil
+%>
 <div class="neo-card-flush mb-5">
   <div class="px-5 py-3 border-b-2 border-black bg-black flex items-center justify-between">
     <p class="text-xs font-bold uppercase tracking-widest text-white/70">Submissions</p>
-    <span class="text-white/50 text-xs"><%= @submissions.count %></span>
+    <div class="flex items-center gap-3">
+      <% if pts_per_hour %>
+        <span class="text-white/50 text-xs"><%= pts_per_hour %> pts/hr</span>
+      <% end %>
+      <span class="text-white/50 text-xs"><%= submission_total_pts %> pts</span>
+      <span class="text-white/50 text-xs"><%= @submissions.count %></span>
+    </div>
   </div>
   <% if @submissions.empty? %>
     <p class="px-5 py-8 text-center text-gray-400 text-sm">No submissions yet.</p>
@@ -95,6 +130,12 @@
             <% end %>
             <p class="text-xs text-gray-400 truncate">by <%= link_to sub.user.display_name, user_path(sub.user), class: "hover:underline" %></p>
           </div>
+          <% if sub.approved? %>
+            <div class="text-right flex-shrink-0">
+              <p class="text-sm font-black text-green-700">+<%= sub_pts[sub.id] %></p>
+              <p class="text-xs text-gray-400"><%= cumulative_at[sub.id] %> total</p>
+            </div>
+          <% end %>
           <% if sub.approved? %>
             <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-green-100 text-green-800 border border-green-300 flex-shrink-0">Approved</span>
           <% else %>
