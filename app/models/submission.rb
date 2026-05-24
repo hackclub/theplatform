@@ -94,7 +94,7 @@ class Submission < ApplicationRecord
 
   def media_size_within_limit
     return unless media.attached?
-    errors.add(:media, "must be under 25MB") if media.blob.byte_size > 25.megabytes
+    errors.add(:media, "must be under 512MB") if media.blob.byte_size > 512.megabytes
   end
 
   def must_have_zone_or_challenge

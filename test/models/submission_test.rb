@@ -85,17 +85,16 @@ class SubmissionTest < ActiveSupport::TestCase
 
   # ── media size limit ──────────────────────────────────────────────────────
 
-  test "rejects media larger than 25 MB" do
+  test "rejects media larger than 512 MB" do
     sub = Submission.new(team: @team, user: @user, zone: @zone)
-    # Attach 26 MB of fake content — Active Storage records byte_size from the io
-    attach_media(sub, content: "x" * (26.megabytes + 1))
+    attach_media(sub, content: "x" * (512.megabytes + 1))
     assert_not sub.valid?
-    assert_includes sub.errors[:media], "must be under 25MB"
+    assert_includes sub.errors[:media], "must be under 512MB"
   end
 
-  test "accepts media of exactly 25 MB" do
+  test "accepts media of exactly 512 MB" do
     sub = Submission.new(team: @team, user: @user, zone: @zone)
-    attach_media(sub, content: "x" * 25.megabytes)
+    attach_media(sub, content: "x" * 512.megabytes)
     assert sub.valid?, sub.errors.full_messages.join(", ")
   end
 
