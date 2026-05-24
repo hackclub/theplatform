@@ -56,15 +56,10 @@ class Zone
     end
 
     def duration_seconds
-      setting = GameSetting.instance
-      effective_now = if setting.points_frozen?
-        setting.points_frozen_at
-      elsif setting.night_mode?
-        setting.night_mode_started_at
-      else
-        Time.now
-      end
-      [ (claim_end || effective_now) - claim_start, 0 ].max
+      effective_end = claim_end || Time.now
+      raw = effective_end - claim_start
+      paused = GamePause.total_paused_seconds(claim_start, effective_end)
+      [ raw - paused, 0 ].max
     end
 
     def points

@@ -4,6 +4,7 @@
 # Database name: primary
 #
 #  id                 :bigint           not null, primary key
+#  color              :string           default("#ef4444"), not null
 #  description        :text
 #  latitude           :decimal(10, 7)   not null
 #  longitude          :decimal(10, 7)   not null

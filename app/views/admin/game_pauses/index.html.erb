@@ -1,0 +1,115 @@
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Pause Ledger</h1>
+    <p class="text-gray-600 mt-2">All point-accrual pauses. Zone claims do not earn pts/hr during any pause interval.</p>
+  </div>
+</div>
+
+<%= render 'admin/nav' %>
+
+<% if @new_pause.errors.any? %>
+  <div class="neo-card border-red-500 bg-red-50 mb-6">
+    <ul class="list-disc list-inside text-red-600 text-sm space-y-1 p-4">
+      <% @new_pause.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<!-- Add pause form -->
+<div class="neo-card-flush mb-8">
+  <div class="bg-black text-white px-6 py-4">
+    <h2 class="text-xl font-bold">Add Pause Manually</h2>
+  </div>
+  <div class="px-6 py-6">
+    <%= form_with model: [:admin, @new_pause], url: admin_game_pauses_path, method: :post do |f| %>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="filter-label">Started At</label>
+          <%= f.datetime_local_field :started_at,
+                value: @new_pause.started_at&.strftime("%Y-%m-%dT%H:%M"),
+                class: "filter-input w-full" %>
+        </div>
+        <div>
+          <label class="filter-label">Ended At <span class="text-gray-400 font-normal">(leave blank for ongoing)</span></label>
+          <%= f.datetime_local_field :ended_at,
+                value: @new_pause.ended_at&.strftime("%Y-%m-%dT%H:%M"),
+                class: "filter-input w-full" %>
+        </div>
+        <div>
+          <label class="filter-label">Note</label>
+          <%= f.text_field :note, placeholder: "e.g. Lunch break", class: "filter-input w-full" %>
+        </div>
+      </div>
+      <div class="mt-4">
+        <%= f.submit "Add Pause", class: "btn-dark" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Ledger table -->
+<div class="neo-card-flush">
+  <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold">All Pauses (<%= @game_pauses.count %>)</h2>
+    <% ongoing_count = @game_pauses.count(&:ongoing?) %>
+    <% if ongoing_count > 0 %>
+      <span class="text-sm font-bold bg-yellow-400 text-black px-3 py-1 rounded-full"><%= ongoing_count %> ongoing</span>
+    <% end %>
+  </div>
+
+  <% if @game_pauses.empty? %>
+    <div class="px-6 py-12 text-center text-gray-400">No pauses recorded yet.</div>
+  <% else %>
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b-2 border-black bg-gray-50 text-left">
+          <th class="px-6 py-3 font-bold">Started At</th>
+          <th class="px-6 py-3 font-bold">Ended At</th>
+          <th class="px-6 py-3 font-bold">Duration</th>
+          <th class="px-6 py-3 font-bold">Note</th>
+          <th class="px-6 py-3 font-bold">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @game_pauses.each do |pause| %>
+          <tr class="border-b border-gray-200 <%= pause.ongoing? ? 'bg-yellow-50' : '' %>">
+            <td class="px-6 py-4 font-mono text-xs"><%= pause.started_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
+            <td class="px-6 py-4 font-mono text-xs">
+              <% if pause.ongoing? %>
+                <span class="inline-flex items-center gap-1 font-bold text-yellow-700">
+                  <span class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse inline-block"></span>
+                  Ongoing
+                </span>
+              <% else %>
+                <%= pause.ended_at.strftime("%Y-%m-%d %H:%M:%S") %>
+              <% end %>
+            </td>
+            <td class="px-6 py-4 text-gray-600">
+              <%
+                secs = pause.duration_seconds.to_i
+                h = secs / 3600
+                m = (secs % 3600) / 60
+                s = secs % 60
+              %>
+              <%= format("%dh %02dm %02ds", h, m, s) %>
+            </td>
+            <td class="px-6 py-4 text-gray-700"><%= pause.note.presence || "—" %></td>
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-2">
+                <% if pause.ongoing? %>
+                  <%= button_to "Close Now", close_admin_game_pause_path(pause), method: :post,
+                        class: "px-3 py-1 bg-black text-white text-xs font-bold rounded hover:bg-gray-800 transition-colors" %>
+                <% end %>
+                <%= button_to "Delete", admin_game_pause_path(pause), method: :delete,
+                      class: "px-3 py-1 border-2 border-black text-black text-xs font-bold rounded hover:bg-gray-100 transition-colors",
+                      data: { turbo_confirm: "Remove this pause? This will affect point calculations retroactively." } %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

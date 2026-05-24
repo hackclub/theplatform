@@ -3,15 +3,15 @@
 # Table name: teams
 # Database name: primary
 #
-#  id             :bigint           not null, primary key
-#  airtag_slug    :string
-#  last_synced_at :datetime
-#  name           :string
-#  number         :integer          not null
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  captain_id     :bigint
-#  house_id       :bigint           not null
+#  id                :bigint           not null, primary key
+#  airtag_slug       :string
+#  force_geolocation :boolean          default(FALSE), not null
+#  last_synced_at    :datetime
+#  number            :integer          not null
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  captain_id        :bigint
+#  house_id          :bigint           not null
 #
 # Indexes
 #

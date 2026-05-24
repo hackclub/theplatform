@@ -84,6 +84,9 @@ Rails.application.routes.draw do
       post :import
     end
     resources :map_pins, only: [ :index, :create, :destroy ]
+    resources :game_pauses, only: [ :index, :create, :update, :destroy ] do
+      member { post :close }
+    end
   end
   get "/auth/hack_club/callback", to: "sessions#create"
   get "/auth/failure", to: "sessions#failure"

@@ -9,6 +9,7 @@
 #  game_started            :boolean          default(FALSE), not null
 #  game_started_at         :datetime
 #  night_mode              :boolean          default(FALSE), not null
+#  night_mode_started_at   :datetime
 #  points_frozen           :boolean          default(FALSE), not null
 #  points_frozen_at        :datetime
 #  read_only               :boolean          default(FALSE), not null
@@ -20,6 +21,9 @@ class GameSetting < ApplicationRecord
   before_save :track_game_started_at
   before_save :track_points_frozen_at
   before_save :track_night_mode_started_at
+
+  after_save :sync_freeze_pause
+  after_save :sync_night_mode_pause
 
   def self.instance
     first_or_create!(game_started: false)
@@ -40,5 +44,23 @@ class GameSetting < ApplicationRecord
   def track_night_mode_started_at
     return unless night_mode_changed?
     self.night_mode_started_at = night_mode? ? Time.current : nil
+  end
+
+  def sync_freeze_pause
+    return unless saved_change_to_points_frozen?
+    if points_frozen?
+      GamePause.create!(started_at: points_frozen_at, note: "Points frozen")
+    else
+      GamePause.ongoing.where(note: "Points frozen").order(:started_at).last&.update!(ended_at: Time.current)
+    end
+  end
+
+  def sync_night_mode_pause
+    return unless saved_change_to_night_mode?
+    if night_mode?
+      GamePause.create!(started_at: night_mode_started_at, note: "Night mode")
+    else
+      GamePause.ongoing.where(note: "Night mode").order(:started_at).last&.update!(ended_at: Time.current)
+    end
   end
 end
