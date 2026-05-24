@@ -25,12 +25,16 @@ class SubmissionsController < ApplicationController
     submission = Submission.new(zone: zone, user: current_user, team: team)
     submission.media.attach(params[:submission][:media])
 
-    if submission.save
-      zone.pending! if zone.unclaimed?
-      zone.challenged! if zone.claimed?
-      redirect_to root_path, notice: "Submission received! An admin will review it shortly."
-    else
-      redirect_to root_path, alert: submission.errors.full_messages.to_sentence
+    begin
+      if submission.save
+        zone.pending! if zone.unclaimed?
+        zone.challenged! if zone.claimed?
+        redirect_to root_path, notice: "Submission received! An admin will review it shortly."
+      else
+        redirect_to root_path, alert: submission.errors.full_messages.to_sentence
+      end
+    rescue ActiveRecord::RecordNotUnique
+      redirect_to root_path, alert: "Your team already has a pending submission for this zone."
     end
   end
 
@@ -54,10 +58,14 @@ class SubmissionsController < ApplicationController
     )
     submission.media.attach(params[:submission][:media])
 
-    if submission.save
-      redirect_to root_path, notice: "Submission received! An admin will review it shortly."
-    else
-      redirect_to root_path, alert: submission.errors.full_messages.to_sentence
+    begin
+      if submission.save
+        redirect_to root_path, notice: "Submission received! An admin will review it shortly."
+      else
+        redirect_to root_path, alert: submission.errors.full_messages.to_sentence
+      end
+    rescue ActiveRecord::RecordNotUnique
+      redirect_to root_path, alert: "Your team already has a pending submission for this challenge."
     end
   end
 end
