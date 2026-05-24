@@ -36,6 +36,7 @@ window.compressToJpeg = compressToJpeg;
 
 // Global handler for direct-upload image inputs that don't have their own compression script.
 // Inputs that manage their own compression set data-compress-self="true" to opt out.
+var compressionTokens = new WeakMap();
 document.addEventListener("change", async function (e) {
   var input = e.target;
   if (input.type !== "file") return;
@@ -44,17 +45,23 @@ document.addEventListener("change", async function (e) {
   var file = input.files[0];
   if (!file || !file.type.startsWith("image/")) return;
 
+  var token = (compressionTokens.get(input) || 0) + 1;
+  compressionTokens.set(input, token);
+
   var btn = input.closest("form") && input.closest("form").querySelector("[type=submit]");
   var originalLabel = btn && btn.textContent;
   if (btn) { btn.disabled = true; btn.textContent = "Compressing…"; }
 
   try {
     var compressed = await compressToJpeg(file);
+    if (compressionTokens.get(input) !== token) return;
     var dt = new DataTransfer();
     dt.items.add(compressed);
     input.files = dt.files;
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = originalLabel; }
+    if (compressionTokens.get(input) === token) {
+      if (btn) { btn.disabled = false; btn.textContent = originalLabel; }
+    }
   }
 });
 
