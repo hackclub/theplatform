@@ -64,7 +64,7 @@ class Zone
       else
         Time.now
       end
-      (claim_end || effective_now) - claim_start
+      [ (claim_end || effective_now) - claim_start, 0 ].max
     end
 
     def points
