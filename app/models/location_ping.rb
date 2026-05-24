@@ -43,7 +43,7 @@ class LocationPing < ApplicationRecord
       last_zone = stale_previous ? nil : Zone.from_location_ping(last_ping)
       current_zone = Zone.from_location_ping(self)
 
-      if current_zone.present? && !stale_previous && current_zone != last_zone
+      if current_zone.present? && !stale_previous && current_zone != last_zone && !GameSetting.instance.read_only?
         team.users.each do |user|
           Notification.create!(user:, notifiable: self, message: "You've entered a new zone: #{current_zone.name}! This zone is *#{current_zone.status}*.", link: Rails.application.routes.url_helpers.map_url)
         end
