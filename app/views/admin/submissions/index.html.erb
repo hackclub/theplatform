@@ -234,6 +234,104 @@
   }
 </script>
 
+<% if @duplicate_groups.any? %>
+<!-- Duplicate Submissions -->
+<div class="neo-card-flush mb-8">
+  <div class="bg-red-700 text-white px-6 py-4 flex items-center justify-between">
+    <div>
+      <h2 class="text-xl font-bold">Potential Duplicate Submissions</h2>
+      <p class="text-red-200 text-sm mt-0.5">Groups of pending submissions from the same person within 1 second of each other</p>
+    </div>
+    <span class="text-red-200 text-sm"><%= @duplicate_groups.size %> group(s)</span>
+  </div>
+
+  <%= form_with url: destroy_duplicates_admin_submissions_path, method: :post, id: "duplicates-form" do |f| %>
+    <div class="divide-y divide-gray-200">
+      <% @duplicate_groups.each_with_index do |group, group_idx| %>
+        <div class="px-6 py-4">
+          <div class="flex items-center gap-3 mb-3">
+            <p class="text-xs font-bold uppercase text-gray-500">
+              <%= group.first.user.name %> &mdash; <%= group.first.team.name %>
+              &mdash; <%= group.size %> submissions within 1s
+            </p>
+            <button type="button"
+                    onclick="selectDuplicateGroup(<%= group_idx %>, true)"
+                    class="text-xs underline text-gray-500 hover:text-black">select all</button>
+            <button type="button"
+                    onclick="selectDuplicateGroup(<%= group_idx %>, false)"
+                    class="text-xs underline text-gray-500 hover:text-black">deselect all</button>
+          </div>
+          <div class="flex flex-col gap-2">
+            <% group.each do |sub| %>
+              <label class="flex items-center gap-3 p-3 border-2 border-gray-200 hover:border-black cursor-pointer transition-colors has-[:checked]:border-red-500 has-[:checked]:bg-red-50">
+                <input type="checkbox" name="submission_ids[]" value="<%= sub.id %>"
+                       data-group="<%= group_idx %>"
+                       class="w-4 h-4 accent-red-600 flex-shrink-0">
+                <div class="flex-1 min-w-0 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                  <div>
+                    <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">ID</p>
+                    <p class="font-mono text-black">#<%= sub.id %></p>
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">Challenge</p>
+                    <p class="text-black truncate"><%= sub.effective_challenge&.title || "—" %></p>
+                    <% if sub.zone %>
+                      <p class="text-xs text-gray-400 font-mono"><%= sub.zone.external_id %></p>
+                    <% end %>
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold uppercase text-gray-400 mb-0.5">Submitted</p>
+                    <p class="text-black font-mono text-xs"><%= sub.created_at.strftime("%H:%M:%S.%3N") %></p>
+                  </div>
+                  <div>
+                    <% if sub.media.attached? %>
+                      <% blob = sub.media.blob %>
+                      <% if blob.content_type.start_with?("image/") %>
+                        <%= image_tag sub.media.variant(resize_to_limit: [64, 64]),
+                              class: "w-16 h-16 object-cover border-2 border-black" %>
+                      <% else %>
+                        <p class="text-xs text-gray-500"><%= blob.content_type %></p>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </div>
+                <%= link_to "View →", admin_submission_path(sub),
+                      class: "text-xs font-bold underline text-gray-500 hover:text-black flex-shrink-0",
+                      onclick: "event.stopPropagation()",
+                      data: { turbo: false } %>
+              </label>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="px-6 py-4 bg-gray-50 border-t-2 border-gray-200 flex items-center gap-4">
+      <button type="submit"
+              class="px-5 py-2 bg-red-600 text-white font-bold text-sm border-2 border-red-700 hover:bg-red-700 transition-colors"
+              onclick="return confirm('Delete the selected submissions? This cannot be undone.')">
+        Delete selected
+      </button>
+      <p class="text-xs text-gray-500" id="dup-selected-count">0 selected</p>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  function selectDuplicateGroup(groupIdx, check) {
+    document.querySelectorAll(`[data-group="${groupIdx}"]`).forEach(cb => cb.checked = check);
+    updateDupCount();
+  }
+
+  function updateDupCount() {
+    const n = document.querySelectorAll('#duplicates-form input[type=checkbox]:checked').length;
+    document.getElementById('dup-selected-count').textContent = `${n} selected`;
+  }
+
+  document.getElementById('duplicates-form')?.addEventListener('change', updateDupCount);
+</script>
+<% end %>
+
 <!-- Shared Filters -->
 <div class="neo-card-flush mb-8">
   <div class="px-6 py-4 bg-gray-50 border-b-2 border-gray-200">

@@ -57,6 +57,7 @@ Rails.application.routes.draw do
     end
     resources :submissions, only: [ :index, :show, :update ] do
       member { post :disqualify }
+      collection { post :destroy_duplicates }
     end
     resources :check_ins, only: [ :index, :show ]
     resources :debug, only: [ :index ] do

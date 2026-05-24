@@ -14,6 +14,8 @@ class Admin::SubmissionsController < Admin::BaseController
       @submissions = @submissions.where(team: current_user.head_house.teams)
     end
 
+    @duplicate_groups = find_duplicate_groups(@submissions)
+
     scope = Submission.includes(:zone, :challenge, :team, :reviewed_by_user, zone: :challenge,
                                 user: :last_location_ping,
                                 media_attachment: :blob)
@@ -107,6 +109,12 @@ class Admin::SubmissionsController < Admin::BaseController
     end
   end
 
+  def destroy_duplicates
+    ids = Array(params[:submission_ids]).map(&:to_i).uniq
+    deleted = Submission.pending.where(id: ids).destroy_all
+    redirect_to admin_submissions_path, notice: "Deleted #{deleted.size} duplicate submission(s)."
+  end
+
   def disqualify
     return redirect_to admin_submission_path(@submission), alert: "Only approved submissions can be disqualified." unless @submission.approved?
 
@@ -151,6 +159,28 @@ class Admin::SubmissionsController < Admin::BaseController
 
   def set_submission
     @submission = Submission.find(params[:id])
+  end
+
+  def find_duplicate_groups(submissions)
+    by_user = submissions.to_a.group_by(&:user_id)
+    groups = []
+
+    by_user.each_value do |subs|
+      sorted = subs.sort_by(&:created_at)
+      cluster = [ sorted.first ]
+
+      sorted[1..].each do |sub|
+        if sub.created_at <= cluster.last.created_at + 1.second
+          cluster << sub
+        else
+          groups << cluster if cluster.size > 1
+          cluster = [ sub ]
+        end
+      end
+      groups << cluster if cluster.size > 1
+    end
+
+    groups
   end
 
   def approve_submission
