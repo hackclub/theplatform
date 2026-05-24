@@ -6,6 +6,13 @@ import { start, DirectUpload } from "@rails/activestorage"
 
 start()
 
+// Suppress activestorage's built-in "Error storing…" alert so our retry logic
+// is the only error surface. Without this, every failed attempt (including
+// intermediate ones) shows a native dialog before our catch block can retry.
+document.addEventListener("direct-upload:error", function(e) {
+  e.preventDefault();
+});
+
 const UPLOAD_MAX_ATTEMPTS = 3;
 const UPLOAD_RETRY_DELAY_MS = 3000;
 
