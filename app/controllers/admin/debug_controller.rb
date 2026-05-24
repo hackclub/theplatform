@@ -83,6 +83,20 @@ class Admin::DebugController < Admin::BaseController
     redirect_to admin_debug_index_path, notice: "CheckInReminderJob ran — check Slack for any messages sent."
   end
 
+  def test_r2_upload
+    signed_id = params.dig(:r2_test, :media).presence
+    return redirect_to admin_debug_index_path, alert: "No file received — direct upload may have failed." unless signed_id
+
+    blob = ActiveStorage::Blob.find_signed(signed_id)
+    return redirect_to admin_debug_index_path, alert: "Could not find blob — invalid signed ID." unless blob
+
+    details = "#{blob.filename} · #{blob.content_type} · #{ActiveSupport::NumberHelper.number_to_human_size(blob.byte_size)}"
+    blob.purge
+    redirect_to admin_debug_index_path, notice: "R2 upload OK — #{details}. Blob purged."
+  rescue ActiveSupport::MessageVerifier::InvalidSignature
+    redirect_to admin_debug_index_path, alert: "Invalid signed ID — upload did not reach R2."
+  end
+
   def send_test_reminder
     unless current_user.slack_id.present?
       return redirect_to admin_debug_index_path, alert: "Your account has no Slack ID — can't send a DM."

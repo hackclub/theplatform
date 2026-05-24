@@ -69,6 +69,7 @@ Rails.application.routes.draw do
         delete :clear_debug_check_in
         post :set_mock_live_event
         delete :clear_mock_live_event
+        post :test_r2_upload
       end
     end
     resources :versions, only: [ :index ]
