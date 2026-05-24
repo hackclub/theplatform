@@ -56,6 +56,7 @@ class Submission < ApplicationRecord
   scope :general, -> { where(zone_id: nil) }
 
   after_create_commit -> { ExtractExifJob.perform_later(media.blob.id) if media.attached? }
+  after_create_commit :deduplicate_rapid_submissions
 
   after_update_commit if: -> { status_previously_changed?(to: :approved) } do
     message = "Your team's submission for \"#{effective_challenge.title}\" was approved!"
@@ -91,6 +92,11 @@ class Submission < ApplicationRecord
   end
 
   private
+
+  def deduplicate_rapid_submissions
+    window = created_at..(created_at + 1.second)
+    Submission.pending.where(user_id: user_id, created_at: window).order(:id).offset(1).delete_all
+  end
 
   def media_size_within_limit
     return unless media.attached?

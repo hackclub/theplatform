@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_24_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_24_121339) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -324,6 +324,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_24_000001) do
     t.index ["reviewed_by_user_id"], name: "index_submissions_on_reviewed_by_user_id"
     t.index ["team_id"], name: "index_submissions_on_team_id"
     t.index ["user_id"], name: "index_submissions_on_user_id"
+    t.index "user_id, ((EXTRACT(epoch FROM created_at))::integer)", name: "index_submissions_on_user_rate_limit", unique: true, where: "(status = 0)"
     t.index ["zone_id", "team_id"], name: "index_submissions_unique_pending_per_team_zone", unique: true, where: "(status = 0)"
     t.index ["zone_id"], name: "index_submissions_on_zone_id"
   end
