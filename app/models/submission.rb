@@ -25,7 +25,6 @@
 #  index_submissions_on_reviewed_by_user_id        (reviewed_by_user_id)
 #  index_submissions_on_team_id                    (team_id)
 #  index_submissions_on_user_id                    (user_id)
-#  index_submissions_on_user_rate_limit            (user_id, ((EXTRACT(epoch FROM created_at))::integer)) UNIQUE
 #  index_submissions_on_zone_id                    (zone_id)
 #  index_submissions_unique_pending_per_team_zone  (zone_id,team_id) UNIQUE WHERE (status = 0)
 #
@@ -57,6 +56,7 @@ class Submission < ApplicationRecord
   scope :general, -> { where(zone_id: nil) }
 
   after_create_commit -> { ExtractExifJob.perform_later(media.blob.id) if media.attached? }
+  after_create_commit :deduplicate_rapid_submissions
 
   after_update_commit if: -> { status_previously_changed?(to: :approved) } do
     message = "Your team's submission for \"#{effective_challenge.title}\" was approved!"
@@ -92,6 +92,11 @@ class Submission < ApplicationRecord
   end
 
   private
+
+  def deduplicate_rapid_submissions
+    window = (created_at - 1.second)..(created_at + 1.second)
+    Submission.pending.where(user_id: user_id, created_at: window).order(:id).offset(1).destroy_all
+  end
 
   def media_size_within_limit
     return unless media.attached?

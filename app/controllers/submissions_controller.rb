@@ -1,14 +1,7 @@
 class SubmissionsController < ApplicationController
-  rescue_from ActiveRecord::RecordNotUnique do
-    redirect_to root_path
-  end
-
   def create
     setting = GameSetting.instance
     return redirect_to root_path, alert: "Submissions are currently disabled." if setting.read_only?
-
-    last = Submission.where(user_id: current_user.id).order(:created_at).last
-    return redirect_to root_path, alert: "Please wait a moment before submitting again." if last&.created_at&.> 1.second.ago
 
     if params[:submission][:challenge_id].present?
       create_general
