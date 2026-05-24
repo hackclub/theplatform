@@ -69,23 +69,33 @@
 <div class="neo-card-flush mb-8">
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
     <h2 class="text-xl font-bold">Pending Review Queue</h2>
-    <span class="text-white/60 text-sm">
-      <%= @submissions.size %> pending
-      <% if current_user.head_house.present? %>
-        | <%= @review_all ? link_to("see only my house", admin_submissions_path(review_all: false), class: "underline") : link_to("see all", admin_submissions_path(review_all: true), class: "underline") %>
-      <% end %>
-    </span>
-
+    <div class="flex items-center gap-4">
+      <div class="flex gap-1" id="pending-type-filter">
+        <button onclick="filterPendingQueue('all')" data-filter="all"
+                class="pending-filter-btn px-3 py-1 text-xs font-bold border border-white/40 text-white bg-white/20 transition-colors">All</button>
+        <button onclick="filterPendingQueue('zone')" data-filter="zone"
+                class="pending-filter-btn px-3 py-1 text-xs font-bold border border-white/40 text-white/60 hover:bg-white/10 transition-colors">Zone</button>
+        <button onclick="filterPendingQueue('general')" data-filter="general"
+                class="pending-filter-btn px-3 py-1 text-xs font-bold border border-white/40 text-white/60 hover:bg-white/10 transition-colors">General</button>
+      </div>
+      <span class="text-white/60 text-sm" id="pending-count">
+        <%= @submissions.size %> pending
+        <% if current_user.head_house.present? %>
+          | <%= @review_all ? link_to("see only my house", admin_submissions_path(review_all: false), class: "underline") : link_to("see all", admin_submissions_path(review_all: true), class: "underline") %>
+        <% end %>
+      </span>
+    </div>
   </div>
 
   <% if @submissions.empty? %>
     <p class="px-6 py-12 text-center text-gray-400">No pending submissions.</p>
   <% else %>
-    <div class="divide-y divide-gray-200">
+    <div class="divide-y divide-gray-200" id="pending-queue-list">
       <% @submissions.each do |submission| %>
         <div class="px-6 py-6 hover:bg-gray-50 transition-colors cursor-pointer"
              onclick="window.location='<%= admin_submission_path(submission) %>'"
-             data-turbo="false">
+             data-turbo="false"
+             data-pending-type="<%= submission.zone_id? ? 'zone' : 'general' %>">
           <div class="flex items-start gap-6">
 
             <!-- Media preview -->
@@ -188,8 +198,28 @@
         </div>
       <% end %>
     </div>
+    <p id="pending-empty-msg" class="hidden px-6 py-10 text-center text-gray-400">No submissions match this filter.</p>
   <% end %>
 </div>
+
+<script>
+  function filterPendingQueue(type) {
+    const cards = document.querySelectorAll('#pending-queue-list [data-pending-type]');
+    cards.forEach(card => {
+      card.style.display = (type === 'all' || card.dataset.pendingType === type) ? '' : 'none';
+    });
+
+    const visible = [...cards].filter(c => c.style.display !== 'none').length;
+    document.getElementById('pending-empty-msg').classList.toggle('hidden', visible > 0);
+
+    document.querySelectorAll('.pending-filter-btn').forEach(btn => {
+      const active = btn.dataset.filter === type;
+      btn.classList.toggle('bg-white/20', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('text-white/60', !active);
+    });
+  }
+</script>
 
 <!-- Shared Filters -->
 <div class="neo-card-flush mb-8">
