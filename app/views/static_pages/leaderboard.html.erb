@@ -3,6 +3,10 @@
 <div class="pt-2 pb-4">
   <h1 class="text-2xl font-black tracking-tight mb-6 px-1">Leaderboard</h1>
 
+  <% if @admin_scores_closed %>
+    <div class="neo-card-flush px-5 py-4 text-sm text-amber-700 bg-amber-50 border border-amber-200 mb-4">Scores are currently hidden from players. You can see them because you're an admin.</div>
+  <% end %>
+
   <% if @closed_score %>
     <div class="neo-card-flush px-5 py-4 text-sm text-gray-500 italic">Scores are hidden.</div>
   <% else %>

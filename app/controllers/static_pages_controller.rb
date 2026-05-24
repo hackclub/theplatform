@@ -29,7 +29,9 @@ class StaticPagesController < ApplicationController
   end
 
   def leaderboard
-    @closed_score = GameSetting.instance.closed_score?
+    scores_closed = GameSetting.instance.closed_score?
+    @admin_scores_closed = scores_closed && current_user&.admin?
+    @closed_score = scores_closed && !current_user&.admin?
     load_leaderboard
     @recent_submissions = Submission.where(status: [ :approved, :rejected ])
                                     .includes(:user, :team, :challenge, zone: :challenge)
