@@ -5,7 +5,7 @@ class TeamsController < ApplicationController
   def show
     @submissions = Submission.where(team: @team)
                              .where.not(status: :pending)
-                             .includes(:challenge, :user, { zone: :challenge })
+                             .includes(:challenge, :user, { zone: :challenge }, :claim)
                              .order(created_at: :desc)
     @pings = @team.location_pings.order(:pinged_at)
     @point_adjustments = @team.point_adjustments.includes(:admin_user).order(created_at: :desc) if current_user.admin?
