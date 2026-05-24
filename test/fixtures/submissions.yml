@@ -31,6 +31,7 @@
 #  index_submissions_on_reviewed_by_user_id        (reviewed_by_user_id)
 #  index_submissions_on_team_id                    (team_id)
 #  index_submissions_on_user_id                    (user_id)
+#  index_submissions_on_user_rate_limit            (user_id, ((EXTRACT(epoch FROM created_at))::integer)) UNIQUE
 #  index_submissions_on_zone_id                    (zone_id)
 #  index_submissions_unique_pending_per_team_zone  (zone_id,team_id) UNIQUE WHERE (status = 0)
 #
