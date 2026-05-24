@@ -2,9 +2,67 @@
 
 import "trix"
 import "@rails/actiontext"
-import { start } from "@rails/activestorage"
+import { start, DirectUpload } from "@rails/activestorage"
 
 start()
+
+const UPLOAD_MAX_ATTEMPTS = 3;
+const UPLOAD_RETRY_DELAY_MS = 3000;
+
+function directUploadWithRetry(file, url, btn) {
+  return new Promise(async (resolve, reject) => {
+    for (let attempt = 1; attempt <= UPLOAD_MAX_ATTEMPTS; attempt++) {
+      if (attempt > 1) {
+        if (btn) btn.textContent = `Upload failed — retrying (${attempt}/${UPLOAD_MAX_ATTEMPTS})…`;
+        await new Promise(r => setTimeout(r, UPLOAD_RETRY_DELAY_MS));
+      }
+      try {
+        const blob = await new Promise((res, rej) => {
+          new DirectUpload(file, url).create((err, b) => err ? rej(err) : res(b));
+        });
+        resolve(blob);
+        return;
+      } catch (err) {
+        if (attempt === UPLOAD_MAX_ATTEMPTS) reject(err);
+      }
+    }
+  });
+}
+
+// Intercept form submissions containing direct-upload file inputs and handle
+// uploads manually so we can retry on failure. Runs in capture phase so it
+// fires before start()'s listener; form.submit() at the end bypasses JS
+// listeners, preventing start() from double-uploading.
+document.addEventListener("submit", async function (e) {
+  const form = e.target;
+  const inputs = Array.from(form.querySelectorAll("input[type=file][data-direct-upload-url]"))
+    .filter(i => i.files.length > 0 && !i.disabled);
+  if (!inputs.length) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const btn = form.querySelector("[type=submit]");
+  const originalText = btn && btn.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = "Uploading…"; }
+
+  try {
+    for (const input of inputs) {
+      const blob = await directUploadWithRetry(input.files[0], input.dataset.directUploadUrl, btn);
+      const hidden = document.createElement("input");
+      hidden.type = "hidden";
+      hidden.name = input.name;
+      hidden.value = blob.signed_id;
+      input.insertAdjacentElement("afterend", hidden);
+      input.disabled = true;
+    }
+    if (btn) btn.textContent = "Submitting…";
+    form.submit();
+  } catch (err) {
+    if (btn) { btn.disabled = false; btn.textContent = originalText; }
+    alert(`Error uploading file after ${UPLOAD_MAX_ATTEMPTS} attempts. Please check your connection and try again.`);
+  }
+}, true);
 
 function compressToJpeg(file) {
   return new Promise(function (resolve) {
