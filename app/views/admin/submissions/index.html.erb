@@ -208,6 +208,12 @@
               class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
       </div>
       <div>
+        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Challenge type</label>
+        <%= select_tag :challenge_type,
+              options_for_select([["All", ""], ["Zone", "zone"], ["General", "general"]], params[:challenge_type]),
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+      </div>
+      <div>
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Sort</label>
         <%= select_tag :sort,
               options_for_select([["Newest first", "newest"], ["Oldest first", "oldest"]], params[:sort] || "newest"),
@@ -215,7 +221,7 @@
       </div>
       <%= f.submit "Filter",
             class: "px-5 py-2 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors cursor-pointer" %>
-      <% if params[:zone_q].present? || params[:status].present? || (params[:sort].present? && params[:sort] != "newest") %>
+      <% if params[:zone_q].present? || params[:status].present? || params[:challenge_type].present? || (params[:sort].present? && params[:sort] != "newest") %>
         <%= link_to "Clear", admin_submissions_path,
               class: "px-5 py-2 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors" %>
       <% end %>

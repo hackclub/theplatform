@@ -26,6 +26,11 @@ class Admin::SubmissionsController < Admin::BaseController
 
     scope = scope.where(status: params[:status]) if params[:status].present?
 
+    case params[:challenge_type]
+    when "zone"    then scope = scope.where.not(zone_id: nil)
+    when "general" then scope = scope.where(zone_id: nil)
+    end
+
     sort = params[:sort] == "oldest" ? :asc : :desc
     @pagy_all_submissions, @all_submissions = pagy(:offset, scope.order(created_at: sort), limit: 50)
 
