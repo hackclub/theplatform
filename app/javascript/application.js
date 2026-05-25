@@ -202,10 +202,10 @@ function startLocationWatch() {
   );
 }
 
-window.retryLocationPermission = function() {
-  console.log('[location] Retrying location permission (user-initiated)');
-  startLocationWatch();
-};
+// window.retryLocationPermission = function() {
+//   console.log('[location] Retrying location permission (user-initiated)');
+//   startLocationWatch();
+// };
 
 if (document.getElementById('location-permission-overlay')) {
   // Call watchPosition directly instead of gating on the Permissions API.
@@ -215,5 +215,5 @@ if (document.getElementById('location-permission-overlay')) {
   //   - If already granted: succeeds silently, no prompt shown
   //   - If not yet asked: browser shows the native prompt automatically
   //   - If denied: error callback fires, we show the overlay
-  startLocationWatch();
+  // startLocationWatch();
 }
