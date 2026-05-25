@@ -22,6 +22,6 @@ production:
     class: CheckInReminderJob
     schedule: every minute
 
-  fetch_airtag_locations:
-    class: FetchAirtagLocationsJob
-    schedule: every 2 minutes
+  # fetch_airtag_locations:
+  #   class: FetchAirtagLocationsJob
+  #   schedule: every 2 minutes

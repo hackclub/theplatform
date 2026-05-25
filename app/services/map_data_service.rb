@@ -17,9 +17,11 @@ class MapDataService
   end
 
   def fetch_locations
-    Rails.cache.fetch(CACHE_KEY, expires_in: CACHE_EXPIRATION) do
-      fetch_from_api
-    end
+    # Rails.cache.fetch(CACHE_KEY, expires_in: CACHE_EXPIRATION) do
+    #   fetch_from_api
+    # end
+
+    []
   end
 
   def force_fetch
