@@ -2,6 +2,9 @@
 
 This is the platform used during the IRL portion of Hack Club: The Game, an 80 person scavenger hunt across Manhattan. 
 
+
+<img align="left" width="250" height="450" alt="image" src="https://github.com/user-attachments/assets/6bb46cdf-dfe1-4638-acf5-368b0195ee6f" />
+
 ## About the game
 
 The platform has custom functionality to support the kind of scavenger hunt we were going for. Admins can create challenges, create and adjust zones on a map, assign challenges to zones, see and review submissions and pause challenge submissions. They can also invite new users + admins to the platform, create houses and assign teams to houses. 
