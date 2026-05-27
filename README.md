@@ -43,9 +43,11 @@ Likewise with live events - increasing the amount of points awarded by live even
 Because zone challenges will reward passive points for as long as the team holds them, they should reward less points to avoid massive inflation in the amount of points given. There is an incentive for claiming a zone first because a zone that is stolen multiple times will progressively reward less and less points. 
 
 2. **Design quests that are completable indoors!**
+
 Some of your quests should be completable indoors/with minimal props, in cases of bad weather, or during game downtime where teams technically shouldn't be going outside but still want to be completing challenges.
 
 3. **Pause passive point earning from zones during game downtime.**
+
 There's an option for this in /admin/settings. This is to avoid massive point inflation for games that have overnight downtime.
 
 4. **Make sure your reviewers are consistent with what counts for challenge completions.**
