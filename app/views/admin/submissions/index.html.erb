@@ -206,14 +206,6 @@
 </div>
 
 <script>
-  function openRow(event, url) {
-    if (event.ctrlKey || event.metaKey) {
-      window.open(url, '_blank');
-    } else {
-      window.location = url;
-    }
-  }
-
   function filterPendingQueue(type) {
     const cards = document.querySelectorAll('#pending-queue-list [data-pending-type]');
     cards.forEach(card => {

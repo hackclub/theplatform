@@ -95,6 +95,14 @@ function compressToJpeg(file) {
 
 window.compressToJpeg = compressToJpeg;
 
+window.openRow = function(event, url) {
+  if (event.ctrlKey || event.metaKey) {
+    window.open(url, '_blank');
+  } else {
+    window.location = url;
+  }
+};
+
 // Global handler for direct-upload image inputs that don't have their own compression script.
 // Inputs that manage their own compression set data-compress-self="true" to opt out.
 var compressionTokens = new WeakMap();
