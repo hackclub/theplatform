@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this app does
 
-Hack Club The Game (hctg) is a Rails 8.1 app for tracking AirTag locations during a Hack Club event. It authenticates users via Hack Club Auth (OAuth), cross-references them against an Airtable roster, and displays their locations on a map.
+Hack Club The Game (hctg) is a Rails 8.1 app for a Hack Club event. It authenticates users via Hack Club Auth (OAuth), checks them against an allowlist, and lets teams compete by completing challenges and claiming zones.
 
 ## Development commands
 
@@ -22,12 +22,13 @@ bin/brakeman         # Security scan
 ## Required environment variables
 
 ```
+DATABASE_URL            # PostgreSQL connection URL
 HACKCLUB_CLIENT_ID
 HACKCLUB_CLIENT_SECRET
 HACKCLUB_AUTH_URL       # defaults to https://auth.hackclub.com
 AIRTABLE_PAT            # Personal Access Token for Airtable
 AIRTABLE_BASE_KEY       # Airtable base ID
-MAP_API_URL             # Location data API endpoint
+MAP_API_URL             # AirTag location data API endpoint
 MAP_API_TOKEN           # Bearer token for map API
 SLACK_BOT_TOKEN         # Bot token for Slack API
 SLACK_ERROR_CHANNEL     # Channel ID/name to post uncaught exceptions (e.g. #errors)
@@ -39,23 +40,19 @@ Use a `.env` file (loaded by `dotenv-rails` in development/test).
 
 ### Authentication flow
 1. Users click "Sign in with Hack Club" → OmniAuth handles OAuth via `omniauth-hack_club`
-2. `SessionsController#create` checks whether the authenticated email exists in Airtable (`AirtableUser.find_by(email:)`) — non-roster users are rejected
+2. `SessionsController#create` checks authorization: the email must exist in the `allowed_emails` table (`AllowedEmail.allows?(email)`) OR the user already has `game_authorized_at` set on their record — non-authorized users are rejected
 3. If approved, `User.find_or_create_from_omniauth` creates/fetches the local `User` record and stores the HCA access token (encrypted via Active Record Encryption)
 4. `session[:user_id]` is set; all subsequent requests use `ApplicationController#current_user`
 
-### Dual data models
-The app has two separate data layers that are linked by email:
-- **`User` (SQLite/ActiveRecord)** — local auth state; stores `hca_id`, encrypted `hca_access_token`, `email`, `name`, `is_admin`
-- **`AirtableUser` (Airtable via `airctiverecord`/`norairrecord`)** — event roster data; stores `team`, `number`, `role`
-
-`User#airtable_user` performs the join by email at runtime. Methods like `User#team`, `User#number`, and `User#admin?` delegate to `AirtableUser`.
-
-`AirpplicationRecord` (note the intentional pun) is the base class for Airtable models, equivalent to `ApplicationRecord` for SQLite models.
+### Data model
+- **`User` (PostgreSQL/ActiveRecord)** — stores `hca_id`, encrypted `hca_access_token`, `email`, `name`, `role` (default `"member"`), `team_id`, `game_authorized_at`, `slack_id`, `phone_number`
+- **`AllowedEmail` (PostgreSQL)** — the pre-approved email allowlist; `AllowedEmail.allows?(email)` is the authorization check
+- Airtable integration (`AirpplicationRecord` base class via `airctiverecord`/`norairrecord`) exists but is largely unused — `User#airtable_user` references a `AirtableUser` class that has no model file and should be considered dead code
 
 ### Authorization
 - All controllers require authentication by default (`before_action :require_authentication!` in `ApplicationController`)
 - `StaticPagesController` skips this for `#login`
-- `AdminController` has its own `require_admin!` guard that checks `current_user.admin?` (which reads from the Airtable `role` field)
+- `AdminController` has its own `require_admin!` guard that checks `current_user.admin?` (which checks `role == "admin"` on the `User` record or `AllowedEmail.allows?`)
 - Pundit is included but `ApplicationPolicy` defaults everything to `false` — extend as needed
 
 ### Map
