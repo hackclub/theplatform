@@ -35,6 +35,17 @@ Copy `.env.example` and fill it out as required, then `bundle install`, `bin/dev
 
 Whitelist and promote your first admin user by  running `AllowedEmail.create!(email: "hcaemailofyourfirstadmin")`, sign in then run `User.find_by(email: "hcaemailofyourfirstadmin").update!(role: "admin")` in the Rails console. Please note that from there, all new users need to be manually invited with their HCA email, which can be done from `/admin`. 
 
+Then, go to `/admin/settings` for game configuration.
+
+## Creating teams
+First, create a house in `/admin/houses`. users that are assigned as Heads of Houses will see their team's submissions prioritised when reviewing at `/admin/submissions`. Then, create teams for each house at `/admin/teams` and designate team captains. Team captains are merely a visual change to the platform.
+
+## Manual point adjustments
+To manually adjust points as an admin, go to `/teams/:id` or `/admin/teams:id` and scroll to the point adjustments section.
+
+## Adding new users
+Can be done from `/admin/users`.  Please note you should be importing users from CSV and adding admin users through the UI.
+
 ## Considerations
 From playing this game - here are some considerations from the IRL event.
 
@@ -54,3 +65,6 @@ Some of your quests should be completable indoors/with minimal props, in cases o
 There's an option for this in /admin/settings. This is to avoid massive point inflation for games that have overnight downtime.
 
 4. **Make sure your reviewers are consistent with what counts for challenge completions.**
+
+5. **We strongly recommend you have another method of contact with your attendees other than Slack (preferably phone numbers) so that you can inform them of last minute game updates or changes.** 
+

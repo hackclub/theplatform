@@ -2,8 +2,12 @@ class Admin::SettingsController < Admin::BaseController
   def show; end
 
   def update
-    GameSetting.instance.update!(game_setting_params)
-    redirect_to admin_settings_path, notice: "Settings updated."
+    setting = GameSetting.instance
+    if setting.update(game_setting_params)
+      redirect_to admin_settings_path, notice: "Settings updated."
+    else
+      redirect_to admin_settings_path, alert: setting.errors.full_messages.to_sentence
+    end
   end
 
   def export
@@ -68,7 +72,7 @@ class Admin::SettingsController < Admin::BaseController
   private
 
   def game_setting_params
-    params.require(:game_setting).permit(:game_started, :check_in_interval_hours, :tracking_start_at, :night_mode, :closed_score, :read_only, :points_frozen)
+    params.require(:game_setting).permit(:game_started, :check_in_interval_hours, :tracking_start_at, :tracking_end_at, :night_mode, :closed_score, :read_only, :points_frozen, :default_map_lat, :default_map_lng, :default_map_zoom, :event_start_date, :event_end_date, :slack_alerts_channel_id)
   end
 
   def perform_import(data)

@@ -2,6 +2,15 @@
   setting = GameSetting.instance
 %>
 
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
+    <p class="text-gray-600 mt-2">Import and export game settings</p>
+  </div>
+</div>
+
+<%= render 'admin/nav' %>
+
 <!-- Game Toggles -->
 <div class="neo-card-flush mb-8">
   <div class="bg-black text-white px-6 py-4">
@@ -25,23 +34,6 @@
                       after:h-5 after:w-5 after:transition-all
                       peer-checked:bg-black border-2 border-black"></div>
         </label>
-      </div>
-      <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
-        <div>
-          <p class="font-bold text-black">Check-in Interval (hours)</p>
-          <p class="text-sm text-gray-500">How often teams must submit a group photo. Set to 0 to disable check-ins.</p>
-        </div>
-        <%= f.number_field :check_in_interval_hours, min: 0, max: 24, step: 1,
-              class: "w-24 px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none text-center" %>
-      </div>
-      <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
-        <div>
-          <p class="font-bold text-black">AirTag Tracking Start Time</p>
-          <p class="text-sm text-gray-500">Pings before this time are ignored. Leave blank to accept all pings.</p>
-        </div>
-        <%= f.datetime_local_field :tracking_start_at,
-              value: setting.tracking_start_at&.strftime("%Y-%m-%dT%H:%M"),
-              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none" %>
       </div>
       <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
         <div>
@@ -111,19 +103,155 @@
                       peer-checked:bg-black border-2 border-black"></div>
         </label>
       </div>
-      <%= f.submit "Save", class: "btn-dark mt-2" %>
+      <%= f.submit "Save Toggles", class: "btn-dark mt-2" %>
     <% end %>
   </div>
 </div>
 
-<div class="mb-8 flex items-center justify-between">
-  <div>
-    <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
-    <p class="text-gray-600 mt-2">Import and export game settings</p>
+<!-- Game Configuration -->
+<div class="neo-card-flush mb-8">
+  <div class="bg-black text-white px-6 py-4">
+    <h2 class="text-xl font-bold">Game Configuration</h2>
+  </div>
+  <div class="px-6 py-6 space-y-4">
+    <%= form_with model: setting, url: admin_settings_path, method: :patch do |f| %>
+      <div class="flex items-center justify-between gap-6">
+        <div>
+          <p class="font-bold text-black">Check-in Interval (hours)</p>
+          <p class="text-sm text-gray-500">How often teams must submit a group photo. Set to 0 to disable check-ins.</p>
+        </div>
+        <%= f.number_field :check_in_interval_hours, min: 0, max: 24, step: 1,
+              class: "w-24 px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none text-center" %>
+      </div>
+      <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
+        <div>
+          <p class="font-bold text-black">Event Start Date</p>
+          <p class="text-sm text-gray-500">First day of the event. The schedule page clamps to this date.</p>
+        </div>
+        <%= f.date_field :event_start_date,
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none" %>
+      </div>
+      <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
+        <div>
+          <p class="font-bold text-black">Event End Date</p>
+          <p class="text-sm text-gray-500">Last day of the event. The schedule page clamps to this date.</p>
+        </div>
+        <%= f.date_field :event_end_date,
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none" %>
+      </div>
+      <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
+        <div>
+          <p class="font-bold text-black">Slack Alerts Channel ID</p>
+          <p class="text-sm text-gray-500">Channel where automated alerts (e.g. "user is far from team AirTag") are posted. Leave blank to disable Slack alerts.</p>
+        </div>
+        <%= f.text_field :slack_alerts_channel_id,
+              placeholder: "C0XXXXXXXXX",
+              class: "w-48 px-3 py-2 border-2 border-black text-sm font-mono focus:outline-none" %>
+      </div>
+      <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
+        <div>
+          <p class="font-bold text-black">Tracking Start Time</p>
+          <p class="text-sm text-gray-500">AirTag and browser geolocation pings before this time are ignored. Leave blank to accept all pings.</p>
+        </div>
+        <%= f.datetime_local_field :tracking_start_at,
+              value: setting.tracking_start_at&.strftime("%Y-%m-%dT%H:%M"),
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none" %>
+      </div>
+      <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
+        <div>
+          <p class="font-bold text-black">Tracking End Time</p>
+          <p class="text-sm text-gray-500">AirTag and browser geolocation pings after this time are ignored. Leave blank to accept all pings.</p>
+        </div>
+        <%= f.datetime_local_field :tracking_end_at,
+              value: setting.tracking_end_at&.strftime("%Y-%m-%dT%H:%M"),
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none" %>
+      </div>
+      <div class="pt-4 border-t border-gray-200">
+        <div class="flex items-start justify-between gap-6 mb-3">
+          <div>
+            <p class="font-bold text-black">Default Map Location</p>
+            <p class="text-sm text-gray-500">Where the player map centers when no team location is available. Click the map to set, scroll to zoom. Leave blank to fall back to Times Square.</p>
+          </div>
+          <button type="button" id="reset_default_map_location" class="text-sm font-bold underline text-gray-700 hover:text-black flex-shrink-0">Clear</button>
+        </div>
+        <div id="default_map_picker" class="w-full h-72 border-2 border-black"></div>
+        <div class="flex items-center gap-4 mt-3 text-sm">
+          <label class="flex items-center gap-2">
+            <span class="font-bold text-gray-700">Lat</span>
+            <%= f.number_field :default_map_lat, step: "any",
+                  class: "w-32 px-2 py-1 border-2 border-black text-sm font-mono focus:outline-none" %>
+          </label>
+          <label class="flex items-center gap-2">
+            <span class="font-bold text-gray-700">Lng</span>
+            <%= f.number_field :default_map_lng, step: "any",
+                  class: "w-32 px-2 py-1 border-2 border-black text-sm font-mono focus:outline-none" %>
+          </label>
+          <label class="flex items-center gap-2">
+            <span class="font-bold text-gray-700">Zoom</span>
+            <%= f.number_field :default_map_zoom, min: 1, max: 19, step: 1,
+                  class: "w-20 px-2 py-1 border-2 border-black text-sm font-mono focus:outline-none text-center" %>
+          </label>
+        </div>
+      </div>
+      <%= f.submit "Save Configuration", class: "btn-dark mt-2" %>
+    <% end %>
   </div>
 </div>
 
-<%= render 'admin/nav' %>
+<%= render 'shared/leaflet_assets' %>
+<script>
+  (function() {
+    document.addEventListener('DOMContentLoaded', function() {
+      var latInput  = document.getElementById('game_setting_default_map_lat');
+      var lngInput  = document.getElementById('game_setting_default_map_lng');
+      var zoomInput = document.getElementById('game_setting_default_map_zoom');
+      var resetBtn  = document.getElementById('reset_default_map_location');
+      if (!latInput || !lngInput || !zoomInput) return;
+
+      var fallback = [40.7549, -73.9840];
+      var startLat = parseFloat(latInput.value);
+      var startLng = parseFloat(lngInput.value);
+      var startZoom = parseInt(zoomInput.value, 10) || 13;
+      var hasValue = !isNaN(startLat) && !isNaN(startLng);
+      var center = hasValue ? [startLat, startLng] : fallback;
+
+      var map = L.map('default_map_picker').setView(center, startZoom);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+      }).addTo(map);
+
+      var marker = hasValue ? L.marker(center).addTo(map) : null;
+
+      function setLocation(lat, lng) {
+        latInput.value = lat.toFixed(7);
+        lngInput.value = lng.toFixed(7);
+        if (marker) {
+          marker.setLatLng([lat, lng]);
+        } else {
+          marker = L.marker([lat, lng]).addTo(map);
+        }
+      }
+
+      map.on('click', function(e) {
+        setLocation(e.latlng.lat, e.latlng.lng);
+      });
+
+      map.on('zoomend', function() {
+        zoomInput.value = map.getZoom();
+      });
+
+      resetBtn.addEventListener('click', function() {
+        latInput.value = '';
+        lngInput.value = '';
+        if (marker) {
+          map.removeLayer(marker);
+          marker = null;
+        }
+      });
+    });
+  })();
+</script>
 
 <!-- Export -->
 <div class="neo-card-flush mb-8">

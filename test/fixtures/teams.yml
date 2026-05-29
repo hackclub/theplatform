@@ -7,6 +7,7 @@
 #  airtag_slug       :string
 #  force_geolocation :boolean          default(FALSE), not null
 #  last_synced_at    :datetime
+#  name              :string
 #  number            :integer          not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null

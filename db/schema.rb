@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_24_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_29_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,6 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_24_000001) do
     t.datetime "fetched_at", null: false
     t.integer "location_count", default: 0, null: false
     t.text "response_body"
+    t.string "slug"
     t.boolean "success", default: true, null: false
     t.datetime "updated_at", null: false
     t.index ["fetched_at"], name: "index_airtag_api_logs_on_fetched_at"
@@ -101,6 +102,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_24_000001) do
     t.integer "check_in_interval_hours", default: 2, null: false
     t.boolean "closed_score", default: false, null: false
     t.datetime "created_at", null: false
+    t.decimal "default_map_lat", precision: 10, scale: 7
+    t.decimal "default_map_lng", precision: 10, scale: 7
+    t.integer "default_map_zoom", default: 13, null: false
+    t.date "event_end_date"
+    t.date "event_start_date"
     t.boolean "game_started", default: false, null: false
     t.datetime "game_started_at"
     t.boolean "night_mode", default: false, null: false
@@ -108,6 +114,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_24_000001) do
     t.boolean "points_frozen", default: false, null: false
     t.datetime "points_frozen_at"
     t.boolean "read_only", default: false, null: false
+    t.string "slack_alerts_channel_id"
+    t.datetime "tracking_end_at"
     t.datetime "tracking_start_at"
     t.datetime "updated_at", null: false
   end
@@ -171,17 +179,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_24_000001) do
     t.datetime "updated_at", null: false
     t.index ["admin_user_id"], name: "index_point_adjustments_on_admin_user_id"
     t.index ["team_id"], name: "index_point_adjustments_on_team_id"
-  end
-
-  create_table "solid_cache_entries", force: :cascade do |t|
-    t.integer "byte_size", null: false
-    t.datetime "created_at", null: false
-    t.binary "key", null: false
-    t.bigint "key_hash", null: false
-    t.binary "value", null: false
-    t.index ["byte_size"], name: "index_solid_cache_entries_on_byte_size"
-    t.index ["key_hash", "byte_size"], name: "index_solid_cache_entries_on_key_hash_and_byte_size"
-    t.index ["key_hash"], name: "index_solid_cache_entries_on_key_hash", unique: true
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
@@ -346,6 +343,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_24_000001) do
     t.boolean "force_geolocation", default: false, null: false
     t.bigint "house_id", null: false
     t.datetime "last_synced_at"
+    t.string "name"
     t.integer "number", null: false
     t.datetime "updated_at", null: false
     t.index ["captain_id"], name: "index_teams_on_captain_id"

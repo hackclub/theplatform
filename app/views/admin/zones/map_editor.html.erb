@@ -1,7 +1,8 @@
 <% content_for :head do %>
   <meta name="turbo-visit-control" content="reload">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <% end %>
+
+<%= render 'shared/leaflet_assets' %>
 
 <div class="mb-6 flex items-center justify-between">
   <div>
@@ -340,7 +341,6 @@
   var ZONES_URL  = "<%= admin_zones_path %>";
 </script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function() {
   // ── CONSTANTS ─────────────────────────────────────────────────────────────

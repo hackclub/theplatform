@@ -330,8 +330,7 @@
         <tbody class="divide-y divide-gray-100">
           <% @submissions.each do |sub| %>
             <% challenge = sub.effective_challenge %>
-            <%= link_to admin_submission_path(sub), class: "contents" do %>
-            <tr class="hover:bg-gray-50 cursor-pointer">
+            <tr class="hover:bg-gray-50 cursor-pointer" onclick="openRow(event, '<%= admin_submission_path(sub) %>')">
               <td class="px-5 py-3 font-medium text-black">
                 <%= challenge&.title || "—" %>
               </td>
@@ -374,7 +373,6 @@
                 <% end %>
               </td>
             </tr>
-            <% end %>
           <% end %>
         </tbody>
       </table>

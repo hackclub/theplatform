@@ -19,10 +19,12 @@
 #  index_notifications_on_user_id     (user_id)
 #
 class Notification < ApplicationRecord
-  ALERTS_CHANNEL_ID = "C0B547FKYHE"
-
   belongs_to :user, required: true
   belongs_to :notifiable, polymorphic: true, optional: true
+
+  def self.alerts_channel_id
+    GameSetting.instance.slack_alerts_channel_id.presence
+  end
 
   scope :unread, -> { where(read: false) }
 

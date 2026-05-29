@@ -96,6 +96,8 @@ function compressToJpeg(file) {
 window.compressToJpeg = compressToJpeg;
 
 window.openRow = function(event, url) {
+  // Skip when the click landed on a nested interactive element — let those handle themselves.
+  if (event.target.closest('a, button, input, select, textarea, label, [role="button"], [contenteditable]')) return;
   if (event.ctrlKey || event.metaKey) {
     window.open(url, '_blank');
   } else {

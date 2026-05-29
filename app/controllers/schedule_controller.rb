@@ -1,19 +1,20 @@
 class ScheduleController < ApplicationController
-  EVENT_START = Date.new(2026, 5, 22)
-  EVENT_END   = Date.new(2026, 5, 24)
-
   def index
+    setting = GameSetting.instance
+    event_start = setting.event_start_date
+    event_end   = setting.event_end_date
+
     raw_date = params[:date].present? ? Date.parse(params[:date]) : Date.current
-    @date    = raw_date.clamp(EVENT_START, EVENT_END)
+    @date    = (event_start && event_end) ? raw_date.clamp(event_start, event_end) : raw_date
     @is_today = @date == Date.current
-    @at_start = @date <= EVENT_START
-    @at_end   = @date >= EVENT_END
+    @at_start = event_start.present? && @date <= event_start
+    @at_end   = event_end.present? && @date >= event_end
     @events = GoogleCalendarService.events_for_date(@date)
     @all_day_events = @events.select(&:all_day)
     @timed_events   = @events.reject(&:all_day)
     @next_event = next_upcoming_event
     @calendar_configured = GoogleCalendarService.configured?
-  rescue Date::Error, ArgumentError
+  rescue Date::Error
     redirect_to schedule_path
   end
 

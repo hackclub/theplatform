@@ -32,6 +32,7 @@ class LocationPing < ApplicationRecord
   belongs_to :team
   belongs_to :user, optional: true
   validates :latitude, :longitude, :pinged_at, presence: true
+  validate :within_tracking_window, on: :create
 
   enum :method, { airtag: "airtag", browser: "browser" }
 
@@ -51,9 +52,23 @@ class LocationPing < ApplicationRecord
     elsif browser?
       last_ping = user.location_pings.order(:pinged_at).last(2).first
       if far_from_team? && !last_ping&.far_from_team?
-        message = ":siren-real: <#{Rails.application.routes.url_helpers.user_url(user)}|#{user.name}> (#{team.name}) is far from the team AirTag"
-        Notification.send_slack_message(Notification::ALERTS_CHANNEL_ID, message)
+        channel = Notification.alerts_channel_id
+        if channel
+          message = ":siren-real: <#{Rails.application.routes.url_helpers.user_url(user)}|#{user.name}> (#{team.name}) is far from the team AirTag"
+          Notification.send_slack_message(channel, message)
+        end
       end
+    end
+  end
+
+  def within_tracking_window
+    return unless pinged_at
+    settings = GameSetting.instance
+    if settings.tracking_start_at && pinged_at < settings.tracking_start_at
+      errors.add(:pinged_at, "is before tracking start time")
+    end
+    if settings.tracking_end_at && pinged_at > settings.tracking_end_at
+      errors.add(:pinged_at, "is after tracking end time")
     end
   end
 

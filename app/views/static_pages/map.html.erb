@@ -121,9 +121,7 @@
   </div>
 </div>
 
-<!-- Leaflet CSS & JS -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<%= render 'shared/leaflet_assets' %>
 
 <script>
   (function() {
@@ -134,7 +132,8 @@
 
     console.log(`[map] Data loaded — ${airtagMarkers.length} AirTag marker(s), ${zones.length} zone(s), ${teams.length} team(s)`);
 
-    var myLocation   = <%= raw @my_location.to_json %>;
+    var myLocation        = <%= raw @my_location.to_json %>;
+    var adminDefaultLoc   = <%= raw @default_map_location.to_json %>;
 
     var zoneIndex = {};
     zones.forEach(function(z) { zoneIndex[String(z.id)] = z; });
@@ -142,8 +141,17 @@
     var polyIndex = {};
     var selectedId = null;
     var map;
-    var defaultCenter = myLocation ? [myLocation.lat, myLocation.lng] : [40.7549, -73.9840];
-    var defaultZoom   = myLocation ? 16 : 13;
+    var defaultCenter, defaultZoom;
+    if (myLocation) {
+      defaultCenter = [myLocation.lat, myLocation.lng];
+      defaultZoom   = 16;
+    } else if (adminDefaultLoc) {
+      defaultCenter = [adminDefaultLoc.lat, adminDefaultLoc.lng];
+      defaultZoom   = adminDefaultLoc.zoom;
+    } else {
+      defaultCenter = [40.7549, -73.9840];
+      defaultZoom   = 13;
+    }
 
     // ── Sheet expand/collapse ──
     // When the sheet covers part of the map, we shift the map so the

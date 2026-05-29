@@ -68,7 +68,6 @@ class MapDataService
     slugs = locations.map { |loc| loc[:label] }.compact
     return if slugs.empty?
 
-    tracking_start_at = GameSetting.instance.tracking_start_at
     teams_by_slug = Team.where(airtag_slug: slugs).index_by(&:airtag_slug)
 
     locations.each do |loc|
@@ -77,7 +76,6 @@ class MapDataService
 
       pinged_at = Time.zone.parse(loc[:timestamp].to_s) rescue nil
       next unless pinged_at
-      next if tracking_start_at && pinged_at < tracking_start_at
 
       lat = loc[:latitude] || loc[:lat]
       lng = loc[:longitude] || loc[:lng]

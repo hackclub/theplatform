@@ -62,6 +62,11 @@ class StaticPagesController < ApplicationController
     my_ping = current_user&.team&.best_location_ping
     @my_location = my_ping ? { lat: my_ping.latitude.to_f, lng: my_ping.longitude.to_f } : nil
 
+    setting = GameSetting.instance
+    @default_map_location = if setting.default_map_lat && setting.default_map_lng
+      { lat: setting.default_map_lat.to_f, lng: setting.default_map_lng.to_f, zoom: setting.default_map_zoom }
+    end
+
     @airtag_markers = Team.includes(:users).all.filter_map do |team|
       ping = team.best_location_ping
       next if ping.nil?
