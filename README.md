@@ -2,7 +2,6 @@
 
 This is the platform used during the IRL portion of Hack Club: The Game, an 80 person scavenger hunt across Manhattan. 
 
-
 <img align="left" width="250" height="450" alt="image" src="https://github.com/user-attachments/assets/6bb46cdf-dfe1-4638-acf5-368b0195ee6f" />
 
 ## About the game
@@ -31,7 +30,16 @@ Live events show up as a notification on the home page and represent scheduled e
 
 ## Development
 
-Copy `.env.example` and fill it out as required, then `bundle install`, `bin/dev`. 
+**Prerequisites:** Ruby 3.4.8 (use rbenv or rvm), PostgreSQL 14+, Node.js 18+.
+
+Copy `.env.example` to `.env` and fill it out, then:
+
+```bash
+bundle install
+bin/rails db:encryption:init   # generates ACTIVE_RECORD_ENCRYPTION_* values — paste into .env
+bin/rails db:create db:migrate
+bin/dev
+```
 
 Whitelist and promote your first admin user by  running `AllowedEmail.create!(email: "hcaemailofyourfirstadmin")`, sign in then run `User.find_by(email: "hcaemailofyourfirstadmin").update!(role: "admin")` in the Rails console. Please note that from there, all new users need to be manually invited with their HCA email, which can be done from `/admin`. 
 

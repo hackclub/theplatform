@@ -310,10 +310,10 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     (function() {
-      var airtagLocation     = <%= raw @airtag_location.to_json %>;
-      var submissionLocation = <%= raw @submission_location.to_json %>;
-      var exifLocation       = <%= raw @exif_location.to_json %>;
-      var averageLocation    = <%= raw @average_location.to_json %>;
+      var airtagLocation     = <%= json_escape @airtag_location.to_json %>;
+      var submissionLocation = <%= json_escape @submission_location.to_json %>;
+      var exifLocation       = <%= json_escape @exif_location.to_json %>;
+      var averageLocation    = <%= json_escape @average_location.to_json %>;
 
       var map = L.map('submission-map');
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
