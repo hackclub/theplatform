@@ -332,11 +332,11 @@
 </div>
 
 <script>
-  var ZONES_DATA = <%= json_escape @zones.map { |z|
+  var ZONES_DATA = <%= raw json_escape(@zones.map { |z|
     { id: z.id, external_id: z.external_id, name: z.name, challenge_id: z.challenge_id,
       coordinates: (JSON.parse(z.coordinates) rescue []) }
-  }.to_json %>;
-  var CHALLENGES_DATA = <%= json_escape @challenges.map { |c| { id: c.id, title: c.title } }.to_json %>;
+  }.to_json) %>;
+  var CHALLENGES_DATA = <%= raw json_escape(@challenges.map { |c| { id: c.id, title: c.title } }.to_json) %>;
   var CSRF_TOKEN = "<%= form_authenticity_token %>";
   var ZONES_URL  = "<%= admin_zones_path %>";
 </script>

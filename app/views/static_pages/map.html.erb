@@ -125,15 +125,15 @@
 
 <script>
   (function() {
-    var airtagMarkers = <%= json_escape @airtag_markers.to_json %>;
-    var zones   = <%= json_escape @zones.to_json %>;
-    var teams   = <%= json_escape @teams.to_json %>;
-    var mapPins = <%= json_escape @map_pins.to_json %>;
+    var airtagMarkers = <%= raw json_escape(@airtag_markers.to_json) %>;
+    var zones   = <%= raw json_escape(@zones.to_json) %>;
+    var teams   = <%= raw json_escape(@teams.to_json) %>;
+    var mapPins = <%= raw json_escape(@map_pins.to_json) %>;
 
     console.log(`[map] Data loaded — ${airtagMarkers.length} AirTag marker(s), ${zones.length} zone(s), ${teams.length} team(s)`);
 
-    var myLocation        = <%= json_escape @my_location.to_json %>;
-    var adminDefaultLoc   = <%= json_escape @default_map_location.to_json %>;
+    var myLocation        = <%= raw json_escape(@my_location.to_json) %>;
+    var adminDefaultLoc   = <%= raw json_escape(@default_map_location.to_json) %>;
 
     var zoneIndex = {};
     zones.forEach(function(z) { zoneIndex[String(z.id)] = z; });
@@ -245,7 +245,7 @@
       opts = opts || {};
       id = String(id);
       var zone = zoneIndex[id];
-      if (!zone) {
+      if (!zone) { 
         console.warn(`[map] selectZone: zone ${id} not found in index`);
         return;
       }

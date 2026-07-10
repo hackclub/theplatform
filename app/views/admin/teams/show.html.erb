@@ -104,7 +104,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     (function() {
-      var pings = <%= json_escape @pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601, kind: p[:method] } }.to_json %>;
+      var pings = <%= raw json_escape(@pings.map { |p| { lat: p.latitude.to_f, lng: p.longitude.to_f, time: p.pinged_at.iso8601, kind: p[:method] } }.to_json) %>;
 
       var map = L.map('location-history-map');
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {

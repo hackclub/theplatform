@@ -141,7 +141,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
   (function() {
-    var existingPins = <%= json_escape @map_pins_json.to_json %>;
+    var existingPins = <%= raw json_escape(@map_pins_json.to_json) %>;
     var selectedColor = '#ef4444';
     var pendingMarker = null;
     var pendingLat = null;

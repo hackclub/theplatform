@@ -14,6 +14,17 @@ This project uses Hack Club Auth. Users are DM'd on Slack when their AirTag ente
 
 This platform is designed to be used in conjunction with the AirTag tracking provided by  [hackclub/thegamezone](https://github.com/hackclub/thegamezone), but is not fully necessary - a browser geolocation fallback exists. 
 
+### Live location markers on the map
+By default, this instance does **not** show teams' live location markers on the map (`/map`) — this was turned off once our event ended, since AirTags/phones may still be transmitting and there's no reason to keep broadcasting anyone's real-time position after the game is over. Zones, challenges, and everything else on the map still work as normal; only the team position markers are hidden.
+
+If you're spinning this platform up to run your own game, re-enable it by setting the following in your `.env`:
+
+```
+SHOW_LIVE_LOCATIONS=true
+```
+
+The gate lives in `StaticPagesController#map` (search for `SHOW_LIVE_LOCATIONS`).
+
 ### Challenges
 Teams can claim a zone if their AirTag/location is detected as being in a zone. They will be prompted to submit media to complete that challenge. 
 

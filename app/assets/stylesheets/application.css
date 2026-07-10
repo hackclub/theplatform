@@ -530,6 +530,45 @@
     @apply relative z-10 px-6 pb-8 text-center text-xs uppercase tracking-[0.2em] text-gray-500;
   }
 
+  /* ──────────────────────────────────────────
+     EXAMPLE CHALLENGE CARDS — fanned hand, Balatro-style deal-in
+     ────────────────────────────────────────── */
+  .card-fan-row {
+    @apply flex justify-center items-start;
+    gap: clamp(-1.5rem, -1vw, 0.5rem);
+  }
+  .card-fan {
+    @apply relative w-40 sm:w-44 flex-shrink-0 rounded-2xl border-[3px] border-black
+           shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] p-3 flex flex-col;
+    aspect-ratio: 5 / 7;
+    transform: translateY(calc(var(--fan-y, 0px) + 50px)) rotate(0deg) scale(0.4);
+    opacity: 0;
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+  }
+  .card-fan.in-view {
+    animation: cardDeal 600ms cubic-bezier(0.22, 1.6, 0.36, 1) both;
+    animation-delay: var(--fan-delay, 0ms);
+  }
+  .card-fan:hover {
+    transform: translateY(calc(var(--fan-y, 0px) - 10px)) rotate(var(--fan-rot, 0deg)) scale(1.04);
+    box-shadow: 6px 8px 0px 0px rgba(0,0,0,1);
+    z-index: 10;
+  }
+  @keyframes cardDeal {
+    0% {
+      opacity: 0;
+      transform: translateY(calc(var(--fan-y, 0px) + 50px)) rotate(0deg) scale(0.4);
+    }
+    55% { opacity: 1; }
+    100% {
+      opacity: 1;
+      transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg)) scale(1);
+    }
+  }
+  .card-fan-corner {
+    @apply text-[10px] font-black uppercase tracking-wide leading-none;
+  }
+
   /* Utility */
   .text-balance { text-wrap: balance; }
 }

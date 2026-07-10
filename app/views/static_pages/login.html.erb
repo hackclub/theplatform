@@ -1,27 +1,256 @@
-<div class="splash">
-  <%# ── Main splash content ── %>
-  <div class="splash-content">
-    <div class="pop-in mb-10">
-      <svg class="h-24 md:h-28 w-auto" viewBox="0 0 29 35" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M14.8721 5.71582V11.2314L10.4102 6.98535V14.1064C10.9678 13.6082 11.3436 13.5488 12.4551 13.2529C14.2155 12.7843 15.5544 12.5615 16.7686 12.5615C18.1309 12.5616 19.3656 12.7918 20.4717 13.2529C21.5912 13.714 22.5087 14.4187 23.2236 15.3672C23.8307 16.1708 24.201 17.0011 24.3359 17.8574C24.4708 18.7006 24.5381 20.0843 24.5381 22.0078V23.8418H24.5391V28.0146L29 23.7686V29.2842L22.959 35H20.3857L14.1279 28.7764V23.8418L18.6504 27.9023V21.5527C18.6504 20.3936 18.4476 19.4584 18.043 18.7471C17.5169 17.7458 16.5183 17.2451 15.0479 17.2451C13.5237 17.2452 12.3632 17.7459 11.5674 18.7471C10.7852 19.7352 10.4102 21.1519 10.4102 22.9961V34.6553H4.64746V6.98535L0 11.1582V6.22363L6.25684 0H8.83008L14.8721 5.71582Z" fill="black"/>
-      </svg>
-    </div>
-
-    <h1 class="splash-title slide-up-2">
-      <span class="font-normal">Hack&nbsp;Club:</span> The&nbsp;Game <span class="font-normal">IRL</span>
-    </h1>
-
-
-    <div class="slide-up-4 w-full flex flex-col items-center ">
-      <%= button_to '/auth/hack_club',
-            method: :post,
-            class: "splash-cta",
-            data: { turbo: false } do %>
-        <span>Sign In</span>
-        <svg class="w-6 h-6" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+<% fan_positions = [ { rot: -8, y: 14 }, { rot: 0, y: -6 }, { rot: 8, y: 14 } ] %>
+<a href="https://hackclub.com/"><img style="position: absolute; top: 0; left: 10px; border: 0; width: 256px; z-index: 999;" src="https://assets.hackclub.com/flag-orpheus-top.svg" alt="Hack Club"/></a>
+<div style="background: linear-gradient(180deg, #E3EBEE 0%, #EDF1F3 55%, #ffffff 100%);">
+  <div class="splash bg-transparent">
+    <%# ── Main splash content ── %>
+    <div class="splash-content">
+      <div class="pop-in mb-10">
+        <svg class="h-24 md:h-28 w-auto" viewBox="0 0 29 35" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M14.8721 5.71582V11.2314L10.4102 6.98535V14.1064C10.9678 13.6082 11.3436 13.5488 12.4551 13.2529C14.2155 12.7843 15.5544 12.5615 16.7686 12.5615C18.1309 12.5616 19.3656 12.7918 20.4717 13.2529C21.5912 13.714 22.5087 14.4187 23.2236 15.3672C23.8307 16.1708 24.201 17.0011 24.3359 17.8574C24.4708 18.7006 24.5381 20.0843 24.5381 22.0078V23.8418H24.5391V28.0146L29 23.7686V29.2842L22.959 35H20.3857L14.1279 28.7764V23.8418L18.6504 27.9023V21.5527C18.6504 20.3936 18.4476 19.4584 18.043 18.7471C17.5169 17.7458 16.5183 17.2451 15.0479 17.2451C13.5237 17.2452 12.3632 17.7459 11.5674 18.7471C10.7852 19.7352 10.4102 21.1519 10.4102 22.9961V34.6553H4.64746V6.98535L0 11.1582V6.22363L6.25684 0H8.83008L14.8721 5.71582Z" fill="black"/>
         </svg>
-      <% end %>
+      </div>
+
+      <h1 class="splash-title slide-up-2">
+        <span class="font-normal">Hack&nbsp;Club:</span> The&nbsp;Game <span class="font-normal">IRL</span>
+      </h1>
+
+      <p class="splash-sub slide-up-3">
+        The game part of <a href="https://game.hackclub.com/" class="font-bold underline" target="_blank" rel="noopener">Hack Club: The Game</a>!
+      </p>
+
+      <div class="slide-up-4 w-full flex flex-col items-center">
+        <%= button_to '/auth/hack_club',
+              method: :post,
+              class: "splash-cta",
+              data: { turbo: false } do %>
+          <span>Sign In</span>
+          <svg class="w-6 h-6" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+        <% end %>
+
+        <a href="#features" class="group mt-16 flex flex-col items-center gap-1 animate-bounce">
+          <span class="text-[10px] uppercase tracking-[0.25em] font-black text-black/50">See how it works</span>
+          <svg class="w-6 h-6 text-black/60" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12l7 7 7-7"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <%# ─────────────────────────────────────────
+      THE EVENT + EXAMPLE CHALLENGES
+      ───────────────────────────────────────── %>
+  <div class="px-5 pt-14 pb-6 md:px-10 md:pt-20 lg:px-20 lg:pt-24 lg:pb-8">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-14 slide-up">
+        <h2 class="text-3xl md:text-5xl mb-4">A scavenger hunt game across New York City</h2>
+        <p class="text-gray-600 max-w-2xl mx-auto leading-relaxed">
+          After building awesome projects, 80 teenagers got to fly out and play
+          the game with others across Manhattan: running between zones, completing
+          challenges, and racing other houses for territory before the weekend's over.
+        </p>
+      </div>
+
+      <p class="text-center hero-eyebrow mb-8">Here's a couple challenges that players had:</p>
+
+      <div class="flex flex-col items-center gap-y-4">
+        <% @example_challenges.each_slice(3).each_with_index do |row, row_index| %>
+          <div class="card-fan-row">
+            <% row.each_with_index do |card, i| %>
+              <% fan = fan_positions[i]; delay = (row_index * 3 + i) * 90; is_quest = card[:kind] == "quest" %>
+              <div class="card-fan <%= is_quest ? 'bg-black text-white' : 'bg-white text-black' %>" style="--fan-rot: <%= fan[:rot] %>deg; --fan-y: <%= fan[:y] %>px; --fan-delay: <%= delay %>ms;">
+                <div class="flex items-center justify-between">
+                  <span class="card-fan-corner <%= is_quest ? 'text-white' : 'text-black' %>"><%= is_quest ? "G" : "Z" %></span>
+                </div>
+
+                <div class="flex-1 flex items-center justify-center py-2">
+                  <% if is_quest %>
+                    <svg class="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 00-.364 1.118l1.286 3.957c.3.921-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 00-1.176 0l-3.368 2.447c-.784.57-1.838-.197-1.539-1.118l1.286-3.957a1 1 0 00-.364-1.118L2.05 9.384c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.957z"/>
+                    </svg>
+                  <% else %>
+                    <svg class="w-16 h-16 text-black" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                  <% end %>
+                </div>
+
+                <div>
+                  <p class="font-black text-xs leading-tight mb-1 <%= is_quest ? 'text-white' : 'text-black' %>"><%= card[:name] %></p>
+                  <p class="text-[10px] leading-snug <%= is_quest ? 'text-white/70' : 'text-gray-500' %>"><%= card[:blurb] %></p>
+                </div>
+
+                <div class="flex items-center justify-between mt-1.5 rotate-180">
+                  <span class="card-fan-corner <%= is_quest ? 'text-white' : 'text-black' %>"><%= is_quest ? "G" : "Z" %></span>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%# ─────────────────────────────────────────
+      FEATURE SHOWCASE
+      ───────────────────────────────────────── %>
+  <div id="features" class="px-5 pt-2 pb-10 md:px-10 md:pt-4 lg:px-20 lg:pt-6 lg:pb-14">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12 slide-up">
+        <h2 class="text-3xl md:text-5xl">Here's what<br class="hidden md:block"> you're actually doing</h2>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <%# Real-time map %>
+        <div class="neo-card">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 flex-shrink-0 rounded-xl subway-blue border-[3px] border-black flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </div>
+            <h3>Map</h3>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed">
+             Using airtags, your team's position is displayed in real time, along with everybody else. 
+             Different Zones have different challenges that you can complete to earn points!
+          </p>
+        </div>
+
+        <%# Zone challenges %>
+        <div class="neo-card">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 flex-shrink-0 rounded-xl subway-orange border-[3px] border-black flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18M3 4h11l-1.5 4L14 12H3"/>
+              </svg>
+            </div>
+            <h3>Zones</h3>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            Every zone has a challenge attached to it. Do the challenge, send in
+            proof, and the zone earns your team points every hour you hold it.
+          </p>
+        </div>
+
+        <%# Steal mechanic %>
+        <div class="neo-card">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 flex-shrink-0 rounded-xl subway-red border-[3px] border-black flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+            </div>
+            <h3>Stealing</h3>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            Any other team can retake a zone you're holding by finishing the same
+            challenge. Keep checking the map, and keep track of your zone's status.
+          </p>
+        </div>
+
+        <%# Houses & teams %>
+        <div class="neo-card">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 flex-shrink-0 rounded-xl subway-green border-[3px] border-black flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 100-8 4 4 0 000 8zm6 3.13a4 4 0 00-6.32-3.26M9 12.13A4 4 0 013 13.87"/>
+              </svg>
+            </div>
+            <h3>Teams</h3>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            80 teenagers, 4 houses and 20 teams. Plan with your teammates, 
+            and aim to comeplete the most challenges to earn the most points!
+          </p>
+        </div>
+
+        <%# Quests / general challenges %>
+        <div class="neo-card">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 flex-shrink-0 rounded-xl bg-purple-600 border-[3px] border-black flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h3>Challenges</h3>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            Not everything is tied to a zone. General challenges are open to
+            everyone for points, and every so often a live event pops up too.
+          </p>
+        </div>
+
+        <%# Leaderboard %>
+        <div class="neo-card">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 flex-shrink-0 rounded-xl subway-yellow border-[3px] border-black flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <svg class="w-6 h-6 text-black" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/>
+              </svg>
+            </div>
+            <h3>Leaderboard</h3>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed">
+            Keep track of the game; every challenge and zone updates the leaderboard, so you'll
+            always know exactly where your team and house stand.
+          </p>
+        </div>
+      </div>
+
+      <p class="text-center text-sm text-gray-500 mt-12">
+        Want to play for yourself? <a href="https://github.com/hackclub/theplatform" target="_blank" rel="noopener" class="underline font-bold text-black hover:text-gray-700">Check out our repo</a> for instructions.
+      </p>
     </div>
   </div>
 </div>
+
+<div class="splash-footer bg-[#1a1a1a] text-white pb-10 pt-8 border-t border-white/10">
+  Made for <a href="https://hackclub.com" target="_blank" rel="noopener" class="underline hover:text-white/70">Hack Club</a>, by Hack Clubbers!
+</div>
+
+<div class="bg-[#1a1a1a] px-6 pb-16">
+  <div class="max-w-2xl mx-auto text-center">
+    <p class="text-white/50 text-sm leading-relaxed">
+      Hack Club is a 501(c)(3) nonprofit and network of 60k+ technical high schoolers.
+      We believe you learn best by building so we're creating community and providing
+      grants so you can make awesome projects. In the past few years, we've partnered
+      with GitHub to run Summer of Making, ran a cross-country hackathon on a train
+      across America, and hosted Canada's largest high school hackathon.
+    </p>
+    <p class="text-white/50 text-sm leading-relaxed mt-4">
+      At Hack Club, students aren't just learning, they're shipping.
+    </p>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var rows = document.querySelectorAll('.card-fan-row');
+    if (rows.length === 0) return;
+
+    function reveal(row) {
+      row.querySelectorAll('.card-fan').forEach(function(card) { card.classList.add('in-view'); });
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      rows.forEach(reveal);
+      return;
+    }
+
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          reveal(entry.target);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    rows.forEach(function(row) { observer.observe(row); });
+  })();
+</script>
