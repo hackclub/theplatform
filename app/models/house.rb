@@ -36,5 +36,4 @@ class House < ApplicationRecord
 
     errors.add(:head_of_house, "must be an admin")
   end
-
 end

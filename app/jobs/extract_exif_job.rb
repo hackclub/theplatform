@@ -13,6 +13,6 @@ class ExtractExifJob < ApplicationJob
     # analysis writing width/height) can't clobber each other via stale reads.
     ActiveStorage::Blob
       .where(id: blob.id)
-      .update_all(["metadata = (COALESCE(metadata, '{}')::jsonb || ?::jsonb)::text", exif_patch])
+      .update_all([ "metadata = (COALESCE(metadata, '{}')::jsonb || ?::jsonb)::text", exif_patch ])
   end
 end
