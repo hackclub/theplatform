@@ -7,6 +7,7 @@
 #  admin_notes         :text
 #  latitude            :decimal(10, 7)
 #  longitude           :decimal(10, 7)
+#  public              :boolean          default(FALSE), not null
 #  rejection_reason    :text
 #  review_note         :text
 #  reviewed_at         :datetime
@@ -54,6 +55,7 @@ class Submission < ApplicationRecord
   validate  :one_pending_per_team_per_target, on: :create
 
   scope :general, -> { where(zone_id: nil) }
+  scope :public_submissions, -> { where(public: true) }
 
   after_create_commit -> { ExtractExifJob.perform_later(media.blob.id) if media.attached? }
   after_create_commit :deduplicate_rapid_submissions

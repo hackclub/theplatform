@@ -79,3 +79,4 @@ gem "aws-sdk-s3", "~> 1.185", require: false
 gem "slack-ruby-client"
 
 gem "exifr", "~> 1.5"
+gem "csv"

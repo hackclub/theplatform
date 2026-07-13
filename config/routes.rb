@@ -15,7 +15,9 @@ Rails.application.routes.draw do
   post "/map/refresh_airtag", to: "static_pages#refresh_airtag", as: :refresh_airtag
   get "/schedule", to: "schedule#index", as: :schedule
   get "/leaderboard", to: "static_pages#leaderboard", as: :leaderboard
-  resources :submissions, only: [ :create ]
+  resources :submissions, only: [ :index, :create, :update ] do
+    collection { get :export }
+  end
   resources :users,  only: [ :show ]
   resources :houses, only: [ :show ]
   resources :teams, only: [ :show, :edit, :update ] do

@@ -26,6 +26,7 @@
         on_map         = current_page?(map_path)
         on_schedule    = request.path.start_with?('/schedule')
         on_leaderboard = current_page?(leaderboard_path)
+        on_submissions = request.path.start_with?('/submissions')
         on_admin       = request.path.start_with?('/admin')
         team       = current_user&.team
         house      = current_user&.house
@@ -59,6 +60,11 @@
           <%= link_to leaderboard_path, class: "nav-item #{on_leaderboard ? 'active' : ''}" do %>
             <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
             <span>Leaderboard</span>
+          <% end %>
+
+          <%= link_to submissions_path, class: "nav-item #{on_submissions ? 'active' : ''}" do %>
+            <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
+            <span>Submissions</span>
           <% end %>
 
           <% if real_user&.admin? %>
@@ -143,6 +149,11 @@
         <%= link_to leaderboard_path, class: "tab-item #{on_leaderboard ? 'active' : ''}" do %>
           <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
           <span>Leaderboard</span>
+        <% end %>
+
+        <%= link_to submissions_path, class: "tab-item #{on_submissions ? 'active' : ''}" do %>
+          <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
+          <span>Submissions</span>
         <% end %>
 
         <% if real_user&.admin? %>

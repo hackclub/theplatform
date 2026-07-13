@@ -7,6 +7,7 @@
 #  admin_notes         :text
 #  latitude            :decimal(10, 7)
 #  longitude           :decimal(10, 7)
+#  public              :boolean          default(FALSE), not null
 #  rejection_reason    :text
 #  review_note         :text
 #  reviewed_at         :datetime

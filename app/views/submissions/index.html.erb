@@ -1,0 +1,174 @@
+<% content_for :title, "Submissions — Hack Club: The Game" %>
+
+<div class="pt-2 pb-4">
+  <div class="flex items-center justify-between mb-5 px-1">
+    <h1 class="text-2xl font-black tracking-tight">Submissions</h1>
+    <% if @view == "mine" %>
+      <%= link_to export_submissions_path, class: "btn-game-dark text-xs flex items-center gap-1.5" do %>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Export CSV
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# ── Toggle ── %>
+  <div class="flex mb-6 gap-1 bg-gray-100 rounded-xl p-1 w-fit">
+    <%= link_to submissions_path(view: "mine"),
+          class: "px-4 py-1.5 rounded-lg text-sm font-bold transition-all #{@view == 'mine' ? 'bg-white shadow border border-gray-200 text-black' : 'text-gray-500 hover:text-black'}" do %>
+      My Team
+    <% end %>
+    <%= link_to submissions_path(view: "all"),
+          class: "px-4 py-1.5 rounded-lg text-sm font-bold transition-all #{@view == 'all' ? 'bg-white shadow border border-gray-200 text-black' : 'text-gray-500 hover:text-black'}" do %>
+      All Submissions
+    <% end %>
+  </div>
+
+  <% if @grouped.empty? %>
+    <div class="neo-card-flush px-5 py-10 text-center text-sm text-gray-500 italic">
+      <% if @view == "all" %>
+        No public submissions yet.
+      <% else %>
+        Your team hasn't submitted anything yet.
+      <% end %>
+    </div>
+  <% else %>
+    <div class="space-y-6">
+      <% @grouped.each do |challenge, submissions| %>
+        <div class="neo-card-flush overflow-hidden">
+          <%# Challenge header %>
+          <div class="px-5 py-3 bg-gray-50 border-b border-gray-100 flex items-center gap-3">
+            <div class="flex-1 min-w-0">
+              <h2 class="font-black text-sm text-gray-900 truncate"><%= challenge&.title || "Unknown Challenge" %></h2>
+            </div>
+            <% approved_count = submissions.count(&:approved?) %>
+            <% if approved_count > 0 %>
+              <span class="pill-yellow border-[2px] border-black text-xs">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <%= approved_count %> approved
+              </span>
+            <% end %>
+          </div>
+
+          <%# Submissions grid %>
+          <div class="p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            <% status_classes = { "approved" => "bg-green-100 text-green-800 border-green-200", "rejected" => "bg-red-100 text-red-800 border-red-200", "pending" => "bg-amber-100 text-amber-800 border-amber-200" } %>
+            <% submissions.each do |submission| %>
+              <div class="flex flex-col gap-2">
+                <%# Square media tile %>
+                <div class="relative aspect-square rounded-xl overflow-hidden border-2 border-gray-200 bg-gray-100">
+                  <% if submission.media.attached? && submission.media.content_type&.start_with?("image/") %>
+                    <button type="button"
+                            class="w-full h-full"
+                            onclick="openMediaLightbox('<%= url_for(submission.media) %>', 'image')">
+                      <%= image_tag url_for(submission.media.variant(resize_to_limit: [400, 400])),
+                            class: "w-full h-full object-cover cursor-zoom-in", alt: "" %>
+                    </button>
+                  <% elsif submission.media.attached? && submission.media.content_type&.start_with?("video/") %>
+                    <button type="button"
+                            class="w-full h-full flex items-center justify-center bg-black/5 cursor-pointer"
+                            onclick="openMediaLightbox('<%= url_for(submission.media) %>', 'video')">
+                      <svg class="w-10 h-10 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                      </svg>
+                    </button>
+                  <% elsif submission.media.attached? %>
+                    <div class="w-full h-full flex items-center justify-center">
+                      <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.069A1 1 0 0121 8.871v6.258a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                      </svg>
+                    </div>
+                  <% else %>
+                    <div class="w-full h-full flex items-center justify-center">
+                      <svg class="w-8 h-8 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
+                      </svg>
+                    </div>
+                  <% end %>
+                  <%# Status badge overlay %>
+                  <span class="absolute top-1.5 left-1.5 text-[9px] uppercase tracking-widest font-black px-1.5 py-0.5 rounded-full border <%= status_classes[submission.status] || '' %>">
+                    <%= submission.status %>
+                  </span>
+                </div>
+
+                <%# Meta below tile %>
+                <div class="px-0.5">
+                  <p class="text-[11px] text-gray-400 leading-tight">
+                    <%= submission.created_at.strftime("%b %-d, %H:%M") %>
+                  </p>
+                  <% if @view == "all" && submission.team %>
+                    <p class="text-[11px] font-semibold text-gray-600 truncate"><%= submission.team.name %></p>
+                  <% else %>
+                    <p class="text-[11px] text-gray-500 truncate">by <%= submission.user.display_name %></p>
+                  <% end %>
+                  <% if submission.review_note.present? %>
+                    <p class="text-[11px] text-gray-500 italic truncate" title="<%= submission.review_note %>">"<%= submission.review_note %>"</p>
+                  <% end %>
+
+                  <% if @view == "mine" %>
+                    <%= form_with url: submission_path(submission), method: :patch, scope: :submission do |f| %>
+                      <label class="flex items-center gap-1.5 cursor-pointer group mt-1">
+                        <%= f.check_box :public, checked: submission.public?,
+                              class: "w-3.5 h-3.5 rounded border-2 border-gray-300 cursor-pointer accent-black",
+                              onchange: "this.form.requestSubmit()" %>
+                        <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 group-hover:text-black transition-colors">Public</span>
+                      </label>
+                    <% end %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<%# ── Media lightbox ── %>
+<div id="media-lightbox" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+     onclick="if(event.target===this) closeMediaLightbox()">
+  <button type="button" onclick="closeMediaLightbox()"
+          class="absolute top-4 right-4 text-white/70 hover:text-white transition-colors">
+    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+    </svg>
+  </button>
+  <div id="media-lightbox-content" class="max-w-full max-h-full flex items-center justify-center"></div>
+</div>
+
+<script>
+  function openMediaLightbox(src, type) {
+    var box     = document.getElementById('media-lightbox');
+    var content = document.getElementById('media-lightbox-content');
+    content.innerHTML = '';
+    if (type === 'image') {
+      var img = document.createElement('img');
+      img.src = src;
+      img.className = 'max-w-full max-h-[90vh] rounded-xl object-contain';
+      content.appendChild(img);
+    } else {
+      var video = document.createElement('video');
+      video.src = src;
+      video.controls = true;
+      video.autoplay = true;
+      video.className = 'max-w-full max-h-[90vh] rounded-xl';
+      content.appendChild(video);
+    }
+    box.classList.remove('hidden');
+    document.addEventListener('keydown', onLightboxKey);
+  }
+
+  function closeMediaLightbox() {
+    var box     = document.getElementById('media-lightbox');
+    var content = document.getElementById('media-lightbox-content');
+    box.classList.add('hidden');
+    content.innerHTML = '';
+    document.removeEventListener('keydown', onLightboxKey);
+  }
+
+  function onLightboxKey(e) {
+    if (e.key === 'Escape') closeMediaLightbox();
+  }
+</script>
