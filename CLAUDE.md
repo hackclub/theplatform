@@ -11,8 +11,11 @@ Hack Club The Game (hctg) is a Rails 8.1 app for a Hack Club event. It authentic
 ```bash
 ./bin/dev            # Start Rails + Tailwind CSS watcher (recommended)
 bin/rails server     # Rails only (no CSS watching)
-npm run build:css    # One-off Tailwind CSS build
-npm run build:css:watch  # Watch for CSS changes
+bun run build:css    # One-off Tailwind CSS build
+bun run build:css:watch  # Watch for CSS changes
+bun run lint         # oxlint
+bun run format       # oxfmt
+bun run knip         # unused JS files and deps
 bin/rails test       # Run all tests
 bin/rails test test/models/user_test.rb  # Run a single test file
 bin/rubocop          # Lint
@@ -28,8 +31,6 @@ HACKCLUB_CLIENT_SECRET
 HACKCLUB_AUTH_URL       # defaults to https://auth.hackclub.com
 AIRTABLE_PAT            # Personal Access Token for Airtable
 AIRTABLE_BASE_KEY       # Airtable base ID
-MAP_API_URL             # AirTag location data API endpoint
-MAP_API_TOKEN           # Bearer token for map API
 SLACK_BOT_TOKEN         # Bot token for Slack API
 SLACK_ERROR_CHANNEL     # Channel ID/name to post uncaught exceptions (e.g. #errors)
 ```
@@ -56,10 +57,10 @@ Use a `.env` file (loaded by `dotenv-rails` in development/test).
 - Pundit is included but `ApplicationPolicy` defaults everything to `false` — extend as needed
 
 ### Map
-`MapDataService` fetches location data from an external API (configured via `MAP_API_URL`/`MAP_API_TOKEN`) and caches it for 5 minutes using `Rails.cache`. `StaticPagesController#map` passes the result to `gmaps4rails` to build map markers.
+`StaticPagesController#map` renders zones, map pins and each team's last stored `LocationPing` with Leaflet. The AirTag API integration was removed after the event; live team markers stay behind `SHOW_LIVE_LOCATIONS`.
 
 ### CSS / assets
-- Tailwind CSS compiled via npm (`npm run build:css`) into `app/assets/builds/application.css`
+- Tailwind CSS 4 compiled via bun (`bun run build:css`) into `app/assets/builds/application.css`
 - Propshaft is the asset pipeline (not Sprockets)
 - Custom Tailwind components: `.btn`, `.btn-primary`, `.btn-secondary`, `.card`, `.form-input`, `.form-label`, `.nav-link`, `.container-custom`
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "warn" },
+  "ignorePatterns": [
+    "vendor",
+    "public",
+    "node_modules",
+    "app/assets/builds",
+    "tmp",
+    "log",
+    "coverage"
+  ]
+}

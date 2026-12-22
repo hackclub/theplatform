@@ -28,7 +28,7 @@
     <div class="text-xs text-gray-500 font-medium mt-0.5">Members</div>
   </div>
   <div class="neo-card-dark text-center">
-    <div class="text-3xl font-black text-[#fbbf24]"><%= @house.points %></div>
+    <div class="text-3xl font-black text-hc-yellow"><%= @house.points %></div>
     <div class="text-xs text-white font-medium mt-0.5">Points</div>
   </div>
 </div>
@@ -53,7 +53,7 @@
           <div class="divide-y divide-gray-100">
             <% team.users.each do |member| %>
               <%= link_to user_path(member), class: "flex items-center gap-3 px-5 py-3 hover:bg-gray-50 transition-colors" do %>
-                <div class="w-7 h-7 rounded-full bg-[#fbbf24] border-[2px] border-black flex items-center justify-center text-black font-bold text-xs flex-shrink-0">
+                <div class="w-7 h-7 rounded-full bg-hc-yellow border-2 border-black flex items-center justify-center text-black font-bold text-xs flex-shrink-0">
                   <%= member.display_initial %>
                 </div>
                 <div class="flex-1 min-w-0">

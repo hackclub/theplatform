@@ -11,7 +11,7 @@
   <%# Floating zone-alert (top) %>
   <% if @zone_alert %>
     <div class="map-alert pop-in">
-      <div class="rounded-2xl border-[3px] border-black bg-[#fbbf24] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+      <div class="rounded-2xl border-[3px] border-black bg-hc-yellow shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
         <div class="alert-stripes h-1.5 rounded-t-[12px]"></div>
         <div class="px-4 py-3 flex items-center gap-3">
           <div class="alert-dot relative flex-shrink-0"></div>
@@ -32,13 +32,6 @@
 
   <%# Floating action cluster — recenter + zoom %>
   <div class="map-fab">
-    <% if current_user.admin? %>
-    <%= button_to refresh_airtag_path, method: :post, class: "fab", title: "Refresh AirTag locations", data: { turbo: false } do %>
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-      </svg>
-    <% end %>
-    <% end %>
     <button type="button" onclick="recenterMap()" class="fab" aria-label="Recenter map">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m4-4H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -59,7 +52,7 @@
   <%# Legend chip (desktop only — mobile bottom is busy with the sheet) %>
   <div class="map-legend hidden lg:flex">
     <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-gray-300"></span>Open</span>
-    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#fbbf24]"></span>Pending</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-hc-yellow"></span>Pending</span>
     <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-black"></span>Claimed</span>
   </div>
 
@@ -77,11 +70,11 @@
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
           </span>
           <span id="sheet-title" class="font-black text-base tracking-tight truncate">Zones</span>
-          <span class="pill-yellow border-[2px] border-black text-[10px]"><%= @zones.count %></span>
+          <span class="pill-yellow border-2 border-black text-[10px]"><%= @zones.count %></span>
         </div>
         <button type="button" id="sheet-toggle-btn"
                 onclick="event.stopPropagation(); toggleSheet();"
-                class="lg:hidden w-8 h-8 rounded-full border-[2px] border-black bg-white flex items-center justify-center"
+                class="lg:hidden w-8 h-8 rounded-full border-2 border-black bg-white flex items-center justify-center"
                 aria-label="Toggle zone list">
           <svg id="sheet-toggle-icon" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
@@ -90,7 +83,7 @@
       </div>
 
       <%# Zone list — selected row expands inline to show details %>
-      <div id="zone-list-wrap" class="border-t-[2px] border-black/10 overflow-hidden flex-1 flex flex-col min-h-0">
+      <div id="zone-list-wrap" class="border-t-2 border-black/10 overflow-hidden flex-1 flex flex-col min-h-0">
         <ul id="zone-list" class="divide-y divide-gray-100 overflow-y-auto flex-1">
           <% @zones.each do |zone| %>
             <% status = zone["status"] %>

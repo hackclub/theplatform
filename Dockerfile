@@ -1,85 +1,66 @@
 # syntax=docker/dockerfile:1
-# check=error=true
 
-# This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
-# docker build -t hctg .
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name hctg hctg
+FROM dhi.io/ruby:4-dev AS build
 
-# For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
-
-# Make sure RUBY_VERSION matches the Ruby version in .ruby-version
-ARG RUBY_VERSION=3.4.8
-FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
-
-# Rails app lives here
 WORKDIR /rails
 
-# Install base packages
-RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 libvips sqlite3 && \
-    ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
-    rm -rf /var/lib/apt/lists /var/cache/apt/archives
-
-# Set production environment variables and enable jemalloc for reduced memory usage and latency.
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development" \
-    LD_PRELOAD="/usr/local/lib/libjemalloc.so"
+    BUNDLE_WITHOUT="development:test" \
+    BUNDLE_VERSION="system"
 
-# Throw-away build stage to reduce size of final image
-FROM base AS build
-
-# Install packages needed to build gems and Node.js for Vite
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config curl && \
-    curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
-    apt-get install --no-install-recommends -y nodejs && \
+    apt-get install --no-install-recommends -y libvips42 libyaml-dev pkg-config && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
-# Install application gems
-COPY vendor/* ./vendor/
-COPY Gemfile Gemfile.lock ./
+COPY --from=dhi.io/bun:1-dev /usr/bin/bun /usr/local/bin/bun
 
+COPY Gemfile Gemfile.lock ./
 RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
-    # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
     bundle exec bootsnap precompile -j 1 --gemfile
 
-# Copy application code
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+
 COPY . .
 
-# Install node modules
-RUN npm ci
+RUN bun run build:css && \
+    rm -rf node_modules && \
+    bundle exec bootsnap precompile -j 1 app/ lib/ && \
+    SECRET_KEY_BASE_DUMMY=1 ruby bin/rails assets:precompile
 
-# tailwind
-RUN npm run build:css 
+# the runtime image has no libvips, so ship it and the libs it needs that the runtime lacks
+RUN mkdir -p /opt/vips /opt/jemalloc && \
+    cp -L /usr/lib/*-linux-gnu/libjemalloc.so.2 /opt/jemalloc/ && \
+    lib=$(ls /usr/lib/*-linux-gnu/libvips.so.42) && \
+    for f in "$lib" $(ldd "$lib" | awk '/=>/ { print $3 }'); do \
+      case "$(basename "$f")" in libc.so*|libm.so*|ld-linux*|libpthread*|libdl.so*|librt.so*|libstdc++*|libgcc_s*) ;; \
+      *) cp -L "$f" /opt/vips/ ;; esac; \
+    done
 
-# Precompile bootsnap code for faster boot times.
-# -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
-RUN bundle exec bootsnap precompile -j 1 app/ lib/
+FROM dhi.io/ruby:4
 
-# Precompiling assets for production without requiring secret RAILS_MASTER_KEY
-RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
+WORKDIR /rails
 
+ENV RAILS_ENV="production" \
+    BUNDLE_DEPLOYMENT="1" \
+    BUNDLE_PATH="/usr/local/bundle" \
+    BUNDLE_WITHOUT="development:test" \
+    BUNDLE_VERSION="system" \
+    PORT="3000" \
+    LD_LIBRARY_PATH="/opt/vips" \
+    LD_PRELOAD="/opt/jemalloc/libjemalloc.so.2"
 
+COPY --from=build /opt/vips /opt/vips
+COPY --from=build /opt/jemalloc /opt/jemalloc
+COPY --from=build --chown=65532:65532 /usr/local/bundle /usr/local/bundle
+COPY --from=build --chown=65532:65532 /rails /rails
 
+USER 65532:65532
 
-# Final stage for app image
-FROM base
-
-# Run and own only the runtime files as a non-root user for security
-RUN groupadd --system --gid 1000 rails && \
-    useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash
-USER 1000:1000
-
-# Copy built artifacts: gems, application
-COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
-COPY --chown=rails:rails --from=build /rails /rails
-
-# Entrypoint prepares the database.
-ENTRYPOINT ["/rails/bin/docker-entrypoint"]
-
-# Start server via Thruster by default, this can be overwritten at runtime
-EXPOSE 80
-CMD ["./bin/thrust", "./bin/rails", "server"]
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD ["ruby", "-rnet/http", "-e", "exit Net::HTTP.get_response(URI('http://127.0.0.1:3000/up')).is_a?(Net::HTTPSuccess)"]
+ENTRYPOINT ["ruby", "bin/docker-entrypoint"]
+CMD ["ruby", "bin/rails", "server"]

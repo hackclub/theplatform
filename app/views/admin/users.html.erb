@@ -25,7 +25,7 @@
   </div>
 
   <div class="neo-card-dark">
-    <div class="text-4xl font-bold text-[#fbbf24] mb-2">
+    <div class="text-4xl font-bold text-hc-yellow mb-2">
       <%= User.admins.count %>
     </div>
     <div class="text-white font-medium">Admins</div>
@@ -113,7 +113,7 @@
           <tr class="hover:bg-gray-50 transition-colors">
             <td class="px-6 py-4">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-[#fbbf24] flex items-center justify-center text-black font-bold text-sm">
+                <div class="w-10 h-10 rounded-full bg-hc-yellow flex items-center justify-center text-black font-bold text-sm">
                   <%= user.name&.first&.upcase || '?' %>
                 </div>
                 <span class="font-semibold text-black"><%= user.name %></span>
@@ -167,7 +167,7 @@
   </div>
 
   <div class="neo-card-dark">
-    <h3 class="text-xl font-bold text-[#fbbf24] mb-4">Team Breakdown</h3>
+    <h3 class="text-xl font-bold text-hc-yellow mb-4">Team Breakdown</h3>
     <div class="space-y-3 max-h-48 overflow-y-auto">
       <% Team.first(10).each do |team| %>
         <div class="flex items-center justify-between">

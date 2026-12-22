@@ -136,10 +136,10 @@ class UserTest < ActiveSupport::TestCase
   # ── find_or_create_from_omniauth ─────────────────────────────────────────
 
   test "find_or_create_from_omniauth creates a new user from auth hash" do
-    auth = OpenStruct.new(
+    auth = OmniAuth::AuthHash.new(
       uid: "new_hca_999",
-      info: OpenStruct.new(email: "newplayer@hackclub.com", name: "New Player", slack_id: nil),
-      credentials: OpenStruct.new(token: "token_abc")
+      info: OmniAuth::AuthHash.new(email: "newplayer@hackclub.com", name: "New Player", slack_id: nil),
+      credentials: OmniAuth::AuthHash.new(token: "token_abc")
     )
     assert_difference "User.count", 1 do
       user = User.find_or_create_from_omniauth(auth)
@@ -151,10 +151,10 @@ class UserTest < ActiveSupport::TestCase
 
   test "find_or_create_from_omniauth finds existing user by hca_id" do
     existing = users(:member_alice)
-    auth = OpenStruct.new(
+    auth = OmniAuth::AuthHash.new(
       uid: existing.hca_id,
-      info: OpenStruct.new(email: "alice@hackclub.com", name: "Alice Smith", slack_id: nil),
-      credentials: OpenStruct.new(token: "new_token")
+      info: OmniAuth::AuthHash.new(email: "alice@hackclub.com", name: "Alice Smith", slack_id: nil),
+      credentials: OmniAuth::AuthHash.new(token: "new_token")
     )
     assert_no_difference "User.count" do
       user = User.find_or_create_from_omniauth(auth)
@@ -166,10 +166,10 @@ class UserTest < ActiveSupport::TestCase
     existing = users(:unassigned_member)
     existing.update_column(:hca_id, nil)
 
-    auth = OpenStruct.new(
+    auth = OmniAuth::AuthHash.new(
       uid: "fresh_hca_id",
-      info: OpenStruct.new(email: existing.email, name: existing.name, slack_id: nil),
-      credentials: OpenStruct.new(token: "some_token")
+      info: OmniAuth::AuthHash.new(email: existing.email, name: existing.name, slack_id: nil),
+      credentials: OmniAuth::AuthHash.new(token: "some_token")
     )
     assert_no_difference "User.count" do
       user = User.find_or_create_from_omniauth(auth)
@@ -179,10 +179,10 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "find_or_create_from_omniauth raises when hca_id is blank" do
-    auth = OpenStruct.new(
+    auth = OmniAuth::AuthHash.new(
       uid: "",
-      info: OpenStruct.new(email: "x@x.com", name: "X", slack_id: nil),
-      credentials: OpenStruct.new(token: "t")
+      info: OmniAuth::AuthHash.new(email: "x@x.com", name: "X", slack_id: nil),
+      credentials: OmniAuth::AuthHash.new(token: "t")
     )
     err = assert_raises(RuntimeError) { User.find_or_create_from_omniauth(auth) }
     assert_match(/Missing HCA user ID/, err.message)

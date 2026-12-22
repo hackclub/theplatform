@@ -167,16 +167,16 @@
           <h2 class="text-white text-xl md:text-2xl font-black leading-tight truncate"><%= @live_event.title %></h2>
         </div>
         <% if live_done %>
-          <span class="pill-green border-[2px] border-white/20 flex-shrink-0">Submitted</span>
+          <span class="pill-green border-2 border-white/20 flex-shrink-0">Submitted</span>
         <% elsif live_pending %>
-          <span class="pill-yellow border-[2px] border-white/20 flex-shrink-0">In Review</span>
+          <span class="pill-yellow border-2 border-white/20 flex-shrink-0">In Review</span>
         <% else %>
-          <span class="pill-red border-[2px] border-white/20 flex-shrink-0">● Live</span>
+          <span class="pill-red border-2 border-white/20 flex-shrink-0">● Live</span>
         <% end %>
       </div>
 
-      <div class="px-5 py-4 border-b-[2px] border-black/10 flex items-start gap-3">
-        <div class="w-9 h-9 rounded-xl bg-red-500 border-[2px] border-black flex items-center justify-center flex-shrink-0 flex-shrink-0">
+      <div class="px-5 py-4 border-b-2 border-black/10 flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-red-500 border-2 border-black flex items-center justify-center flex-shrink-0 flex-shrink-0">
           <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
           </svg>
@@ -189,7 +189,7 @@
             Ends in <span id="live-event-countdown" class="font-black text-red-500 tabular-nums">—</span>
           </p>
         </div>
-        <span class="pill-dark border-[2px] border-black flex-shrink-0"><%= @live_event.value %> base pts</span>
+        <span class="pill-dark border-2 border-black flex-shrink-0"><%= @live_event.value %> base pts</span>
       </div>
 
       <div class="px-5 py-4">
@@ -241,7 +241,7 @@
       <div class="zone-alert-header">
         <span class="alert-dot relative"></span>
         <div class="min-w-0 flex-1">
-          <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24]">
+          <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-hc-yellow">
             <%= @zone_alert.unclaimed? ? "Zone Detected" : @zone_alert.pending? ? "Pending Zone" : @zone_alert.claimed? ? "Claimed Zone" : "Challenged Zone" %>
           </p>
           <h2 class="text-white text-xl md:text-2xl font-black leading-tight truncate">
@@ -249,14 +249,14 @@
           </h2>
         </div>
         <% badge = { "unclaimed" => "pill-yellow", "pending" => "pill-yellow", "claimed" => "pill-green", "challenged" => "pill-purple" }[@zone_alert.status] %>
-        <span class="<%= badge %> border-[2px] border-white/20 flex-shrink-0">
+        <span class="<%= badge %> border-2 border-white/20 flex-shrink-0">
           <%= @zone_alert.status.capitalize %>
         </span>
       </div>
 
       <% if (ch = @zone_alert.challenge) %>
-        <div class="px-5 py-4 border-b-[2px] border-black/10 flex items-start gap-3">
-          <div class="w-9 h-9 rounded-xl bg-[#fbbf24] border-[2px] border-black flex items-center justify-center flex-shrink-0">
+        <div class="px-5 py-4 border-b-2 border-black/10 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-hc-yellow border-2 border-black flex items-center justify-center flex-shrink-0">
             <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
           </div>
           <div class="min-w-0 flex-1">
@@ -265,7 +265,7 @@
               <p class="text-sm text-gray-600 mt-0.5 line-clamp-2"><%= truncate(ch.description.to_plain_text, length: 90) %></p>
             <% end %>
           </div>
-          <span class="pill-yellow border-[2px] border-black flex-shrink-0">
+          <span class="pill-yellow border-2 border-black flex-shrink-0">
             <% if @zone_alert.claims.any? %>
               <span class="line-through"><%= ch.value %></span> <%= @zone_alert.effective_points_per_hour(claim_index: @zone_alert.claims.size - (current_user.house == @zone_alert.claims.last.team.house ? 1 : 0)) %> pts/hr
             <% else %>
@@ -278,7 +278,7 @@
       <% if @zone_alert.unclaimed? %>
         <div class="px-5 py-4">
           <% if @zone_team_rejected_sub.present? %>
-            <div class="mb-3 p-3 rounded-xl border-[2px] border-red-300 bg-red-50">
+            <div class="mb-3 p-3 rounded-xl border-2 border-red-300 bg-red-50">
               <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-red-700 mb-0.5">Previous submission rejected</p>
               <p class="text-sm text-red-700"><%= @zone_team_rejected_sub.rejection_reason %></p>
             </div>
@@ -297,7 +297,7 @@
 
       <% elsif @zone_alert.pending? || @zone_alert.challenged? %>
         <% if @zone_first_submission %>
-          <div class="px-5 py-4 border-b-[2px] border-black/10 flex items-start gap-4">
+          <div class="px-5 py-4 border-b-2 border-black/10 flex items-start gap-4">
             <% if @zone_first_submission.media.attached? && current_user.house == @zone_first_submission.team.house %>
               <% blob = @zone_first_submission.media.blob %>
               <% if blob.content_type.start_with?("image/") %>
@@ -323,7 +323,7 @@
         <div class="px-5 py-4">
           <% if @zone_team_pending_sub %>
             <div class="flex items-center gap-3">
-              <div class="w-2.5 h-2.5 rounded-full bg-[#fbbf24] flex-shrink-0 alert-dot relative"></div>
+              <div class="w-2.5 h-2.5 rounded-full bg-hc-yellow flex-shrink-0 alert-dot relative"></div>
               <div class="min-w-0">
                 <p class="font-bold text-black text-sm">Your submission is in the queue</p>
                 <p class="text-xs text-gray-500">Submitted <%= time_ago_in_words(@zone_team_pending_sub.created_at) %> ago</p>
@@ -331,7 +331,7 @@
             </div>
           <% else %>
             <% if @zone_team_rejected_sub %>
-              <div class="mb-3 p-3 rounded-xl border-[2px] border-red-300 bg-red-50">
+              <div class="mb-3 p-3 rounded-xl border-2 border-red-300 bg-red-50">
                 <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-red-700 mb-0.5">Previous submission rejected</p>
                 <p class="text-sm text-red-700"><%= @zone_team_rejected_sub.rejection_reason %></p>
               </div>
@@ -382,7 +382,7 @@
 
         <% if @zone_team_rejected_sub %>
           <div class="px-5">
-            <div class="mb-3 p-3 rounded-xl border-[2px] border-red-300 bg-red-50">
+            <div class="mb-3 p-3 rounded-xl border-2 border-red-300 bg-red-50">
               <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-red-700 mb-0.5">Previous submission rejected</p>
               <p class="text-sm text-red-700"><%= @zone_team_rejected_sub.rejection_reason %></p>
             </div>
@@ -404,11 +404,11 @@
 
   <%# ── Submit Claim Modal ── %>
   <% if !@read_only && !@night_mode && (@zone_alert.unclaimed? || (@zone_alert.pending? && !@zone_team_pending_sub) || (@zone_alert.claimed? && current_user.house != @zone_alert.claims.last.team.house)) %>
-    <div id="submit-modal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div id="submit-modal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-xs">
       <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-black md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] slide-up md:pop-in">
         <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
           <div class="min-w-0">
-            <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24]"><%= @zone_alert.claims.any? ? "Steal" : "Claim" %></p>
+            <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-hc-yellow"><%= @zone_alert.claims.any? ? "Steal" : "Claim" %></p>
             <h3 class="font-black text-white text-lg leading-tight truncate"><%= @zone_alert.name %></h3>
           </div>
           <button onclick="document.getElementById('submit-modal').classList.add('hidden')"
@@ -417,7 +417,7 @@
 
         <div class="px-5 py-5">
           <% if @zone_alert.challenge %>
-            <div class="mb-4 p-4 rounded-xl border-[2px] border-black bg-[#fffbeb]">
+            <div class="mb-4 p-4 rounded-xl border-2 border-black bg-[#fffbeb]">
               <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500 mb-1">
                 Challenge · 
                 <% if @zone_alert.claims.any? %>
@@ -434,7 +434,7 @@
           <% end %>
 
           <% if @zone_team_rejected_sub %>
-            <div class="mb-4 p-3 rounded-xl border-[2px] border-red-300 bg-red-50">
+            <div class="mb-4 p-3 rounded-xl border-2 border-red-300 bg-red-50">
               <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-red-700 mb-0.5">Previous submission rejected</p>
               <p class="text-sm text-red-700"><%= @zone_team_rejected_sub.rejection_reason %></p>
             </div>
@@ -446,7 +446,7 @@
               <label class="form-label">Upload Media</label>
               <input type="file" name="submission[media]" accept="image/*,video/*" required
                      data-direct-upload-url="<%= rails_direct_uploads_path %>"
-                     class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-[2px] file:border-black file:rounded-lg file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
+                     class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-2 file:border-black file:rounded-lg file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
               <p class="text-xs text-gray-500 mt-2">Images or video · max 25 MB. All team members must be in frame (one may be the photographer).</p>
             </div>
             <div class="flex gap-3">
@@ -469,7 +469,7 @@
   <%# No active zone — onboarding hint %>
   <section class="slide-up-1 mt-6 mb-5">
     <div class="neo-card-flush p-5 flex items-center gap-4">
-      <div class="w-12 h-12 rounded-2xl bg-gray-100 border-[2px] border-black flex items-center justify-center flex-shrink-0">
+      <div class="w-12 h-12 rounded-2xl bg-gray-100 border-2 border-black flex items-center justify-center flex-shrink-0">
         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
       </div>
       <div class="flex-1 min-w-0">
@@ -509,7 +509,7 @@
           <article class="neo-card-flush relative <%= "opacity-90" if completed %>">
             <%# left status accent rail %>
             <div class="absolute left-0 top-0 bottom-0 w-1.5
-                        <%= completed ? 'bg-emerald-400' : in_review ? 'bg-[#fbbf24]' : 'bg-black' %>"></div>
+                        <%= completed ? 'bg-emerald-400' : in_review ? 'bg-hc-yellow' : 'bg-black' %>"></div>
 
             <div class="pl-5 pr-4 py-4">
               <div class="flex items-start justify-between gap-3">
@@ -543,7 +543,7 @@
                 </div>
 
                 <div class="flex flex-col items-end gap-2 flex-shrink-0">
-                  <span class="pill-yellow border-[2px] border-black"><%= challenge.value %> <%= challenge.graded_at_closing? ? "base pts" : "pts" %></span>
+                  <span class="pill-yellow border-2 border-black"><%= challenge.value %> <%= challenge.graded_at_closing? ? "base pts" : "pts" %></span>
                   <% if current_user&.team && !completed && !in_review && !@read_only && !@night_mode %>
                     <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.remove('hidden')"
                             class="btn-game-dark text-xs px-3 py-1.5">
@@ -571,11 +571,11 @@
     <% in_review     = !!pending_sub %>
 
     <% if current_user&.team && !completed && !in_review && !@read_only && !@night_mode %>
-      <div id="challenge-modal-<%= challenge.id %>" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div id="challenge-modal-<%= challenge.id %>" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-xs">
         <div class="w-full md:max-w-md bg-white border-t-[3px] md:border-[3px] border-black md:rounded-2xl md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] slide-up md:pop-in">
           <div class="bg-black text-white px-5 py-4 md:rounded-t-2xl flex items-center justify-between">
             <div class="min-w-0">
-              <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-[#fbbf24]">Quest</p>
+              <p class="text-[10px] uppercase tracking-[0.2em] font-bold text-hc-yellow">Quest</p>
               <h3 class="font-black text-white text-lg leading-tight truncate"><%= challenge.title %></h3>
             </div>
             <button onclick="document.getElementById('challenge-modal-<%= challenge.id %>').classList.add('hidden')"
@@ -600,7 +600,7 @@
                 <label class="form-label">Upload Media</label>
                 <input type="file" name="submission[media]" accept="image/*,video/*" required
                         data-direct-upload-url="<%= rails_direct_uploads_path %>"
-                        class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-[2px] file:border-black file:rounded-lg file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
+                        class="w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:border-2 file:border-black file:rounded-lg file:font-bold file:bg-white file:text-black hover:file:bg-gray-100 file:cursor-pointer file:transition-colors">
                 <p class="text-xs text-gray-500 mt-2">Images or video · max 25 MB.</p>
                 <% unless challenge.individual_media? %>
                   <p class="text-xs text-gray-500">All team members must be in frame (one may be the photographer).</p>

@@ -29,7 +29,7 @@
   <div class="flex gap-2">
     <div class="relative flex-1">
       <input id="address-search-input" type="text" autocomplete="off"
-        class="w-full px-4 py-2.5 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50"
+        class="w-full px-4 py-2.5 border-2 border-black text-sm font-medium focus:outline-hidden focus:bg-gray-50"
         placeholder="Search for an address or place…">
       <div id="search-dropdown"
         class="hidden absolute left-0 right-0 top-full z-50 border-2 border-t-0 border-black bg-white shadow-lg max-h-64 overflow-y-auto">
@@ -57,7 +57,7 @@
     ↩ Undo
   </button>
   <button id="btn-cancel-draw" onclick="cancelDrawing()"
-    class="hidden px-5 py-2.5 bg-[#fbbf24] text-black font-bold text-sm hover:bg-yellow-400 transition-colors border-2 border-black">
+    class="hidden px-5 py-2.5 bg-hc-yellow text-black font-bold text-sm hover:bg-yellow-400 transition-colors border-2 border-black">
     Cancel Drawing
   </button>
   <button id="btn-align" onclick="startAlignment()"
@@ -70,13 +70,13 @@
   </button>
   <label class="flex items-center gap-1.5 text-sm text-gray-600 font-medium">
     <input id="align-threshold" type="number" value="15" min="1" max="500"
-      class="px-2 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 w-16 text-center">
+      class="px-2 py-2 border-2 border-black text-sm font-medium focus:outline-hidden focus:bg-gray-50 w-16 text-center">
     m snap
   </label>
   <span id="toolbar-status" class="text-sm text-gray-500">Click "Draw Zone" to start drawing a new zone.</span>
   <div class="ml-auto flex items-center gap-2">
     <input id="coords-input" type="text" placeholder="lat, lng"
-      class="px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 w-44"
+      class="px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden focus:bg-gray-50 w-44"
       onkeydown="if(event.key==='Enter') goToCoords()">
     <button onclick="goToCoords()"
       class="px-4 py-2 border-2 border-black font-bold text-sm hover:bg-gray-100 transition-colors">
@@ -188,8 +188,8 @@
     </div>
     <div class="px-6 py-5">
       <p class="text-gray-600 text-sm mb-4">
-        Provide JSON with format: <code class="font-mono bg-gray-100 px-1 rounded">[{"id": "…", "name": "…", "coordinates": [{"lat": …, "lng": …}]}]</code>.
-        Existing zones with the same <code class="font-mono bg-gray-100 px-1 rounded">id</code> will be updated; challenge assignments are preserved.
+        Provide JSON with format: <code class="font-mono bg-gray-100 px-1 rounded-sm">[{"id": "…", "name": "…", "coordinates": [{"lat": …, "lng": …}]}]</code>.
+        Existing zones with the same <code class="font-mono bg-gray-100 px-1 rounded-sm">id</code> will be updated; challenge assignments are preserved.
       </p>
 
       <div class="flex border-b-2 border-black mb-4" role="tablist">
@@ -274,25 +274,25 @@
         <div>
           <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Zone ID</label>
           <input id="zone-external-id-input" type="text"
-            class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50"
+            class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden focus:bg-gray-50"
             placeholder="e.g. 51">
         </div>
         <div>
           <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Zone Name</label>
           <input id="zone-name-input" type="text"
-            class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50"
+            class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden focus:bg-gray-50"
             placeholder="Enter zone name">
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide">Challenge</label>
             <button id="btn-filter-unassigned" onclick="toggleUnassignedFilter()"
-              class="px-1.5 py-0.5 border border-gray-300 text-gray-400 text-[10px] font-bold rounded hover:border-black hover:text-black transition-colors">
+              class="px-1.5 py-0.5 border border-gray-300 text-gray-400 text-[10px] font-bold rounded-sm hover:border-black hover:text-black transition-colors">
               Unassigned only
             </button>
           </div>
           <select id="zone-challenge-select"
-            class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 bg-white">
+            class="w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden focus:bg-gray-50 bg-white">
           </select>
         </div>
         <div class="flex gap-2">
@@ -319,7 +319,7 @@
         <span class="font-bold text-sm uppercase tracking-wide">Zones</span>
         <div class="flex items-center gap-2">
           <button id="btn-filter-unmatched" onclick="toggleUnmatchedFilter()"
-            class="px-2 py-0.5 border border-white/40 text-white/70 text-xs font-bold rounded hover:border-white hover:text-white transition-colors">
+            class="px-2 py-0.5 border border-white/40 text-white/70 text-xs font-bold rounded-sm hover:border-white hover:text-white transition-colors">
             Unmatched
           </button>
           <span id="zone-count" class="text-sm font-bold opacity-70">0</span>
@@ -351,8 +351,8 @@
 
   // ── STATE ─────────────────────────────────────────────────────────────────
   var map;
-  var polyIndex   = {};  // { id(str): L.Polygon }
-  var zoneStore   = {};  // { id(str): {id, name, coordinates, external_id, color} }
+  var polyIndex   = Object.create(null);  // { id(str): L.Polygon }
+  var zoneStore   = Object.create(null);  // { id(str): {id, name, coordinates, external_id, color} }
   var selectedId  = null;
   var nextTempId     = -1;
   var nextZoneNumber = ZONES_DATA.reduce(function(max, z) {
@@ -366,10 +366,10 @@
 
   // Alignment state
   var alignState  = null;  // { original, proposed, previewLayers, changedIds }
-  var dirtyZones  = {};    // { id: true } — aligned but not yet saved
+  var dirtyZones  = Object.create(null);    // { id: true } — aligned but not yet saved
 
   // Unsaved-changes tracking
-  var zoneInputDirty    = {};   // { id: true } — panel inputs or shape edited since last save
+  var zoneInputDirty    = Object.create(null);   // { id: true } — panel inputs or shape edited since last save
   var pendingAction     = null; // callback to run after unsaved modal resolves
   var pendingSaveCallback = null; // callback to run after successful save
 
@@ -1050,8 +1050,8 @@
 
   // ── SAVE ──────────────────────────────────────────────────────────────────
   function saveSelectedZone() {
-    if (!selectedId) return;
-    var id         = selectedId;
+    var id = selectedId;
+    if (!id || id === '__proto__' || id === 'constructor' || id === 'prototype') return;
     var poly       = polyIndex[id];
     var name       = document.getElementById('zone-name-input').value.trim();
     var externalId = document.getElementById('zone-external-id-input').value.trim() || null;
@@ -1128,7 +1128,7 @@
   }
 
   // ── SHAPE EDITING ───────────────────────────────────────────────────────
-  var editingMarkers = {};
+  var editingMarkers = Object.create(null);
   var editingActive = false;
 
   function mkVertexIcon() {
@@ -1252,7 +1252,8 @@
   }
 
   function stopShapeEditing() {
-    var id = selectedId; if (!id) return;
+    var id = selectedId;
+    if (!id || id === '__proto__' || id === 'constructor' || id === 'prototype') return;
     var list = editingMarkers[id] || [];
     list.forEach(function(m) { map.removeLayer(m); });
     delete editingMarkers[id];
@@ -1403,7 +1404,7 @@
       li.innerHTML =
         '<span class="w-2 h-2 rounded-full flex-shrink-0" style="background:' + (z.color || '#111827') + '"></span>' +
         '<span class="font-medium text-black text-sm truncate flex-1">' +
-          (z.name || '<span class="text-gray-400 italic">Unnamed</span>') + (areaStr ? '<span class="text-xs text-gray-400 flex-shrink-0 ml-2">' + areaStr + '</span>' : '') +
+          (z.name ? escHtml(z.name) : '<span class="text-gray-400 italic">Unnamed</span>') + (areaStr ? '<span class="text-xs text-gray-400 flex-shrink-0 ml-2">' + areaStr + '</span>' : '') +
         '</span>' +
         noChalBadge +
         statusBadge;

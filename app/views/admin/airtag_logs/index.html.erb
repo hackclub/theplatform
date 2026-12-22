@@ -3,7 +3,6 @@
     <h1 class="text-4xl font-bold text-black">Admin Panel</h1>
     <p class="text-gray-600 mt-2">Raw AirTag API call history</p>
   </div>
-  <%= button_to "Force Refresh", refresh_admin_airtag_logs_path, method: :post, class: "btn-game-ghost text-sm px-4 py-2 self-center" %>
 </div>
 
 <%= render 'admin/nav' %>
@@ -75,11 +74,11 @@
             </td>
             <td class="px-6 py-3">
               <% if ping.nil? %>
-                <span class="px-2 py-0.5 text-xs font-bold rounded bg-gray-100 text-gray-500 border border-gray-300">No data</span>
+                <span class="px-2 py-0.5 text-xs font-bold rounded-sm bg-gray-100 text-gray-500 border border-gray-300">No data</span>
               <% elsif fresh %>
-                <span class="px-2 py-0.5 text-xs font-bold rounded bg-green-100 text-green-800 border border-green-300">Fresh</span>
+                <span class="px-2 py-0.5 text-xs font-bold rounded-sm bg-green-100 text-green-800 border border-green-300">Fresh</span>
               <% else %>
-                <span class="px-2 py-0.5 text-xs font-bold rounded bg-red-100 text-red-800 border border-red-300">Stale</span>
+                <span class="px-2 py-0.5 text-xs font-bold rounded-sm bg-red-100 text-red-800 border border-red-300">Stale</span>
               <% end %>
             </td>
           </tr>
@@ -118,9 +117,9 @@
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <% if log.success? %>
-                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-green-100 text-green-800 border border-green-300">OK</span>
+                  <span class="px-2 py-0.5 text-xs font-bold rounded-sm bg-green-100 text-green-800 border border-green-300">OK</span>
                 <% else %>
-                  <span class="px-2 py-0.5 text-xs font-bold rounded bg-red-100 text-red-800 border border-red-300">Error</span>
+                  <span class="px-2 py-0.5 text-xs font-bold rounded-sm bg-red-100 text-red-800 border border-red-300">Error</span>
                 <% end %>
               </td>
               <td class="px-6 py-4 text-sm font-mono text-gray-700">
@@ -151,7 +150,7 @@
               <td class="px-6 py-4 text-sm text-gray-600 max-w-2xl">
                 <details>
                   <summary class="cursor-pointer text-xs font-bold text-gray-500 hover:text-black select-none">Show JSON</summary>
-                  <pre class="mt-2 text-xs font-mono bg-gray-50 border border-gray-200 rounded p-3 overflow-x-auto whitespace-pre-wrap break-all"><%= JSON.pretty_generate(JSON.parse(log.response_body)) rescue log.response_body %></pre>
+                  <pre class="mt-2 text-xs font-mono bg-gray-50 border border-gray-200 rounded-sm p-3 overflow-x-auto whitespace-pre-wrap break-all"><%= JSON.pretty_generate(JSON.parse(log.response_body)) rescue log.response_body %></pre>
                 </details>
               </td>
             </tr>

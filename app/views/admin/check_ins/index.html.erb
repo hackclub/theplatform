@@ -16,7 +16,7 @@
         <%= select_tag :team_id,
               options_from_collection_for_select(Team.order(:number), :id, :name, params[:team_id]),
               include_blank: "All teams",
-              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden bg-white" %>
       </div>
       <%= f.submit "Filter",
             class: "px-5 py-2 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors cursor-pointer" %>

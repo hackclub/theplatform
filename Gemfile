@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 8.1.3"
+gem "rails"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use PostgreSQL as the database for Active Record
@@ -13,21 +13,20 @@ gem "puma", ">= 5.0"
 # gem "bcrypt", "~> 3.1.7"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
-gem "tzinfo-data", platforms: %i[ windows jruby ]
+gem "tzinfo-data"
 
-# Use the database-backed adapters for Rails.cache, Active Job, and Action Cable
+# Use the database-backed adapters for Rails.cache and Action Cable
 gem "solid_cache"
-gem "solid_queue"
 gem "solid_cable"
 
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
-# Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
-gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing"
+gem "ruby-vips", require: false
+gem "mini_magick"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
@@ -68,15 +67,15 @@ gem "omniauth-hack_club"
 gem "faraday"
 gem "pundit"
 gem "airctiverecord"
-gem "faraday-net_http_persistent", "~> 2.0"
+gem "faraday-net_http_persistent"
 
 gem "paper_trail"
 gem "pagy"
-gem "importmap-rails", "~> 2.2"
+gem "importmap-rails"
 
-gem "aws-sdk-s3", "~> 1.185", require: false
+gem "aws-sdk-s3", require: false
 
 gem "slack-ruby-client"
 
-gem "exifr", "~> 1.5"
+gem "exifr"
 gem "csv"

@@ -27,7 +27,7 @@
           <%= f.check_box :game_started,
                 { class: "sr-only peer", id: "game_started_toggle" },
                 "true", "false" %>
-          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer
+          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer
                       peer-checked:after:translate-x-full peer-checked:after:border-white
                       after:content-[''] after:absolute after:top-[2px] after:left-[2px]
                       after:bg-white after:border-gray-300 after:border after:rounded-full
@@ -44,7 +44,7 @@
           <%= f.check_box :points_frozen,
                 { class: "sr-only peer" },
                 "true", "false" %>
-          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer
+          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer
                       peer-checked:after:translate-x-full peer-checked:after:border-white
                       after:content-[''] after:absolute after:top-[2px] after:left-[2px]
                       after:bg-white after:border-gray-300 after:border after:rounded-full
@@ -61,7 +61,7 @@
           <%= f.check_box :night_mode,
                 { class: "sr-only peer" },
                 "true", "false" %>
-          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer
+          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer
                       peer-checked:after:translate-x-full peer-checked:after:border-white
                       after:content-[''] after:absolute after:top-[2px] after:left-[2px]
                       after:bg-white after:border-gray-300 after:border after:rounded-full
@@ -78,7 +78,7 @@
           <%= f.check_box :closed_score,
                 { class: "sr-only peer" },
                 "true", "false" %>
-          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer
+          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer
                       peer-checked:after:translate-x-full peer-checked:after:border-white
                       after:content-[''] after:absolute after:top-[2px] after:left-[2px]
                       after:bg-white after:border-gray-300 after:border after:rounded-full
@@ -95,7 +95,7 @@
           <%= f.check_box :read_only,
                 { class: "sr-only peer" },
                 "true", "false" %>
-          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer
+          <div class="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer
                       peer-checked:after:translate-x-full peer-checked:after:border-white
                       after:content-[''] after:absolute after:top-[2px] after:left-[2px]
                       after:bg-white after:border-gray-300 after:border after:rounded-full
@@ -121,7 +121,7 @@
           <p class="text-sm text-gray-500">How often teams must submit a group photo. Set to 0 to disable check-ins.</p>
         </div>
         <%= f.number_field :check_in_interval_hours, min: 0, max: 24, step: 1,
-              class: "w-24 px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none text-center" %>
+              class: "w-24 px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden text-center" %>
       </div>
       <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
         <div>
@@ -129,7 +129,7 @@
           <p class="text-sm text-gray-500">First day of the event. The schedule page clamps to this date.</p>
         </div>
         <%= f.date_field :event_start_date,
-              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none" %>
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden" %>
       </div>
       <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
         <div>
@@ -137,7 +137,7 @@
           <p class="text-sm text-gray-500">Last day of the event. The schedule page clamps to this date.</p>
         </div>
         <%= f.date_field :event_end_date,
-              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none" %>
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden" %>
       </div>
       <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
         <div>
@@ -146,7 +146,7 @@
         </div>
         <%= f.text_field :slack_alerts_channel_id,
               placeholder: "C0XXXXXXXXX",
-              class: "w-48 px-3 py-2 border-2 border-black text-sm font-mono focus:outline-none" %>
+              class: "w-48 px-3 py-2 border-2 border-black text-sm font-mono focus:outline-hidden" %>
       </div>
       <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
         <div>
@@ -155,7 +155,7 @@
         </div>
         <%= f.datetime_local_field :tracking_start_at,
               value: setting.tracking_start_at&.strftime("%Y-%m-%dT%H:%M"),
-              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none" %>
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden" %>
       </div>
       <div class="flex items-center justify-between gap-6 pt-4 border-t border-gray-200">
         <div>
@@ -164,7 +164,7 @@
         </div>
         <%= f.datetime_local_field :tracking_end_at,
               value: setting.tracking_end_at&.strftime("%Y-%m-%dT%H:%M"),
-              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none" %>
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden" %>
       </div>
       <div class="pt-4 border-t border-gray-200">
         <div class="flex items-start justify-between gap-6 mb-3">
@@ -179,17 +179,17 @@
           <label class="flex items-center gap-2">
             <span class="font-bold text-gray-700">Lat</span>
             <%= f.number_field :default_map_lat, step: "any",
-                  class: "w-32 px-2 py-1 border-2 border-black text-sm font-mono focus:outline-none" %>
+                  class: "w-32 px-2 py-1 border-2 border-black text-sm font-mono focus:outline-hidden" %>
           </label>
           <label class="flex items-center gap-2">
             <span class="font-bold text-gray-700">Lng</span>
             <%= f.number_field :default_map_lng, step: "any",
-                  class: "w-32 px-2 py-1 border-2 border-black text-sm font-mono focus:outline-none" %>
+                  class: "w-32 px-2 py-1 border-2 border-black text-sm font-mono focus:outline-hidden" %>
           </label>
           <label class="flex items-center gap-2">
             <span class="font-bold text-gray-700">Zoom</span>
             <%= f.number_field :default_map_zoom, min: 1, max: 19, step: 1,
-                  class: "w-20 px-2 py-1 border-2 border-black text-sm font-mono focus:outline-none text-center" %>
+                  class: "w-20 px-2 py-1 border-2 border-black text-sm font-mono focus:outline-hidden text-center" %>
           </label>
         </div>
       </div>
@@ -262,7 +262,7 @@
     <p class="text-gray-600 mb-4">
       Downloads a JSON file containing all challenges (title, description, points/hour, flags, and zone assignments) and all zones (id, name, coordinates).
     </p>
-    <div class="bg-gray-50 border-2 border-gray-200 rounded p-4 mb-5 font-mono text-xs text-gray-600 leading-relaxed">
+    <div class="bg-gray-50 border-2 border-gray-200 rounded-sm p-4 mb-5 font-mono text-xs text-gray-600 leading-relaxed">
       {<br>
       &nbsp;&nbsp;"exported_at": "2026-04-23T...",<br>
       &nbsp;&nbsp;"challenges": [ { "title": "...", "description": "...", "value": 100, "general": false,<br>
@@ -307,7 +307,7 @@
         <label class="block text-sm font-bold uppercase tracking-wide text-gray-700 mb-2">Or paste JSON</label>
         <%= f.text_area :raw_json, rows: 10,
               placeholder: '{ "challenges": [...], "zones": [...] }',
-              class: "block w-full font-mono text-xs border-2 border-black px-3 py-2 focus:outline-none resize-y" %>
+              class: "block w-full font-mono text-xs border-2 border-black px-3 py-2 focus:outline-hidden resize-y" %>
       </div>
 
       <%= f.submit "Import", class: "btn-dark",

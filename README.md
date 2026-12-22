@@ -12,7 +12,7 @@ Media uploaded by teams are stored in an R2 bucket, and if the right credentials
 
 This project uses Hack Club Auth. Users are DM'd on Slack when their AirTag enters a new location, when their submissions are reviewed, or when they claim a zone.
 
-This platform is designed to be used in conjunction with the AirTag tracking provided by  [hackclub/thegamezone](https://github.com/hackclub/thegamezone), but is not fully necessary - a browser geolocation fallback exists. 
+This platform was used with the AirTag tracking provided by [hackclub/thegamezone](https://github.com/hackclub/thegamezone). That integration has been removed now that the event is over; the map shows zones and the last stored locations only.
 
 ### Live location markers on the map
 By default, this instance does **not** show teams' live location markers on the map (`/map`) — this was turned off once our event ended, since AirTags/phones may still be transmitting and there's no reason to keep broadcasting anyone's real-time position after the game is over. Zones, challenges, and everything else on the map still work as normal; only the team position markers are hidden.
@@ -41,12 +41,13 @@ Live events show up as a notification on the home page and represent scheduled e
 
 ## Development
 
-**Prerequisites:** Ruby 3.4.8 (use rbenv or rvm), PostgreSQL 14+, Node.js 18+.
+**Prerequisites:** Ruby 4.0 (use rbenv or rvm), PostgreSQL 14+, Bun.
 
 Copy `.env.example` to `.env` and fill it out, then:
 
 ```bash
 bundle install
+bun install
 bin/rails db:encryption:init   # generates ACTIVE_RECORD_ENCRYPTION_* values — paste into .env
 bin/rails db:create db:migrate
 bin/dev

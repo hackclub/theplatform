@@ -13,9 +13,6 @@
   <div class="flex gap-2">
     <%= link_to "Public Profile", team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
     <%= link_to "Edit", edit_admin_team_path(@team), class: "btn-game-ghost text-sm px-3 py-2" %>
-    <% if @team.airtag_slug.present? %>
-      <%= button_to "↻ Refresh AirTag", refresh_airtag_admin_team_path(@team), method: :post, class: "btn-game-ghost text-sm px-3 py-2" %>
-    <% end %>
     <%= link_to "← Back to Teams", admin_teams_path, class: "btn-dark" %>
   </div>
 </div>
@@ -70,7 +67,7 @@
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
               <% if @team.captain_id == user.id %>
-                <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-[#fbbf24] border border-black">Captain</span>
+                <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-hc-yellow border border-black">Captain</span>
               <% end %>
               <% if user.admin? %>
                 <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wide bg-black text-white">Admin</span>
@@ -271,12 +268,12 @@
       <div>
         <%= label_tag :amount, "Amount", class: "block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1" %>
         <%= number_field_tag "point_adjustment[amount]", nil, placeholder: "e.g. -50 or +100",
-              class: "border-2 border-black px-3 py-2 text-sm font-mono w-36 focus:outline-none focus:ring-2 focus:ring-black" %>
+              class: "border-2 border-black px-3 py-2 text-sm font-mono w-36 focus:outline-hidden focus:ring-2 focus:ring-black" %>
       </div>
       <div class="flex-1 min-w-48">
         <%= label_tag :reason, "Reason", class: "block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1" %>
         <%= text_field_tag "point_adjustment[reason]", nil, placeholder: "Why are points being adjusted?",
-              class: "border-2 border-black px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-black" %>
+              class: "border-2 border-black px-3 py-2 text-sm w-full focus:outline-hidden focus:ring-2 focus:ring-black" %>
       </div>
       <div>
         <%= submit_tag "Apply Adjustment", class: "btn-dark text-sm px-4 py-2 cursor-pointer" %>

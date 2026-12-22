@@ -12,7 +12,6 @@ Rails.application.routes.draw do
   root "static_pages#home", as: :root
   post "/auth/hack_club", as: :hack_club_auth
   get "/map", to: "static_pages#map"
-  post "/map/refresh_airtag", to: "static_pages#refresh_airtag", as: :refresh_airtag
   get "/schedule", to: "schedule#index", as: :schedule
   get "/leaderboard", to: "static_pages#leaderboard", as: :leaderboard
   resources :submissions, only: [ :index, :create, :update ] do
@@ -45,9 +44,6 @@ Rails.application.routes.draw do
     end
     resources :houses
     resources :teams do
-      member do
-        post :refresh_airtag
-      end
       resources :point_adjustments, only: [ :create, :destroy ]
     end
     resources :zones, only: [ :index, :show, :edit, :update, :destroy, :create ] do
@@ -77,11 +73,7 @@ Rails.application.routes.draw do
     end
     resources :versions, only: [ :index ]
     resources :location_debug, only: [ :index ]
-    resources :airtag_logs, only: [ :index ] do
-      collection do
-        post :refresh
-      end
-    end
+    resources :airtag_logs, only: [ :index ]
     resource :settings, only: [ :show, :update ] do
       get  :export
       post :import

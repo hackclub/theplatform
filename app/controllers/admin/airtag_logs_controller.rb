@@ -15,9 +15,4 @@ class Admin::AirtagLogsController < Admin::BaseController
       @last_ping_by_team = {}
     end
   end
-
-  def refresh
-    FetchAirtagLocationsJob.perform_later
-    redirect_to admin_airtag_logs_path, notice: "AirTag refresh queued."
-  end
 end

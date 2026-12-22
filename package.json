@@ -1,16 +1,20 @@
 {
   "name": "hctg",
-  "version": "1.0.0",
-  "description": "Hctg Rails Application",
+  "private": true,
   "scripts": {
     "build:css": "tailwindcss -i ./app/assets/stylesheets/application.css -o ./app/assets/builds/application.css --minify",
-    "build:css:watch": "tailwindcss -i ./app/assets/stylesheets/application.css -o ./app/assets/builds/application.css --watch"
+    "build:css:watch": "tailwindcss -i ./app/assets/stylesheets/application.css -o ./app/assets/builds/application.css --watch",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "knip": "knip"
   },
   "devDependencies": {
-    "tailwindcss": "^3.4.0"
+    "@tailwindcss/cli": "^4.3.5",
+    "knip": "^6.57.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "tailwindcss": "^4.3.5"
   },
-  "dependencies": {
-    "@rails/actiontext": "^8.1.300",
-    "trix": "^2.1.18"
-  }
+  "packageManager": "bun@1.5.0"
 }

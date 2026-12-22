@@ -33,9 +33,9 @@
   <div class="bg-black text-white px-6 py-4 flex items-center justify-between">
     <h2 class="text-xl font-bold"><%= @filter_unmatched ? "Unmatched Zones" : "All Zones" %></h2>
     <% if @filter_unmatched %>
-      <%= link_to "Show all", admin_zones_path, class: "px-3 py-1 bg-white text-black text-sm font-bold rounded hover:bg-gray-200 transition-colors" %>
+      <%= link_to "Show all", admin_zones_path, class: "px-3 py-1 bg-white text-black text-sm font-bold rounded-sm hover:bg-gray-200 transition-colors" %>
     <% else %>
-      <%= link_to "Show unmatched only", admin_zones_path(filter: "unmatched"), class: "px-3 py-1 border border-white text-white text-sm font-bold rounded hover:bg-white/10 transition-colors" %>
+      <%= link_to "Show unmatched only", admin_zones_path(filter: "unmatched"), class: "px-3 py-1 border border-white text-white text-sm font-bold rounded-sm hover:bg-white/10 transition-colors" %>
     <% end %>
   </div>
 
@@ -57,7 +57,7 @@
         </thead>
         <tbody class="divide-y divide-gray-200">
           <% @zones.each do |zone| %>
-            <% status_classes = { "unclaimed" => "bg-gray-200 text-gray-600", "pending" => "bg-[#fbbf24] text-black", "claimed" => "bg-black text-white" } %>
+            <% status_classes = { "unclaimed" => "bg-gray-200 text-gray-600", "pending" => "bg-hc-yellow text-black", "claimed" => "bg-black text-white" } %>
             <tr id="zone-<%= zone.id %>" class="hover:bg-gray-50 transition-colors">
               <td class="px-6 py-4">
                 <div class="font-semibold text-black"><%= zone.name.presence || "—" %></div>
@@ -83,11 +83,11 @@
               </td>
               <td class="px-6 py-4 text-right">
                 <div class="flex items-center justify-end gap-2">
-                  <%= link_to "Map", map_editor_admin_zones_path(zone: zone.id), class: "px-3 py-1 border-2 border-blue-500 text-blue-600 text-sm font-bold rounded hover:bg-blue-50 transition-colors" %>
-                  <%= link_to "History", admin_zone_path(zone), class: "px-3 py-1 border-2 border-gray-400 text-gray-600 text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
-                  <%= link_to "Edit", edit_admin_zone_path(zone), class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
+                  <%= link_to "Map", map_editor_admin_zones_path(zone: zone.id), class: "px-3 py-1 border-2 border-blue-500 text-blue-600 text-sm font-bold rounded-sm hover:bg-blue-50 transition-colors" %>
+                  <%= link_to "History", admin_zone_path(zone), class: "px-3 py-1 border-2 border-gray-400 text-gray-600 text-sm font-bold rounded-sm hover:bg-gray-100 transition-colors" %>
+                  <%= link_to "Edit", edit_admin_zone_path(zone), class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded-sm hover:bg-gray-100 transition-colors" %>
                   <%= button_to "Delete", admin_zone_path(zone), method: :delete,
-                        class: "px-3 py-1 bg-red-500 text-white text-sm font-bold rounded hover:bg-red-600 transition-colors",
+                        class: "px-3 py-1 bg-red-500 text-white text-sm font-bold rounded-sm hover:bg-red-600 transition-colors",
                         form: { data: { turbo_confirm: "Delete zone \"#{zone.name || zone.external_id}\"?" } } %>
                 </div>
               </td>

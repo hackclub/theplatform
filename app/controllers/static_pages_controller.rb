@@ -59,12 +59,6 @@ class StaticPagesController < ApplicationController
     @example_challenges = EXAMPLE_CHALLENGES.sample(6)
   end
 
-  def refresh_airtag
-    Rails.cache.delete(MapDataService::CACHE_KEY)
-    MapDataService.new.fetch_locations
-    redirect_to map_path, notice: "AirTag locations refreshed."
-  end
-
   def map
     @game_started = GameSetting.instance.game_started
     @challenges = Challenge.includes(:zones).order(:title)

@@ -51,7 +51,7 @@
           <% end %>
           <p class="text-xs text-gray-400 font-mono mt-0.5"><%= @submission.zone.external_id %></p>
         <% else %>
-          <span class="text-xs font-bold text-[#fbbf24] bg-black px-1.5 py-0.5 rounded">General</span>
+          <span class="text-xs font-bold text-hc-yellow bg-black px-1.5 py-0.5 rounded-sm">General</span>
         <% end %>
       </div>
     </div>
@@ -137,7 +137,7 @@
           <%= form_with url: disqualify_admin_submission_path(@submission), method: :post, class: "space-y-2" do |f| %>
             <%= text_field_tag :reason, nil,
                   placeholder: "Reason (shown to team, optional)",
-                  class: "w-full px-3 py-2 border-2 border-red-300 text-sm font-medium focus:outline-none focus:bg-red-50" %>
+                  class: "w-full px-3 py-2 border-2 border-red-300 text-sm font-medium focus:outline-hidden focus:bg-red-50" %>
             <%= f.submit "Disqualify & Strip Points",
                   class: "w-full px-4 py-2.5 bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition-colors border-2 border-red-600 cursor-pointer",
                   data: { turbo_confirm: "Disqualify this submission and strip all points earned? This cannot be undone." } %>
@@ -152,11 +152,11 @@
             <%= text_area_tag :review_note, nil,
                   placeholder: "Note for submitter (optional, sent with verdict)",
                   rows: 2,
-                  class: "w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none focus:bg-gray-50 resize-none" %>
+                  class: "w-full px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden focus:bg-gray-50 resize-none" %>
             <%= text_area_tag :admin_notes, @submission.admin_notes,
                   placeholder: "Internal admin note (not sent to submitter)",
                   rows: 2,
-                  class: "w-full px-3 py-2 border-2 border-gray-300 text-sm font-medium focus:outline-none focus:bg-gray-50 resize-none" %>
+                  class: "w-full px-3 py-2 border-2 border-gray-300 text-sm font-medium focus:outline-hidden focus:bg-gray-50 resize-none" %>
             <div class="flex gap-2">
               <%= f.submit "Approve",
                     name: :submission_action, value: "approve",
@@ -407,7 +407,7 @@
         </thead>
         <tbody class="divide-y divide-gray-100">
           <% @past_submissions.each do |sub| %>
-            <% status_classes = { "pending" => "bg-[#fbbf24] text-black", "approved" => "bg-green-100 text-green-800", "rejected" => "bg-red-100 text-red-700" } %>
+            <% status_classes = { "pending" => "bg-hc-yellow text-black", "approved" => "bg-green-100 text-green-800", "rejected" => "bg-red-100 text-red-700" } %>
             <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='<%= admin_submission_path(sub) %>'"
                 data-turbo="false">
               <td class="px-5 py-3">

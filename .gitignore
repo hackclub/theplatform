@@ -37,3 +37,6 @@ node_modules
 .byebug_history
 
 .claude/worktrees/
+
+/app/assets/builds/*
+!/app/assets/builds/.keep

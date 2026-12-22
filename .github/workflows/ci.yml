@@ -4,15 +4,16 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
-
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -23,42 +24,64 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-
     env:
       RAILS_ENV: test
       DB_HOST: localhost
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
-      SECRET_KEY_BASE: ci-placeholder-not-used-in-test
-
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           bundler-cache: true
-
-      - name: Set up database
-        run: bin/rails db:create db:schema:load
-
-      - name: Run tests
-        run: bin/rails test
-
-      - name: Lint (RuboCop)
-        run: bin/rubocop --no-server
+      - run: bin/rails db:create db:schema:load
+      - run: bin/rails test
+      - run: bin/rubocop --no-server
 
   security:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           bundler-cache: true
+      - run: bin/brakeman --no-pager
+      - run: bin/bundler-audit check --update
 
-      - name: Brakeman security scan
-        run: bin/brakeman --no-pager
+  js:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [lint, format:check, knip, build:css]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - run: bun run ${{ matrix.check }}
 
-      - name: Dependency audit
-        run: bin/bundler-audit check --update
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - run: bun audit
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build --pull -t theplatform-test .
+      - name: Smoke test
+        run: |
+          docker network create smoke
+          docker run -d --name db --network smoke -e POSTGRES_PASSWORD=postgres postgres:18
+          docker run -d --name app --network smoke -p 127.0.0.1:3000:3000 \
+            -e DATABASE_URL=postgres://postgres:postgres@db:5432/postgres \
+            -e SECRET_KEY_BASE=smoke-test-only -e LIVE_URL_HOST=localhost \
+            -e R2_BUCKET=smoke -e R2_ENDPOINT=http://127.0.0.1:9 -e R2_ACCESS_KEY_ID=smoke -e R2_SECRET_ACCESS_KEY=smoke \
+            theplatform-test
+          trap "docker logs app; docker rm -f app db" EXIT
+          curl --fail --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:3000/up
+          curl --fail -H "X-Forwarded-Proto: https" http://127.0.0.1:3000/login

@@ -227,10 +227,10 @@
       </div>
       <div class="text-right flex-shrink-0">
         <% if is_in_progress %>
-          <span class="text-sm font-black text-[#fbbf24]">Now</span>
+          <span class="text-sm font-black text-hc-yellow">Now</span>
         <% else %>
           <span id="next-event-countdown"
-                class="text-sm font-black text-[#fbbf24] tabular-nums"
+                class="text-sm font-black text-hc-yellow tabular-nums"
                 data-target="<%= next_start_ts %>">
             <%
               diff_s = @next_event.start_time - Time.current
@@ -255,8 +255,8 @@
         <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
       </svg>
       <p class="text-sm text-white">
-        Set <code class="text-[#fbbf24] font-mono text-xs">GOOGLE_CALENDAR_ID</code> and
-        <code class="text-[#fbbf24] font-mono text-xs">GOOGLE_CALENDAR_API_KEY</code> to load schedule.
+        Set <code class="text-hc-yellow font-mono text-xs">GOOGLE_CALENDAR_ID</code> and
+        <code class="text-hc-yellow font-mono text-xs">GOOGLE_CALENDAR_API_KEY</code> to load schedule.
       </p>
     </div>
   <% end %>
@@ -354,7 +354,7 @@
 
     <%# Countdown %>
     <div id="event-modal-countdown-wrap"
-         class="bg-[#fbbf24] rounded-2xl border-[3px] border-black shadow-[3px_3px_0_black] px-4 py-3 mb-4">
+         class="bg-hc-yellow rounded-2xl border-[3px] border-black shadow-[3px_3px_0_black] px-4 py-3 mb-4">
       <p id="event-modal-countdown-label" class="text-xs font-bold text-black/60 uppercase tracking-wide mb-0.5">Starts in</p>
       <p id="event-modal-countdown" class="text-3xl font-black tabular-nums text-black leading-none"></p>
     </div>

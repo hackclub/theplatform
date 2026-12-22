@@ -12,7 +12,7 @@
 <!-- Profile card -->
 <div class="neo-card-flush mb-5">
   <div class="px-5 py-5 flex items-center gap-4">
-    <div class="w-16 h-16 rounded-2xl bg-[#fbbf24] border-[3px] border-black flex items-center justify-center text-black font-black text-2xl flex-shrink-0">
+    <div class="w-16 h-16 rounded-2xl bg-hc-yellow border-[3px] border-black flex items-center justify-center text-black font-black text-2xl flex-shrink-0">
       <% if @user.avatar_url.present? %>
         <%= image_tag @user.avatar_url, alt: "", class: "w-full h-full object-cover rounded-2xl",
             onerror: "this.style.display='none';this.nextElementSibling.style.display=''" %>
@@ -32,8 +32,8 @@
       <% if @user.role == "admin" %>
         <span class="badge-role badge-role-admin">Admin</span>
       <% end %>
-      <% if @user.slack_id.present? %>
-        <%= link_to "https://hackclub.enterprise.slack.com/team/#{@user.slack_id}",
+      <% if @user.slack_id.to_s.match?(/\A[A-Z0-9]+\z/) %>
+        <%= link_to "https://hackclub.enterprise.slack.com/team/#{ERB::Util.url_encode(@user.slack_id)}",
               target: "_blank", rel: "noopener",
               class: "flex items-center gap-1.5 text-xs font-bold text-[#4a154b] bg-[#f4ede4] border-2 border-[#4a154b] rounded-lg px-3 py-1.5 hover:bg-black hover:text-white transition-colors" do %>
           <svg class="w-3 h-3 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
@@ -78,7 +78,7 @@
     <div class="divide-y divide-gray-100">
       <% @teammates.each do |mate| %>
         <%= link_to user_path(mate), class: "flex items-center gap-3 px-5 py-3 hover:bg-gray-50 transition-colors" do %>
-          <div class="w-8 h-8 rounded-full bg-[#fbbf24] border-[2px] border-black flex items-center justify-center text-black font-bold text-xs flex-shrink-0">
+          <div class="w-8 h-8 rounded-full bg-hc-yellow border-2 border-black flex items-center justify-center text-black font-bold text-xs flex-shrink-0">
             <%= mate.display_initial %>
           </div>
           <div class="flex-1 min-w-0">
@@ -132,12 +132,12 @@
         <div>
           <%= label_tag :amount, "Amount", class: "block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1" %>
           <%= number_field_tag "point_adjustment[amount]", nil, placeholder: "e.g. -50 or +100",
-                class: "border-2 border-black px-3 py-2 text-sm font-mono w-36 focus:outline-none focus:ring-2 focus:ring-black" %>
+                class: "border-2 border-black px-3 py-2 text-sm font-mono w-36 focus:outline-hidden focus:ring-2 focus:ring-black" %>
         </div>
         <div class="flex-1 min-w-48">
           <%= label_tag :reason, "Reason", class: "block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1" %>
           <%= text_field_tag "point_adjustment[reason]", nil, placeholder: "Why are points being adjusted?",
-                class: "border-2 border-black px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-black" %>
+                class: "border-2 border-black px-3 py-2 text-sm w-full focus:outline-hidden focus:ring-2 focus:ring-black" %>
         </div>
         <div>
           <%= submit_tag "Apply", class: "btn-dark text-sm px-4 py-2 cursor-pointer" %>

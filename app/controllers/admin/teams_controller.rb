@@ -68,15 +68,6 @@ class Admin::TeamsController < Admin::BaseController
     end
   end
 
-  def refresh_airtag
-    if @team.airtag_slug.blank?
-      redirect_to admin_team_path(@team), alert: "This team has no AirTag slug configured."
-    else
-      MapDataService.new.fetch_device(@team.airtag_slug)
-      redirect_to admin_team_path(@team), notice: "AirTag refresh queued for #{@team.airtag_slug}."
-    end
-  end
-
   def destroy
     @team.destroy
     redirect_to admin_teams_path, notice: "Team deleted."

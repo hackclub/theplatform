@@ -16,11 +16,11 @@
   <%# ── Toggle ── %>
   <div class="flex mb-6 gap-1 bg-gray-100 rounded-xl p-1 w-fit">
     <%= link_to submissions_path(view: "mine"),
-          class: "px-4 py-1.5 rounded-lg text-sm font-bold transition-all #{@view == 'mine' ? 'bg-white shadow border border-gray-200 text-black' : 'text-gray-500 hover:text-black'}" do %>
+          class: "px-4 py-1.5 rounded-lg text-sm font-bold transition-all #{@view == 'mine' ? 'bg-white shadow-sm border border-gray-200 text-black' : 'text-gray-500 hover:text-black'}" do %>
       My Team
     <% end %>
     <%= link_to submissions_path(view: "all"),
-          class: "px-4 py-1.5 rounded-lg text-sm font-bold transition-all #{@view == 'all' ? 'bg-white shadow border border-gray-200 text-black' : 'text-gray-500 hover:text-black'}" do %>
+          class: "px-4 py-1.5 rounded-lg text-sm font-bold transition-all #{@view == 'all' ? 'bg-white shadow-sm border border-gray-200 text-black' : 'text-gray-500 hover:text-black'}" do %>
       All Submissions
     <% end %>
   </div>
@@ -44,7 +44,7 @@
             </div>
             <% approved_count = submissions.count(&:approved?) %>
             <% if approved_count > 0 %>
-              <span class="pill-yellow border-[2px] border-black text-xs">
+              <span class="pill-yellow border-2 border-black text-xs">
                 <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                 <%= approved_count %> approved
               </span>
@@ -110,7 +110,7 @@
                     <%= form_with url: submission_path(submission), method: :patch, scope: :submission do |f| %>
                       <label class="flex items-center gap-1.5 cursor-pointer group mt-1">
                         <%= f.check_box :public, checked: submission.public?,
-                              class: "w-3.5 h-3.5 rounded border-2 border-gray-300 cursor-pointer accent-black",
+                              class: "w-3.5 h-3.5 rounded-sm border-2 border-gray-300 cursor-pointer accent-black",
                               onchange: "this.form.requestSubmit()" %>
                         <span class="text-[10px] uppercase tracking-widest font-bold text-gray-400 group-hover:text-black transition-colors">Public</span>
                       </label>

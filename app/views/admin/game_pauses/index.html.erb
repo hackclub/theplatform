@@ -100,10 +100,10 @@
               <div class="flex items-center gap-2">
                 <% if pause.ongoing? %>
                   <%= button_to "Close Now", close_admin_game_pause_path(pause), method: :post,
-                        class: "px-3 py-1 bg-black text-white text-xs font-bold rounded hover:bg-gray-800 transition-colors" %>
+                        class: "px-3 py-1 bg-black text-white text-xs font-bold rounded-sm hover:bg-gray-800 transition-colors" %>
                 <% end %>
                 <%= button_to "Delete", admin_game_pause_path(pause), method: :delete,
-                      class: "px-3 py-1 border-2 border-black text-black text-xs font-bold rounded hover:bg-gray-100 transition-colors",
+                      class: "px-3 py-1 border-2 border-black text-black text-xs font-bold rounded-sm hover:bg-gray-100 transition-colors",
                       data: { turbo_confirm: "Remove this pause? This will affect point calculations retroactively." } %>
               </div>
             </td>

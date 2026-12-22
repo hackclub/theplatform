@@ -19,7 +19,7 @@
     <div class="text-gray-600 font-medium">Total Teams</div>
   </div>
   <div class="neo-card-dark">
-    <div class="text-4xl font-bold text-[#fbbf24] mb-2"><%= @houses.sum { |h| h.teams.sum { |t| t.users.count } } %></div>
+    <div class="text-4xl font-bold text-hc-yellow mb-2"><%= @houses.sum { |h| h.teams.sum { |t| t.users.count } } %></div>
     <div class="text-white font-medium">Total Members</div>
   </div>
 </div>
@@ -59,9 +59,9 @@
               <td class="px-6 py-4 text-gray-700 font-mono text-sm"><%= house.points %></td>
               <td class="px-6 py-4 text-right">
                 <div class="flex items-center justify-end gap-2">
-                  <%= link_to "Edit", edit_admin_house_path(house), class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
+                  <%= link_to "Edit", edit_admin_house_path(house), class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded-sm hover:bg-gray-100 transition-colors" %>
                   <%= button_to "Delete", admin_house_path(house), method: :delete,
-                        class: "px-3 py-1 bg-red-500 text-white text-sm font-bold rounded hover:bg-red-600 transition-colors",
+                        class: "px-3 py-1 bg-red-500 text-white text-sm font-bold rounded-sm hover:bg-red-600 transition-colors",
                         form: { data: { turbo_confirm: "Delete \"#{house.name}\"? This will also delete all its teams. This cannot be undone." } } %>
                 </div>
               </td>

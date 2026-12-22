@@ -23,7 +23,7 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-100">
-        <% status_classes = { "pending" => "bg-[#fbbf24] text-black", "approved" => "bg-green-100 text-green-800", "rejected" => "bg-red-100 text-red-700" } %>
+        <% status_classes = { "pending" => "bg-hc-yellow text-black", "approved" => "bg-green-100 text-green-800", "rejected" => "bg-red-100 text-red-700" } %>
         <% submissions.each do |sub| %>
           <tr class="hover:bg-gray-50 transition-colors align-top cursor-pointer" onclick="openRow(event, '<%= admin_submission_path(sub) %>')"
               data-turbo="false">
@@ -38,7 +38,7 @@
                   <% end %>
                   <p class="text-xs text-gray-400 font-mono"><%= sub.zone.external_id %></p>
                 <% else %>
-                  <span class="text-xs font-bold text-[#fbbf24] bg-black px-1.5 py-0.5 rounded">General</span>
+                  <span class="text-xs font-bold text-hc-yellow bg-black px-1.5 py-0.5 rounded-sm">General</span>
                 <% end %>
               </td>
             <% end %>

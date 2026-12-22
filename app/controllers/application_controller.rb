@@ -1,6 +1,4 @@
 class ApplicationController < ActionController::Base
-  skip_before_action :verify_authenticity_token
-
   before_action :require_authentication!
   before_action :refresh_slack_profile
   before_action :enforce_check_in!

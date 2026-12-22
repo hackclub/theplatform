@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@latest/schema.json",
+  "entry": ["app/javascript/application.js"],
+  "ignoreDependencies": ["trix", "@rails/actiontext", "@rails/activestorage"],
+  "ignore": ["vendor/javascript/**", "app/assets/stylesheets/**"]
+}

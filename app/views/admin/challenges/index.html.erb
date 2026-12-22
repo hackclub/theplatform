@@ -54,13 +54,13 @@
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Type</label>
         <%= select_tag :type,
               options_for_select([["All", ""], ["Zone-based", "zone"], ["General", "general"]], params[:type]),
-              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden bg-white" %>
       </div>
       <div>
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Zones</label>
         <%= select_tag :zones,
               options_for_select([["All", ""], ["Has zones", "has"], ["No zones", "none"]], params[:zones]),
-              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden bg-white" %>
       </div>
       <div>
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Sort</label>
@@ -72,7 +72,7 @@
                 ["Modified (newest)", "modified_desc"],
                 ["Modified (oldest)", "modified_asc"]
               ], params[:sort]),
-              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-none bg-white" %>
+              class: "px-3 py-2 border-2 border-black text-sm font-medium focus:outline-hidden bg-white" %>
       </div>
       <%= f.submit "Filter", class: "px-5 py-2 bg-black text-white font-bold text-sm border-2 border-black hover:bg-gray-800 transition-colors cursor-pointer" %>
       <% if params[:type].present? || params[:sort].present? || params[:zones].present? %>
@@ -109,9 +109,9 @@
                 <div class="flex items-center gap-2">
                   <%= link_to challenge.title, admin_challenge_path(challenge), class: "font-semibold text-black underline hover:text-gray-600 transition-colors" %>
                   <% if challenge.live_event? %>
-                    <span class="px-1.5 py-0.5 text-xs font-bold bg-red-600 text-white rounded">Live</span>
+                    <span class="px-1.5 py-0.5 text-xs font-bold bg-red-600 text-white rounded-sm">Live</span>
                   <% elsif challenge.general? %>
-                    <span class="px-1.5 py-0.5 text-xs font-bold bg-[#fbbf24] text-black rounded">General</span>
+                    <span class="px-1.5 py-0.5 text-xs font-bold bg-hc-yellow text-black rounded-sm">General</span>
                   <% end %>
                 </div>
                 <span class="flex flex-row gap-2 font-light text-sm"><%= truncate(challenge.description.to_plain_text, length: 100) %></span>
@@ -122,8 +122,8 @@
                   <div class="flex flex-wrap gap-1">
                     <% challenge.zones.each do |zone| %>
                       <%= link_to admin_zones_path(anchor: "zone-#{zone.id}"),
-                            class: "inline-flex items-center gap-1 px-2 py-0.5 border-2 border-black rounded text-xs font-bold hover:bg-black hover:text-white transition-colors" do %>
-                        <% dot = zone.pending? ? "bg-[#fbbf24]" : zone.claimed? ? "bg-current" : "bg-gray-400" %>
+                            class: "inline-flex items-center gap-1 px-2 py-0.5 border-2 border-black rounded-sm text-xs font-bold hover:bg-black hover:text-white transition-colors" do %>
+                        <% dot = zone.pending? ? "bg-hc-yellow" : zone.claimed? ? "bg-current" : "bg-gray-400" %>
                         <span class="w-1.5 h-1.5 rounded-full <%= dot %>"></span>
                         <%= zone.name.presence || "Zone #{zone.external_id || zone.id}" %>
                       <% end %>
@@ -131,7 +131,7 @@
                   </div>
                 <% elsif !challenge.general? %>
                   <%= link_to map_editor_admin_zones_path(challenge: challenge.id),
-                        class: "inline-flex items-center gap-1 px-2 py-0.5 border-2 border-orange-400 text-orange-600 text-xs font-bold rounded hover:bg-orange-50 transition-colors" do %>
+                        class: "inline-flex items-center gap-1 px-2 py-0.5 border-2 border-orange-400 text-orange-600 text-xs font-bold rounded-sm hover:bg-orange-50 transition-colors" do %>
                     <span>!</span> No zones
                   <% end %>
                 <% end %>
@@ -152,10 +152,10 @@
               <td class="px-6 py-4 text-right">
                 <div class="flex items-center justify-end gap-2">
                   <%= link_to "Assign Zone", map_editor_admin_zones_path(challenge: challenge.id),
-                        class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
-                  <%= link_to "Edit", edit_admin_challenge_path(challenge), class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded hover:bg-gray-100 transition-colors" %>
+                        class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded-sm hover:bg-gray-100 transition-colors" %>
+                  <%= link_to "Edit", edit_admin_challenge_path(challenge), class: "px-3 py-1 border-2 border-black text-black text-sm font-bold rounded-sm hover:bg-gray-100 transition-colors" %>
                   <%= button_to "Delete", admin_challenge_path(challenge), method: :delete,
-                        class: "px-3 py-1 bg-red-500 text-white text-sm font-bold rounded hover:bg-red-600 transition-colors",
+                        class: "px-3 py-1 bg-red-500 text-white text-sm font-bold rounded-sm hover:bg-red-600 transition-colors",
                         form: { data: { turbo_confirm: "Delete \"#{challenge.title}\"? This cannot be undone." } } %>
                 </div>
               </td>
@@ -197,7 +197,7 @@
           <label class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Or paste JSON</label>
           <%= f.text_area :raw_json, rows: 5,
                 placeholder: '{ "challenges": [...] }',
-                class: "block w-full font-mono text-xs border-2 border-black px-3 py-2 focus:outline-none resize-y" %>
+                class: "block w-full font-mono text-xs border-2 border-black px-3 py-2 focus:outline-hidden resize-y" %>
         </div>
         <%= f.submit "Import", class: "btn-dark",
               data: { turbo_confirm: "This will create or overwrite challenges. Continue?" } %>

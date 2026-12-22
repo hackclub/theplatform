@@ -12,7 +12,7 @@
         end
       label = mins <= 5 ? "#{mins} minute#{mins == 1 ? '' : 's'}! Tap here to submit!" : "#{mins} minutes. Tap here to submit!"
     %>
-    <div data-check-in-banner class="fixed top-4 left-4 right-4 lg:left-[19rem] z-20 rounded-xl flex items-center <%= bg %> <%= text %> border-2 <%= border %>">
+    <div data-check-in-banner class="fixed top-4 left-4 right-4 lg:left-76 z-20 rounded-xl flex items-center <%= bg %> <%= text %> border-2 <%= border %>">
       <%= link_to new_team_check_in_path, class: "flex items-center gap-3 flex-1 min-w-0 px-4 py-3" do %>
         <span class="font-black text-lg flex-shrink-0">!</span>
         <p class="text-sm font-bold">Check-in due in <strong><%= label %></strong></p>
