@@ -48,13 +48,34 @@ class Team < ApplicationRecord
     self[:name].presence || default_name
   end
 
+  attr_writer :points
+
   def points
-    claims.sum(&:points) +
-      submissions.approved.general.sum { |sub|
-        ch = sub.effective_challenge
-        (ch&.live_event? || ch&.graded_at_closing?) ? 0 : ch.value
-      } +
-      point_adjustments.sum(:amount)
+    @points ||= Team.points_by_id([ self ])[id]
+  end
+
+  def self.preload_points(teams)
+    teams = teams.to_a
+    totals = points_by_id(teams)
+    teams.each { |team| team.points = totals[team.id] }
+  end
+
+  def self.points_by_id(teams)
+    ids = teams.map(&:id)
+    totals = ids.index_with(0)
+    pauses = GamePause.all.to_a
+
+    Zone::Claim.where(team_id: ids)
+               .includes(:submission, stealing_claim: :submission, zone: [ :challenge, :claims ])
+               .each { |claim| totals[claim.team_id] += claim.points(pauses:) }
+
+    Submission.approved.general.where(team_id: ids).includes(:challenge, zone: :challenge).each do |sub|
+      ch = sub.effective_challenge
+      totals[sub.team_id] += (ch&.live_event? || ch&.graded_at_closing?) ? 0 : ch.value
+    end
+
+    PointAdjustment.where(team_id: ids).group(:team_id).sum(:amount).each { |team_id, amount| totals[team_id] += amount }
+    totals
   end
 
   def pending_zones

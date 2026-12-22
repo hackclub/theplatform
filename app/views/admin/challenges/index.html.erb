@@ -141,7 +141,7 @@
                 <div class="text-gray-400 text-xs"><%= challenge.versions.first&.whodunnit || "—" %></div>
               </td>
               <td data-col="modified" style="display:none" class="px-6 py-4 text-gray-600 text-sm">
-                <% last_update = challenge.versions.where(event: "update").last %>
+                <% last_update = challenge.versions.select { |version| version.event == "update" }.last %>
                 <% if last_update %>
                   <div><%= last_update.created_at.strftime("%b %d, %Y") %></div>
                   <div class="text-gray-400 text-xs"><%= last_update.whodunnit %></div>

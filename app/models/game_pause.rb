@@ -27,10 +27,10 @@ class GamePause < ApplicationRecord
 
   # Returns total seconds of pause time overlapping with [window_start, window_end],
   # merging any overlapping pause intervals to avoid double-counting.
-  def self.total_paused_seconds(window_start, window_end)
+  def self.total_paused_seconds(window_start, window_end, pauses = all)
     return 0 if window_start >= window_end
 
-    intervals = all
+    intervals = pauses
       .map { |p| [ p.started_at, p.ended_at || window_end ] }
       .select { |s, e| s < window_end && e > window_start }
       .sort_by(&:first)

@@ -55,17 +55,17 @@ class Zone
       stealing_claim&.claim_start
     end
 
-    def duration_seconds
+    def duration_seconds(pauses: GamePause.all)
       effective_end = claim_end || Time.now
       raw = effective_end - claim_start
-      paused = GamePause.total_paused_seconds(claim_start, effective_end)
+      paused = GamePause.total_paused_seconds(claim_start, effective_end, pauses)
       [ raw - paused, 0 ].max
     end
 
-    def points
-      zone_claims = zone.claims.order(created_at: :asc).to_a
+    def points(pauses: GamePause.all)
+      zone_claims = zone.claims.sort_by { |c| [ c.created_at, c.id ] }
       pts = zone_claims.first == self ? zone.challenge.value : 0
-      pts += ((duration_seconds / 3600) * zone.effective_points_per_hour(claim_index: zone_claims.index(self))).round
+      pts += ((duration_seconds(pauses:) / 3600) * zone.effective_points_per_hour(claim_index: zone_claims.index(self))).round
       pts
     end
 

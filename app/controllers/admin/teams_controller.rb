@@ -3,7 +3,8 @@ class Admin::TeamsController < Admin::BaseController
   before_action :load_form_data, only: [ :new, :edit, :create, :update ]
 
   def index
-    @houses = House.includes(teams: :users).order(:name)
+    @houses = House.includes(teams: [ :users, :captain, { avatar_attachment: :blob }, { claims: { zone: :challenge } } ]).order(:name).to_a
+    Team.preload_points(@houses.flat_map(&:teams))
   end
 
   def show

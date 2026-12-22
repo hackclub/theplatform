@@ -29,7 +29,7 @@ class StaticPagesController < ApplicationController
       Challenge.running_live_events.first
     end
     if @game_started
-      @general_challenges = Challenge.general.order(:title)
+      @general_challenges = Challenge.general.with_rich_text_description.order(:title)
       @has_quests = @general_challenges.any?
       if current_user&.team && @has_quests
         subs = Submission.where(challenge_id: @general_challenges.map(&:id), team_id: current_user.team_id)
@@ -61,7 +61,7 @@ class StaticPagesController < ApplicationController
 
   def map
     @game_started = GameSetting.instance.game_started
-    @challenges = Challenge.includes(:zones).order(:title)
+    @challenges = Challenge.includes(:zones).with_rich_text_description.order(:title)
 
     is_admin = current_user&.admin?
 
@@ -107,10 +107,11 @@ class StaticPagesController < ApplicationController
 
     check_zone_alert
 
-    sorted_zones = Zone.includes(:challenge, :claims).order(:id).to_a
+    pauses = GamePause.all.to_a
+    sorted_zones = Zone.includes({ challenge: :rich_text_description }, claims: [ :submission, { stealing_claim: :submission }, { team: :house } ]).order(:id).to_a
     @zones = sorted_zones.each_with_index.map do |zone, index|
       coords = JSON.parse(zone.coordinates || "[]") rescue []
-      last_claim = zone.claims.order(:id).last
+      last_claim = zone.claims.max_by(&:id)
       challenge = zone.challenge
       position = index + 1
       claim_team_name = last_claim && (is_admin || @game_started) ? last_claim.team.name : last_claim ? "Team #{last_claim.team.number}" : nil
@@ -127,7 +128,7 @@ class StaticPagesController < ApplicationController
         } : nil,
         "status"      => zone.status,
         "current_claim" => last_claim ? {
-          "duration_seconds" => last_claim.duration_seconds,
+          "duration_seconds" => last_claim.duration_seconds(pauses:),
           "team" => {
             "name" => claim_team_name,
             "house" => {
@@ -158,13 +159,17 @@ class StaticPagesController < ApplicationController
   def load_leaderboard
     return if @closed_score
 
-    @house_rows = House.includes(teams: :users).order(:name).map do |house|
+    houses = House.includes(teams: :users).order(:name).to_a
+    Team.preload_points(houses.flat_map(&:teams))
+
+    @house_rows = houses.map do |house|
       team_rows = house.teams.map { |t| { team: t, points: t.points } }
                              .sort_by { |r| [ -r[:points], r[:team].number ] }
       { house: house, total: house.points, team_count: house.teams.size, teams: team_rows }
     end.sort_by { |row| [ -row[:total], row[:house].name ] }
 
-    @current_house = current_user&.house
+    current_house_id = current_user&.team&.house_id
+    @current_house = houses.find { |house| house.id == current_house_id }
     if @current_house
       @team_rows = @current_house.teams.map { |t| { team: t, points: t.points } }
                               .sort_by { |row| [ -row[:points], row[:team].number ] }

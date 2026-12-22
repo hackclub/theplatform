@@ -77,7 +77,10 @@ class User < ApplicationRecord
   end
 
   def admin?
-    role == "admin" || AllowedEmail.allows?(email)
+    return true if role == "admin"
+
+    @allowed_email = [ email, AllowedEmail.allows?(email) ] unless @allowed_email&.first == email
+    @allowed_email.last
   end
 
   def game_authorized?

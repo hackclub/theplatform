@@ -3,7 +3,7 @@ class Admin::ChallengesController < Admin::BaseController
   before_action :load_zones, only: [ :new, :edit, :create, :update ]
 
   def index
-    scope = Challenge.includes(:versions, :zones)
+    scope = Challenge.includes(:versions, :zones).with_rich_text_description
 
     scope = scope.where(general: true)  if params[:type] == "general"
     scope = scope.where(general: false) if params[:type] == "zone"
